@@ -1,11 +1,11 @@
 {
  "schema_version": "5.1.1",
  "run_tag": "micro",
- "created_utc": "2026-12-06T01:06:25+00:00",
- "git_commit": "8675944",
- "config_sha256": "fc768b54dd50ff2a",
+ "created_utc": "2026-12-06T01:36:26+00:00",
+ "git_commit": "9f081dc",
+ "config_sha256": "23e3b8eb692b9094",
  "ledger": "data/billing/scenario_ledgers.jsonl",
- "model_id": "gpt-4o",
+ "model_id": "gpt-6-luna",
  "scenarios_selected": 12,
  "scenarios_complete": 12,
  "missing_scenario_ids": [],
@@ -14,12 +14,24 @@
   "failed": 0,
   "skipped_tokens": 0,
   "first_try_ok": 12,
-  "prompt_tokens": 38483,
-  "completion_tokens": 4766,
+  "prompt_tokens": 39305,
+  "completion_tokens": 18094,
+  "reasoning_tokens": 12866,
   "calls": 12
  },
- "est_cost_usd_this_session": 0.14,
- "elapsed_sec_this_session": 10.0,
+ "effective_call_params": {
+  "model": "gpt-6-luna",
+  "response_format": {
+   "type": "json_object"
+  },
+  "max_completion_tokens": 8000,
+  "reasoning_effort": "medium",
+  "seed": 42,
+  "temperature": "api_default_1 (configured 0.2/0.4 not sent: unsupported by model)"
+ },
+ "est_cost_usd_this_session": 0.013,
+ "pricing_note": "per-token prices from config.yaml (gpt-6-luna prices are unverified aggregator figures)",
+ "elapsed_sec_this_session": 34.1,
  "config_snapshot": {
   "project": {
    "name": "usu_logan_tuition_redesign_v5_1",
@@ -68,15 +80,32 @@
    "at_home_living_cost_yr": 4860,
    "commute_max_minutes": 45,
    "minus_one_course_credits": 3,
-   "pay_floor_credits": 9
+   "pay_floor_credits": 9,
+   "pell": {
+    "enabled": true,
+    "max_award_2026_27": 7395,
+    "min_award_2026_27": 740,
+    "recipient_share_s1": 0.3715,
+    "recipient_share_s2": 0.2687,
+    "max_award_share_of_recipients": 0.5,
+    "full_time_credits": 12,
+    "tiebreak_seed_offset": 7
+   }
   },
   "llm": {
    "provider": "openai",
-   "model_id": "gpt-4o",
+   "model_id": "gpt-6-luna",
    "response_format": "json_object",
+   "supports_temperature": false,
+   "token_param": "max_completion_tokens",
    "temp_deterministic_archetypes": 0.2,
    "temp_stratified_panels": 0.4,
    "max_tokens_base": 1100,
+   "max_completion_tokens": 8000,
+   "reasoning_effort": "medium",
+   "seed": 42,
+   "price_input_per_mtok": 0.1,
+   "price_output_per_mtok": 0.5,
    "inter_call_sleep_sec": 0.6,
    "retry_attempts": 3,
    "max_workers": 4,

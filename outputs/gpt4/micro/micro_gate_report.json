@@ -4,16 +4,16 @@
   "PASS": true
  },
  "2_anti_circularity": {
-  "positive_item_mean": 3.567,
+  "positive_item_mean": 3.583,
   "max": 3.8,
   "PASS": true
  },
  "3_reverse_polarity": {
-  "q_6": -0.7,
-  "q_7": -0.672,
-  "q_8": -0.911,
-  "q_9": -0.051,
-  "q_10": -0.93,
+  "q_6": -0.942,
+  "q_7": -0.981,
+  "q_8": -0.997,
+  "q_9": -0.816,
+  "q_10": -0.993,
   "PASS": true
  },
  "4_zero_leakage": {
@@ -31,7 +31,7 @@
   "PASS": true
  },
  "6_substantive_reasoning": {
-  "min_len": 90,
+  "min_len": 131,
   "cite_delta_share": 1.0,
   "tradeoff_share": 1.0,
   "failing": [],

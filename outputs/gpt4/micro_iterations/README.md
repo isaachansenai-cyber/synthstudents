@@ -17,3 +17,16 @@ Why the selection is trait-balanced: the first micro sample was 60% HIGH trait l
 In that sample the model followed the levels almost exactly (HIGH 4.97, MODERATE 3.18, LOW 1.95), so Gate 2 was
 measuring sample composition, not acquiescence bias. The strata are unchanged: 3 S1 colleges and 3 S2 GPA-cliff
 schools.
+
+## gpt-6-luna and the Pell estimate (2026-12-06)
+
+| Run | Change | Result |
+|---|---|---|
+| run8 / run9 | (the final gpt-4o runs above, archived) | ALL_PASS |
+| run10_luna_gate6_miss | model switched to gpt-6-luna (reasoning effort medium, default temperature); Pell lines added to prompts | Gate 6 failed on 1 of 12: a $0.00-change transfer rationale did not quote the change. Every other gate passed; 12/12 valid on the first try. |
+| run11_luna_pass | same prompts, independent run | ALL_PASS |
+| **final** (`micro/`, `micro_confirm/`) | rationale must quote the change "even when it is $0.00 or you leave Logan" | ALL_PASS twice, 24/24 valid on the first try, 0 error rows, positive-item mean 3.57-3.58, reverse r -0.82 to -1.00. |
+
+Reliability (alpha, final runs pooled): gpt-6-luna 0.95-1.00 for every construct, against 0.68-0.99 for gpt-4o. Values
+this close to 1 mean the items closely echo the trait descriptions. Gate 6 (reverse polarity) is very clean, but the
+attitude items add little information beyond the assigned traits.

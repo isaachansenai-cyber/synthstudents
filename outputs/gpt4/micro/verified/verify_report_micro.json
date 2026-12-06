@@ -1,10 +1,10 @@
 {
  "1_integrity_nonzero": {
   "sizes": {
-   "raw": 18466,
-   "responses": 2754,
-   "decisions": 3662,
-   "manifest": 2388
+   "raw": 20011,
+   "responses": 3442,
+   "decisions": 3753,
+   "manifest": 3305
   },
   "PASS": true
  },
@@ -23,31 +23,31 @@
  },
  "4_ceiling": {
   "rows_maxing_over_70pct_of_K": 0,
-  "worst_share": 0.3333333333333333,
+  "worst_share": 0.4666666666666667,
   "PASS": true
  },
  "5_positivity": {
-  "positive_item_mean": 3.567,
+  "positive_item_mean": 3.583,
   "PASS": true
  },
  "6_reverse_polarity_HARD_STOP": {
-  "q_6": -0.7,
-  "q_7": -0.672,
-  "q_8": -0.911,
-  "q_9": -0.051,
-  "q_10": -0.93,
+  "q_6": -0.942,
+  "q_7": -0.981,
+  "q_8": -0.997,
+  "q_9": -0.816,
+  "q_10": -0.993,
   "PASS": true
  },
  "7_variance": {
-  "mean_item_sd": 1.075,
+  "mean_item_sd": 1.25,
   "PASS": true
  },
  "8_coherence": {
-  "debt_aversion": 0.765,
-  "certainty_sensitivity": 0.781,
-  "program_fit_priority": 0.883,
-  "fairness_sensitivity": 0.367,
-  "usu_affinity": 0.953,
+  "debt_aversion": 0.883,
+  "certainty_sensitivity": 0.963,
+  "program_fit_priority": 0.943,
+  "fairness_sensitivity": 0.878,
+  "usu_affinity": 0.986,
   "PASS": true
  },
  "9_billing_drift_HARD_STOP": {
