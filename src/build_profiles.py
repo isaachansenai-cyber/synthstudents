@@ -282,6 +282,34 @@ def clean(v):
     return v
 
 
+def assign_pell(profiles, cfg):
+    """G23 post-pass (scenario_assumed). Profiles carry no SAI, so ability to pay is proxied by family_can_pay:
+    within each sample the lowest-capacity share (the CDS need-grant share) receives Pell. The lowest-capacity half of
+    recipients receive the maximum award and the rest taper linearly to the minimum (rounded to $5). A separate seeded
+    RNG breaks ties, so every pre-existing profile draw is unchanged. Archetypes A1-A6 are oracles: Pell = 0."""
+    pc = cfg["billing"]["pell"]
+    for p in profiles:
+        p["household_financing"]["pell_grant_annual_full_time_usd"] = 0.0
+        p["household_financing"]["pell_provenance"] = "deterministic_archetype" if p["synthetic_id"].startswith("A") else "scenario_assumed"
+    if not pc.get("enabled", False):
+        return
+    rng = np.random.default_rng(cfg["seeds"]["profile_seed"] + pc["tiebreak_seed_offset"])
+    for prefix, share in [("S1_", pc["recipient_share_s1"]), ("S2_", pc["recipient_share_s2"])]:
+        pool = [p for p in profiles if p["synthetic_id"].startswith(prefix)]
+        key = rng.random(len(pool))
+        order = sorted(range(len(pool)), key=lambda i: (pool[i]["household_financing"]["family_can_pay_range_annual_usd"], key[i]))
+        k = int(round(share * len(pool)))
+        n_max = int(round(pc["max_award_share_of_recipients"] * k))
+        hi, lo = float(pc["max_award_2026_27"]), float(pc["min_award_2026_27"])
+        for rank, i in enumerate(order[:k]):
+            if rank < n_max:
+                amt = hi
+            else:
+                frac = (rank - n_max) / max(1, k - n_max - 1)
+                amt = round((hi - frac * (hi - lo)) / 5) * 5
+            pool[i]["household_financing"]["pell_grant_annual_full_time_usd"] = float(amt)
+
+
 def main() -> None:
     cfg = load_config()
     rng = np.random.default_rng(cfg["seeds"]["profile_seed"])
@@ -313,6 +341,7 @@ def main() -> None:
                 a["financial_aid_and_billing"]["aid_pct"] = 0.5
             profiles.append(a)
 
+    assign_pell(profiles, cfg)
     atomic_write_jsonl(profiles, PROFILES / "profiles.jsonl")
     flat = pd.json_normalize(profiles)
     atomic_write_csv(flat, PROFILES / "profiles.csv")

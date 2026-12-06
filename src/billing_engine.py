@@ -194,6 +194,15 @@ AUDIT += [
 ]
 
 
+def pell(hh, credits, period_div=1):
+    """G23: federal Pell at a given per-semester load, prorated by enrollment intensity min(1, credits/12)."""
+    pc = CFG["billing"].get("pell", {})
+    if not pc.get("enabled") or credits <= 0:
+        return 0.0
+    ft = float(hh.get("pell_grant_annual_full_time_usd") or 0)
+    return money(ft * min(1.0, credits / pc["full_time_credits"]) / period_div)
+
+
 def household_capacity(hh, period_div=1):
     return money((float(hh["family_willing_to_pay_range_annual_usd"]) + float(hh["student_willing_to_borrow_max"])) / period_div)
 
@@ -239,7 +248,9 @@ def s1_options(p, bill):
         if "net_bill_sem_usd" in o:
             tot = o.get("total_cost_sem_usd", money(o["net_bill_sem_usd"] + o.get("housing_food_sem_usd", 0)))
             o["total_cost_sem_usd"] = tot
-            o["shortfall_vs_family_plus_borrowing_sem_usd"] = money(max(0.0, o["net_bill_sem_usd"] - cap))
+            load = o["credits"] if o["logan"] else o.get("transfer_credits_load", 0)
+            o["pell_grant_sem_usd"] = pell(hh, load, 2)
+            o["shortfall_vs_family_plus_borrowing_sem_usd"] = money(max(0.0, o["net_bill_sem_usd"] - o["pell_grant_sem_usd"] - cap))
     return opts, None
 
 
@@ -300,7 +311,8 @@ def s2_ledger(p, model):
     opts.append({"option_id": "NO_COLLEGE", "logan": False, "credits": 0, "note": "no college this fall (only if every option exceeds household financing)"})
     for o in opts:
         if "total_price_annual_usd" in o:
-            o["shortfall_vs_family_plus_borrowing_annual_usd"] = money(max(0.0, o["total_price_annual_usd"] - cap))
+            o["pell_grant_annual_usd"] = pell(hh, 15 if not o["logan"] else o["credits"])
+            o["shortfall_vs_family_plus_borrowing_annual_usd"] = money(max(0.0, o["total_price_annual_usd"] - o["pell_grant_annual_usd"] - cap))
     return bill, opts, competing
 
 

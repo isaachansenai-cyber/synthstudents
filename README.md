@@ -6,8 +6,8 @@ tuition schedule** and the **draft per-credit model (Model A)**. There are two s
 - **Sample 1:** 150 continuing undergraduates per eligible 2025 college, plus the deterministic archetypes A1–A6.
 - **Sample 2:** 100 Logan-admitted Utah seniors at each of 10 feeder high schools.
 
-All bills are computed deterministically before inference. gpt-4o only chooses among priced options and answers 15
-Likert attitude items.
+All bills are computed deterministically before inference. The LLM (`llm.model_id` in `config.yaml`, currently
+`gpt-6-luna`) only chooses among priced options and answers 15 Likert attitude items.
 
 Spec: `USU_Logan_Tuition_Redesign_Unified_Pipeline_Plan_v5.1.docx`. Research status, decisions and gaps are in
 `RESEARCH_OUTSTANDING.md`.
@@ -41,14 +41,15 @@ Phase 1: research ingestion, traits, profiles and deterministic billing (each st
 ./venv/bin/python -m pytest -q
 ```
 
-Phase 2: the micro-test gate (12 calls, about $0.15) must pass before the full run.
+Phase 2: the micro-test gate (12 calls, about $0.02 on gpt-6-luna) must pass before the full run.
 
 ```bash
 ./venv/bin/python src/generate.py --dry-run   # render all prompts, token and cost estimate, no API calls
 ./venv/bin/python src/generate.py --micro     # exits non-zero unless all 6 gates pass
 ```
 
-Full paired run: 3,812 calls, about $50 at gpt-4o list prices, about 25–40 minutes with 4 workers.
+Full paired run: 3,812 calls, about $5 on gpt-6-luna (about 3.3k input and 1.8k output tokens per call, reasoning
+included, at unverified aggregator prices of $0.10/$0.50 per million), about 25–40 minutes with 4 workers.
 
 ```bash
 ./venv/bin/python src/generate.py             # crash-safe: re-run the same command to resume
@@ -109,5 +110,12 @@ micro-test data:
   A failed answer is re-asked with the validator's feedback, up to 3 attempts.
 - **Micro-test selection.** It is trait-balanced within the 3 colleges and 3 GPA-cliff schools. Trait descriptions
   appear without bare LOW/MODERATE/HIGH labels. See `outputs/gpt4/micro_iterations/README.md` for why.
+- **Model.** `gpt-6-luna` is a reasoning model. It requires `max_completion_tokens` and accepts only the default
+  temperature (1), so the spec's 0.2 and 0.4 temperatures are recorded but not sent. The setting actually used is
+  written to `run_manifest.json`. To switch back to gpt-4o, set `model_id: gpt-4o`, `supports_temperature: true`
+  and `token_param: max_tokens`.
+- **Pell (G23).** An estimated federal Pell Grant (2026-27: $7,395 max, $740 min) goes to the lowest-capacity
+  households at the CDS need-grant shares and is prorated below 12 credits. It reduces the 'uncovered' amounts but
+  not the institutional bill deltas.
 - **Weighting.** All results are unweighted equal-group comparisons. Weighted totals stay suppressed until ODA or
   admit-cohort weights are added to `data/weights_optional/`.

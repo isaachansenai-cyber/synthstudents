@@ -119,13 +119,13 @@ def calibration(s1, s2, df, targets):
                         ("CDS_GPA_325_349", 3.25, 3.495)]:
         add(tid, float(((gpa >= lo) & (gpa < hi)).mean()) if len(gpa) else None,
             "G19: S2 seniors choosing Logan under Current_Schedule; circular (the GPA prior is the CDS distribution), diagnostic only")
-    any_aid_s2 = float((s2[s2.policy_model == C].gift_aid_usd.astype(float) > 0).mean()) if len(s2) else None
-    any_aid_s1 = float((s1[s1.policy_model == C].gift_aid_usd.astype(float) > 0).mean()) if len(s1) else None
-    add("CDS_NEED_GRANT_SHARE", None, f"not modeled: profiles carry merit/index/scenario awards only, no need-based grants. "
-        f"Non-comparable diagnostic: S2 share with any institutional gift aid = {any_aid_s2 if any_aid_s2 is None else round(any_aid_s2, 4)}",
-        status="not_modeled_disclosed")
-    add("CDS_NEED_GRANT_SHARE_ALL_FT", None, f"not modeled (see above). S1 share with any institutional gift aid = "
-        f"{any_aid_s1 if any_aid_s1 is None else round(any_aid_s1, 4)}", status="not_modeled_disclosed")
+    pell_s2 = float((s2[s2.policy_model == C].pell_full_time_usd > 0).mean()) if len(s2) else None
+    pell_s1 = float((s1[s1.policy_model == C].pell_full_time_usd > 0).mean()) if len(s1) else None
+    add("CDS_NEED_GRANT_SHARE", pell_s2, "G23: S2 share with an estimated Pell Grant. Calibrated BY CONSTRUCTION (Pell is "
+        "assigned to this share of lowest-capacity households), so this is a diagnostic, not evidence of fit",
+        status="calibrated_by_construction")
+    add("CDS_NEED_GRANT_SHARE_ALL_FT", pell_s1, "G23: S1 share with an estimated Pell Grant; calibrated by construction",
+        status="calibrated_by_construction")
 
     fmt = df[~df.is_archetype].copy()
     fmt["enroll"] = fmt.returns_or_enrolls_usu_logan.astype(float)

@@ -32,8 +32,38 @@ from canonical_schema import ALL_Q_IDS, BILLING, GPT, ROOT, TRAITS, atomic_write
 from models import validate_response, write_tables
 from prompt_builder import build_messages
 
-PRICE_IN, PRICE_OUT = 2.50 / 1e6, 10.00 / 1e6     # gpt-4o list price per token (USD), for the manifest estimate
 MICRO_S1_COLLEGES = ["CAS", "HSB", "ENGR"]
+
+
+def price(cfg):
+    return cfg["llm"]["price_input_per_mtok"] / 1e6, cfg["llm"]["price_output_per_mtok"] / 1e6
+
+
+def api_kwargs(llm: dict, messages, temperature) -> dict:
+    """Chat Completions arguments for the configured model. Reasoning models (gpt-6-luna) take max_completion_tokens,
+    reasoning_effort and only the default temperature; gpt-4o-style models take max_tokens and a temperature."""
+    kw = {"model": llm["model_id"], "messages": messages, "response_format": {"type": llm["response_format"]}}
+    if llm.get("token_param", "max_tokens") == "max_completion_tokens":
+        kw["max_completion_tokens"] = llm["max_completion_tokens"]
+    else:
+        kw["max_tokens"] = llm["max_tokens_base"]
+    if llm.get("supports_temperature", True):
+        kw["temperature"] = temperature
+    if llm.get("reasoning_effort") and llm.get("token_param") == "max_completion_tokens":
+        kw["reasoning_effort"] = llm["reasoning_effort"]
+    if llm.get("seed") is not None:
+        kw["seed"] = llm["seed"]
+    return kw
+
+
+def effective_params(llm: dict) -> dict:
+    kw = api_kwargs(llm, [], llm["temp_stratified_panels"])
+    kw.pop("messages")
+    if not llm.get("supports_temperature", True):
+        kw["temperature"] = "api_default_1 (configured 0.2/0.4 not sent: unsupported by model)"
+    else:
+        kw["temperature"] = {"archetypes": llm["temp_deterministic_archetypes"], "panels": llm["temp_stratified_panels"]}
+    return kw
 
 
 def now():
@@ -91,7 +121,7 @@ class Runner:
         self.err = out_dir / "gpt4_errors.csv"
         self.plog = out_dir / "prompt_log.jsonl"
         self.lock = threading.Lock()
-        self.usage = {"prompt_tokens": 0, "completion_tokens": 0, "calls": 0}
+        self.usage = {"prompt_tokens": 0, "completion_tokens": 0, "reasoning_tokens": 0, "calls": 0}
         self.counts = {"ok": 0, "failed": 0, "skipped_tokens": 0, "first_try_ok": 0}
         self.client = None
         if not dry:
@@ -122,11 +152,14 @@ class Runner:
         last = None
         for k in range(5):
             try:
-                resp = self.client.chat.completions.create(
-                    model=self.llm["model_id"], messages=messages, temperature=temperature,
-                    max_tokens=self.llm["max_tokens_base"], response_format={"type": self.llm["response_format"]})
+                resp = self.client.chat.completions.create(**api_kwargs(self.llm, messages, temperature))
                 u = resp.usage
-                return resp.choices[0].message.content, {"prompt_tokens": u.prompt_tokens, "completion_tokens": u.completion_tokens}, None
+                det = getattr(u, "completion_tokens_details", None)
+                if resp.choices[0].finish_reason == "length":
+                    last = f"finish_reason=length (completion budget exhausted, {u.completion_tokens} tokens)"
+                    return None, None, last
+                return resp.choices[0].message.content, {"prompt_tokens": u.prompt_tokens, "completion_tokens": u.completion_tokens,
+                                                         "reasoning_tokens": getattr(det, "reasoning_tokens", 0) or 0}, None
             except Exception as e:  # noqa: BLE001  (logged, retried, surfaced as api_error)
                 last = f"{type(e).__name__}: {e}"
                 time.sleep(min(60, 2 ** k * 2) + random.random())
@@ -157,14 +190,15 @@ class Runner:
                 continue
             with self.lock:
                 self.usage["calls"] += 1
-                for k in ("prompt_tokens", "completion_tokens"):
-                    self.usage[k] += usage[k]
+                for k in ("prompt_tokens", "completion_tokens", "reasoning_tokens"):
+                    self.usage[k] += usage.get(k, 0)
             obj, errs = validate_response(text, rec)
             if not errs:
                 self._append(self.raw, {
                     "synthetic_id": sid, "sample_id": rec["sample_id"], "scenario_id": scen,
                     "policy_model": sc["policy_model"], "offer_format": sc["offer_format"], "toggles": sc["toggles"],
-                    "model_id": self.llm["model_id"], "temperature": temp, "attempts": attempt, "usage": usage,
+                    "model_id": self.llm["model_id"], "temperature": temp if self.llm.get("supports_temperature", True) else "api_default_1",
+                    "reasoning_effort": self.llm.get("reasoning_effort"), "attempts": attempt, "usage": usage,
                     "prompt_sha256": hashlib.sha256(full.encode()).hexdigest()[:16], "timestamp": now(), "output": obj})
                 with self.lock:
                     self.counts["ok"] += 1
@@ -216,8 +250,7 @@ def main():
         atomic_write_json({"schema_version": cfg["project"]["schema_version"], "run_tag": tag, "started_utc": now(),
                            "git_commit": git_commit(), "config_sha256": config_hash(cfg), "config_snapshot": cfg,
                            "model_id": cfg["llm"]["model_id"],
-                           "temperatures": {"archetypes": cfg["llm"]["temp_deterministic_archetypes"],
-                                            "panels": cfg["llm"]["temp_stratified_panels"]},
+                           "effective_call_params": effective_params(cfg["llm"]),
                            "seeds": cfg["seeds"], "n_scenarios": len(recs), "ALL_Q_IDS": ALL_Q_IDS,
                            "status": "running"}, out_dir / "run_manifest.json")
     done = {r["scenario_id"] for r in read_jsonl(runner.raw)} if runner.raw.exists() else set()
@@ -239,7 +272,8 @@ def main():
         print(json.dumps({"prompts": len(toks), "est_tokens_min": min(toks), "est_tokens_mean": round(sum(toks) / len(toks)),
                           "est_tokens_max": max(toks), "over_warn": sum(t > cfg["llm"]["prompt_token_warn"] for t in toks),
                           "over_hard_skip": sum(t > cfg["llm"]["prompt_token_hard_skip"] for t in toks),
-                          "est_cost_usd": round(sum(toks) * PRICE_IN + len(toks) * 600 * PRICE_OUT, 2)}, indent=1))
+                          "est_cost_usd_gpt4o_style_600_out": round(sum(toks) * price(cfg)[0] + len(toks) * 600 * price(cfg)[1], 2),
+                          "note": "reasoning models also bill hidden reasoning tokens as output; see the micro run's usage"}, indent=1))
         return
 
     raw = read_jsonl(runner.raw) if runner.raw.exists() else []
@@ -252,7 +286,9 @@ def main():
         "config_sha256": config_hash(cfg), "ledger": str(ledger.relative_to(ROOT)), "model_id": cfg["llm"]["model_id"],
         "scenarios_selected": len(selected), "scenarios_complete": len(complete),
         "missing_scenario_ids": sorted(selected - complete)[:200], "this_session": {**runner.counts, **runner.usage},
-        "est_cost_usd_this_session": round(runner.usage["prompt_tokens"] * PRICE_IN + runner.usage["completion_tokens"] * PRICE_OUT, 2),
+        "effective_call_params": effective_params(cfg["llm"]),
+        "est_cost_usd_this_session": round(runner.usage["prompt_tokens"] * price(cfg)[0] + runner.usage["completion_tokens"] * price(cfg)[1], 4),
+        "pricing_note": "per-token prices from config.yaml (gpt-6-luna prices are unverified aggregator figures)",
         "elapsed_sec_this_session": round(time.time() - t0, 1),
     }
     manifest.update({"config_snapshot": cfg, "seeds": cfg["seeds"], "ALL_Q_IDS": ALL_Q_IDS,

@@ -29,13 +29,30 @@ billing:
   commute_max_minutes: 45            # option is commutable from home if drive time <= this
   minus_one_course_credits: 3
   pay_floor_credits: 9               # RENEW_01
+  pell:                              # G23 (scenario_assumed): federal Pell estimate; FSA GEN-26-01 (2026-01-30)
+    enabled: true
+    max_award_2026_27: 7395
+    min_award_2026_27: 740
+    recipient_share_s1: 0.3715       # CDS 2025-26 H2, need-based recipients / all full-time UG (calibration target)
+    recipient_share_s2: 0.2687       # CDS 2025-26 H2, first-time full-time first-years (calibration target)
+    max_award_share_of_recipients: 0.5   # lowest-capacity half of recipients get the maximum; rest taper to the minimum
+    full_time_credits: 12            # enrollment intensity = min(1, credits / 12) (FAFSA Simplification proration)
+    tiebreak_seed_offset: 7          # tiebreak RNG = profile_seed + offset (keeps every other profile draw unchanged)
 llm:
   provider: "openai"
-  model_id: "gpt-4o"
+  model_id: "gpt-6-luna"             # switched from gpt-4o on 2026-12-06 (user request)
   response_format: "json_object"
+  # gpt-6-luna is a reasoning model: it rejects max_tokens and any non-default temperature (verified by API probe).
+  supports_temperature: false        # true for gpt-4o; when false the two temps below are recorded but NOT sent (API default 1)
+  token_param: "max_completion_tokens"   # "max_tokens" for gpt-4o
   temp_deterministic_archetypes: 0.2
   temp_stratified_panels: 0.4
-  max_tokens_base: 1100
+  max_tokens_base: 1100              # visible-answer budget (gpt-4o style models)
+  max_completion_tokens: 8000        # reasoning + answer budget for reasoning models
+  reasoning_effort: "medium"         # none | low | medium | high
+  seed: 42                           # best-effort reproducibility (accepted by the API, not guaranteed deterministic)
+  price_input_per_mtok: 0.10         # gpt-6-luna; third-party aggregators, NOT verified on OpenAI's pricing page
+  price_output_per_mtok: 0.50        # reasoning tokens are billed as output
   inter_call_sleep_sec: 0.6
   retry_attempts: 3
   max_workers: 4                     # D6: concurrent calls in the sandbox (append-only writer is locked)

@@ -18,6 +18,7 @@
 | G20 | **Need-grant share:** 0.2687 is first-year only. For all full-time undergrads it is 0.3715, but S1_aid_mix uses 0.2687. | Use 0.3715 for S1 and 0.2687 for S2 |
 | G21 | **"2025 Senior RCT" not found.** | Dropped as a calibration target. Kept as a design assertion (formatting adds no money) |
 | G22 | **Program availability "partial"** and the missing EXPL row. | 2-year colleges partial = available (transfer pathway); 4-year partial = not available; EXPL = available everywhere |
+| G23 | **No need-based grants in household budgets** (approved option b, 2026-12-06). | Federal Pell estimate: 2026-27 max $7,395 / min $740 (FSA GEN-26-01). Recipients = lowest family_can_pay share per sample (S1 0.3715, S2 0.2687, the CDS need-grant shares, so that calibration is now by construction). Lowest half of recipients get the max, rest taper to the min. Prorated min(1, credits/12). Enters "uncovered" amounts, not the institutional net bill (deltas and A1-A6 oracle unchanged). Archetypes Pell = 0. Ignores lifetime-eligibility limits and SAI detail. scenario_assumed |
 
 ## §G — Gaps remaining after T1–T6 (2026-12-06)
 

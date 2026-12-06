@@ -54,6 +54,7 @@ def load_frame(run_dir: Path, with_demographics: bool = False, ledger: dict | No
             "award_id": fin.get("award_id"), "gift_aid_usd": fin.get("annual_or_sem_gift_aid_usd"),
             "unweighted_hs_gpa": ac.get("unweighted_hs_gpa"), "gpa_cliff_flag": ac.get("gpa_cliff_flag"),
             "expected_graduation_term": ac.get("expected_graduation_term"),
+            "pell_full_time_usd": float(led["household_financing"].get("pell_grant_annual_full_time_usd") or 0),
             "ledger_delta_usd": fin["billing_deterministic"]["effective_delta_baseline_usd"],
             **{f"toggle_{k}": v for k, v in led["simulation_config"]["toggles"].items()},
             **{f"trait_{k}": v for k, v in led["latent_traits"].items()},

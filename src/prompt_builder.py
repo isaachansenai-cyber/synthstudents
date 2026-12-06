@@ -63,6 +63,14 @@ def trait_lines(lt):
     return "\n".join(out)
 
 
+def pell_line(hh):
+    amt = float(hh.get("pell_grant_annual_full_time_usd") or 0)
+    if amt <= 0:
+        return "- federal Pell Grant: not eligible"
+    return (f"- federal Pell Grant (estimated): {usd(amt)}/yr at full time (12+ credits), prorated below 12 credits; "
+            f"usable at USU Logan or any other college, not if you stop out or skip college")
+
+
 def household_lines(hh, tg, per):
     div = 2 if per == "semester" else 1
     return "\n".join([
@@ -71,10 +79,12 @@ def household_lines(hh, tg, per):
         f"- work: {hh['work_hours_per_week']} hrs/week; shift: {tg['shift_flexibility']}" +
         (" (cannot add hours)" if tg["shift_flexibility"] == "fixed_shift" else " (could add hours)"),
         f"- emergency savings: {usd(hh['emergency_buffer_usd'])}; dependent children: {hh['dependent_children']}; primary payer: {hh['primary_payer']}",
+        pell_line(hh),
         f"- family willing-to-pay + max borrowing = "
         f"{usd((hh['family_willing_to_pay_range_annual_usd'] + hh['student_willing_to_borrow_max']) / div)} per {per}. "
-        f"'Uncovered' below = the part of an option's price this does NOT cover; any uncovered amount must come from "
-        f"work earnings or savings, and $0.00 uncovered means the option fits family + borrowing alone",
+        f"'Uncovered' below = the part of an option's {'tuition bill' if per == 'semester' else 'price'} that Pell + family + borrowing does "
+        f"NOT cover; any uncovered amount must come from work earnings or savings, and $0.00 uncovered means the option "
+        f"fits Pell + family + borrowing alone",
     ])
 
 
@@ -138,7 +148,9 @@ def s1_options(r, gao):
         else:
             d = "Take fall 2027 off (stop out): $0 bill; graduation-timing effect unknown"
         if "shortfall_vs_family_plus_borrowing_sem_usd" in o and oid != "STOPOUT":
-            d += f"; uncovered by family + borrowing: {usd(o['shortfall_vs_family_plus_borrowing_sem_usd'])}/sem"
+            if o.get("pell_grant_sem_usd"):
+                d += f"; Pell {usd(o['pell_grant_sem_usd'])}/sem"
+            d += f"; tuition bill uncovered by Pell + family + borrowing: {usd(o['shortfall_vs_family_plus_borrowing_sem_usd'])}/sem"
         out.append(f"- {oid}: {d}" if not gao else f"| {oid} | {d.replace('; ', ' | ')} |")
     return "\n".join(out)
 
@@ -172,18 +184,18 @@ def s2_options(r, gao):
     comp = {c["option_id"]: c for c in r.get("competing_options", [])}
     out = []
     if gao:
-        out.append("| option_id | school | Logan credits if chosen | tuition & fees | gift aid | net tuition | housing & food | total annual price | award terms | uncovered by family + borrowing |")
+        out.append("| option_id | school | Logan credits if chosen | tuition & fees | gift aid | net tuition | housing & food | total annual price | award terms | Pell (est.) | uncovered by Pell + family + borrowing |")
     for o in r["decision_options"]:
         oid = o["option_id"]
         if o["logan"]:
             cells = [oid, "USU Logan", o["credits"], usd(o["tuition_fees_annual_usd"]), usd(o["gift_aid_annual_usd"]),
                      usd(o["net_tuition_annual_usd"]), usd(o["housing_food_annual_usd"]) + (" (at home)" if o["lives_at_home"] else " (on/near campus)"),
-                     usd(o["total_price_annual_usd"]), f"{o['award']}; {o['award_duration']}", usd(o["shortfall_vs_family_plus_borrowing_annual_usd"])]
+                     usd(o["total_price_annual_usd"]), f"{o['award']}; {o['award_duration']}", usd(o.get("pell_grant_annual_usd", 0)), usd(o["shortfall_vs_family_plus_borrowing_annual_usd"])]
         elif oid in comp:
             c = comp[oid]
             cells = [oid, c["institution"], "0 (full-time there)", usd(c["verified_tuition_fees_usd"]), usd(c["competitor_grants_usd"]),
                      usd(c["net_tuition_usd"]), usd(c["competitor_housing_usd"]) + (f" (commute {c['drive_minutes']:.0f} min)" if c["can_commute"] else f" (move; {c['drive_minutes']:.0f} min away)"),
-                     usd(c["net_price_usd"]), f"{c['grant_name'].replace(' (GPA proxy)', '')}; {c['grant_certainty']}", usd(o["shortfall_vs_family_plus_borrowing_annual_usd"])]
+                     usd(c["net_price_usd"]), f"{c['grant_name'].replace(' (GPA proxy)', '')}; {c['grant_certainty']}", usd(o.get("pell_grant_annual_usd", 0)), usd(o["shortfall_vs_family_plus_borrowing_annual_usd"])]
         else:
             out.append(f"- {oid}: {o['note']}" if not gao else f"| {oid} | {o['note']} |")
             continue
@@ -193,7 +205,8 @@ def s2_options(r, gao):
             load = f"at {cells[2]} credits" if o["logan"] else "full-time there (Logan credits if chosen: 0)"
             out.append(f"- {oid}: {cells[1]} {load}. Tuition and fees {cells[3]} a year, gift aid {cells[4]}, "
                        f"so net tuition {cells[5]}; housing and food {cells[6]}; total annual price {cells[7]}. "
-                       f"Award: {cells[8]}. Uncovered by family + borrowing: {cells[9]}.")
+                       f"Award: {cells[8]}." + (f" Pell Grant (est.) {cells[9]} a year." if o.get("pell_grant_annual_usd") else "") +
+                       f" Uncovered by Pell + family + borrowing: {cells[10]}.")
     return "\n".join(out)
 
 

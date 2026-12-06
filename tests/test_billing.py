@@ -34,3 +34,32 @@ def test_hold_harmless_never_increases_bill():
         tg = dict(p["simulation_config"]["toggles"], transition_aid="hold_harmless_2yr_continuing")
         b = be.s1_billing(p, "Model_A_Per_Credit", tg)
         assert b["effective_delta_baseline_usd"] <= 0.0
+
+
+def test_pell_prorated_and_reduces_uncovered_only():
+    """G23: Pell is prorated by min(1, credits/12), never touches the institutional delta, and lowers 'uncovered'."""
+    from billing_engine import pell, s1_billing, s1_options
+    from canonical_schema import PROFILES, read_jsonl
+    hh = {"pell_grant_annual_full_time_usd": 7395.0}
+    assert pell(hh, 15, 2) == 3697.5 and pell(hh, 12, 2) == 3697.5 and pell(hh, 9, 2) == 2773.13 and pell(hh, 0, 2) == 0.0
+    profiles = read_jsonl(PROFILES / "profiles.jsonl")
+    p = next(x for x in profiles if x["synthetic_id"].startswith("S1_") and x["household_financing"]["pell_grant_annual_full_time_usd"] > 0)
+    bill = s1_billing(p, "Model_A_Per_Credit")
+    opts, _ = s1_options(p, bill)
+    q = __import__("copy").deepcopy(p)
+    q["household_financing"]["pell_grant_annual_full_time_usd"] = 0.0
+    bill0 = s1_billing(q, "Model_A_Per_Credit")
+    opts0, _ = s1_options(q, bill0)
+    assert bill == bill0                                   # billing (and the delta) unchanged by Pell
+    for o, o0 in zip(opts, opts0):
+        if "shortfall_vs_family_plus_borrowing_sem_usd" in o:
+            assert o["shortfall_vs_family_plus_borrowing_sem_usd"] <= o0["shortfall_vs_family_plus_borrowing_sem_usd"]
+
+
+def test_pell_shares_and_archetypes():
+    from canonical_schema import PROFILES, read_jsonl
+    ps = read_jsonl(PROFILES / "profiles.jsonl")
+    share = lambda pre: sum(p["household_financing"]["pell_grant_annual_full_time_usd"] > 0 for p in ps if p["synthetic_id"].startswith(pre)) / \
+        sum(p["synthetic_id"].startswith(pre) for p in ps)
+    assert abs(share("S1_") - 0.3715) < 0.002 and abs(share("S2_") - 0.2687) < 0.002
+    assert all(p["household_financing"]["pell_grant_annual_full_time_usd"] == 0 for p in ps if p["synthetic_id"].startswith("A"))
