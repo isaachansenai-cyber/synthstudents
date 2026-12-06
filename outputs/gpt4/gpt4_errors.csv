@@ -864,3 +864,8 @@ timestamp,synthetic_id,scenario_id,attempt,error_type,detail
 2026-12-06T03:56:49+00:00,S2_HS05_0091,S2_HS05_0091|Model_A_Per_Credit|original_letter,0,token_guard_warn,est 3618 tokens
 2026-12-06T03:56:51+00:00,S2_HS05_0092,S2_HS05_0092|Current_Schedule|original_letter,0,token_guard_warn,est 3625 tokens
 2026-12-06T03:56:53+00:00,S2_HS05_0092,S2_HS05_0092|Model_A_Per_Credit|original_letter,0,token_guard_warn,est 3622 tokens
+2026-12-06T04:13:14+00:00,S2_HS05_0092,S2_HS05_0092|Model_A_Per_Credit|original_letter,0,token_guard_warn,est 3622 tokens
+2026-12-06T04:13:14+00:00,S2_HS05_0091,S2_HS05_0091|Model_A_Per_Credit|original_letter,0,token_guard_warn,est 3618 tokens
+2026-12-06T04:13:14+00:00,S2_HS05_0091,S2_HS05_0091|Current_Schedule|original_letter,0,token_guard_warn,est 3621 tokens
+2026-12-06T04:13:14+00:00,S2_HS05_0092,S2_HS05_0092|Current_Schedule|original_letter,0,token_guard_warn,est 3625 tokens
+2026-12-06T04:13:23+00:00,S2_HS05_0093,S2_HS05_0093|Current_Schedule|original_letter,0,token_guard_warn,est 3732 tokens
