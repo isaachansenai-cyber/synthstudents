@@ -117,5 +117,9 @@ micro-test data:
 - **Pell (G23).** An estimated federal Pell Grant (2026-27: $7,395 max, $740 min) goes to the lowest-capacity
   households at the CDS need-grant shares and is prorated below 12 credits. It reduces the 'uncovered' amounts but
   not the institutional bill deltas.
+- **Attitude noise (G24).** Each person gets a seeded answering style (acquiescent, extreme, midpoint or none) and a
+  few item drifts, stated in the prompt and saved with each answer (`attitude_noise_plan`). The plan is the same
+  under both policy arms. Parameters are in `config.yaml` (`attitude_noise`). `generate.py --no-attitude-noise` gives
+  a baseline for comparison. Calibration results are in `outputs/gpt4/noise_calibration/`.
 - **Weighting.** All results are unweighted equal-group comparisons. Weighted totals stay suppressed until ODA or
   admit-cohort weights are added to `data/weights_optional/`.

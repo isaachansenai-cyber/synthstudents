@@ -30,6 +30,7 @@ from pathlib import Path
 
 from canonical_schema import ALL_Q_IDS, BILLING, GPT, ROOT, TRAITS, atomic_write_json, config_hash, load_config, read_jsonl
 from models import validate_response, write_tables
+import response_noise
 from prompt_builder import build_messages
 
 MICRO_S1_COLLEGES = ["CAS", "HSB", "ENGR"]
@@ -115,8 +116,9 @@ def select(recs, args, cfg):
 
 # ------------------------------------------------------------------------------ runner
 class Runner:
-    def __init__(self, cfg, out_dir: Path, dry: bool):
+    def __init__(self, cfg, out_dir: Path, dry: bool, noise: bool = True):
         self.cfg, self.llm, self.out, self.dry = cfg, cfg["llm"], out_dir, dry
+        self.noise = noise and response_noise.enabled()
         self.raw = out_dir / "responses_raw.jsonl"
         self.err = out_dir / "gpt4_errors.csv"
         self.plog = out_dir / "prompt_log.jsonl"
@@ -168,7 +170,7 @@ class Runner:
     def run_one(self, rec):
         sid, sc = rec["synthetic_id"], rec["simulation_config"]
         scen = sc["scenario_id"]
-        messages, full = build_messages(rec)
+        messages, full = build_messages(rec, attitude_noise=self.noise)
         ntok = est_tokens(full)
         self._append(self.plog, {"scenario_id": scen, "est_prompt_tokens": ntok, "prompt": full})
         if ntok > self.llm["prompt_token_hard_skip"]:
@@ -199,6 +201,7 @@ class Runner:
                     "policy_model": sc["policy_model"], "offer_format": sc["offer_format"], "toggles": sc["toggles"],
                     "model_id": self.llm["model_id"], "temperature": temp if self.llm.get("supports_temperature", True) else "api_default_1",
                     "reasoning_effort": self.llm.get("reasoning_effort"), "attempts": attempt, "usage": usage,
+                    "attitude_noise_plan": response_noise.plan(sid) if self.noise else None,
                     "prompt_sha256": hashlib.sha256(full.encode()).hexdigest()[:16], "timestamp": now(), "output": obj})
                 with self.lock:
                     self.counts["ok"] += 1
@@ -230,6 +233,7 @@ def main():
     ap.add_argument("--only", default="", help="comma-separated synthetic_ids")
     ap.add_argument("--workers", type=int, default=0)
     ap.add_argument("--out", default="")
+    ap.add_argument("--no-attitude-noise", action="store_true", help="omit the G24 answering-style block (calibration baseline)")
     args = ap.parse_args()
 
     cfg = load_config()
@@ -245,12 +249,13 @@ def main():
             (out_dir / f).unlink(missing_ok=True)
     (out_dir / "decisions").mkdir(parents=True, exist_ok=True)
 
-    runner = Runner(cfg, out_dir, args.dry_run)
+    runner = Runner(cfg, out_dir, args.dry_run, noise=not args.no_attitude_noise)
     if not args.dry_run:      # spec: manifest written on startup (refreshed with results at the end)
         atomic_write_json({"schema_version": cfg["project"]["schema_version"], "run_tag": tag, "started_utc": now(),
                            "git_commit": git_commit(), "config_sha256": config_hash(cfg), "config_snapshot": cfg,
                            "model_id": cfg["llm"]["model_id"],
                            "effective_call_params": effective_params(cfg["llm"]),
+                           "attitude_noise_applied": runner.noise,
                            "seeds": cfg["seeds"], "n_scenarios": len(recs), "ALL_Q_IDS": ALL_Q_IDS,
                            "status": "running"}, out_dir / "run_manifest.json")
     done = {r["scenario_id"] for r in read_jsonl(runner.raw)} if runner.raw.exists() else set()
@@ -286,7 +291,7 @@ def main():
         "config_sha256": config_hash(cfg), "ledger": str(ledger.relative_to(ROOT)), "model_id": cfg["llm"]["model_id"],
         "scenarios_selected": len(selected), "scenarios_complete": len(complete),
         "missing_scenario_ids": sorted(selected - complete)[:200], "this_session": {**runner.counts, **runner.usage},
-        "effective_call_params": effective_params(cfg["llm"]),
+        "effective_call_params": effective_params(cfg["llm"]), "attitude_noise_applied": runner.noise,
         "est_cost_usd_this_session": round(runner.usage["prompt_tokens"] * price(cfg)[0] + runner.usage["completion_tokens"] * price(cfg)[1], 4),
         "pricing_note": "per-token prices from config.yaml (gpt-6-luna prices are unverified aggregator figures)",
         "elapsed_sec_this_session": round(time.time() - t0, 1),

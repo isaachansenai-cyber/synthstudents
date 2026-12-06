@@ -30,3 +30,22 @@ schools.
 Reliability (alpha, final runs pooled): gpt-6-luna 0.95-1.00 for every construct, against 0.68-0.99 for gpt-4o. Values
 this close to 1 mean the items closely echo the trait descriptions. Reverse polarity (micro Gate 3, verify Gate 6) is very clean, but the
 attitude items add little information beyond the assigned traits.
+
+## Attitude response-style noise (G24, 2026-12-06)
+
+| Run | Change | Result |
+|---|---|---|
+| run12 / run13 | (the gpt-6-luna + Pell final runs above, archived) | ALL_PASS |
+| **final** (`micro/`, `micro_confirm/`) | seeded answering style and item drifts in the prompt | ALL_PASS twice, 24/24 valid on the first try, 0 error rows. Positive-item mean 3.64-3.65; reverse r -0.58 to -0.90 (was -0.82 to -1.00). |
+
+40-profile calibration (`outputs/gpt4/noise_calibration/`, 80 scenarios each run):
+- 88% of instructed item shifts moved the right way; 74% hit the exact target.
+- Answering styles worked as described:
+  - acquiescent: mean +0.59 points
+  - midpoint: answers at 1 or 5 fell from 56% to 5%
+  - extreme: answers at 1 or 5 rose from 59% to 91%
+- Alpha by construct fell from 0.95-0.99 to 0.88-0.94.
+- Chosen-option agreement:
+  - two no-noise runs: 88% (temperature is fixed at 1)
+  - noise vs no-noise: 81%
+  - Logan share: 0.56 with noise, 0.56 and 0.59 without

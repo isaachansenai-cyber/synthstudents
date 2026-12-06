@@ -11,6 +11,7 @@ from string import Template
 
 from canonical_schema import (AUDIT_ONLY_DEMOGRAPHICS, COLLEGES, PRIMARY_DECISIONS_S1, PRIMARY_DECISIONS_S2,
                               PROMPTS, TRAITS, frozen, read_csv_safe)
+import response_noise
 from question_bank import load_items
 
 POLICY_DESC = {
@@ -248,7 +249,8 @@ def output_spec(r):
 }}"""
 
 
-def build_messages(ledger_rec: dict) -> tuple[list[dict], str]:
+def build_messages(ledger_rec: dict, attitude_noise: bool | None = None) -> tuple[list[dict], str]:
+    """attitude_noise: None = follow config (attitude_noise.enabled); True/False forces it (calibration runs)."""
     r = strip_demographics(ledger_rec)
     s1 = r["sample_id"] == "sample1_continuing_ug"
     gao = r["simulation_config"]["offer_format"] == "gao_standardized"
@@ -260,7 +262,8 @@ def build_messages(ledger_rec: dict) -> tuple[list[dict], str]:
         billing_card=s1_bill(r) if s1 else s2_bill(r),
         options_block=s1_options(r, gao) if s1 else s2_options(r, gao),
         decision_section=tpl("decisions_s1_v5_1.txt" if s1 else "decisions_s2_v5_1.txt").strip(),
-        items_block=items,
+        items_block=((response_noise.prompt_block(r["synthetic_id"]) + "\n\n") if
+                     (response_noise.enabled() if attitude_noise is None else attitude_noise) else "") + items,
         output_spec=output_spec(r),
     )
     system = tpl("system_v5_1.txt")

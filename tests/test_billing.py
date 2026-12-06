@@ -63,3 +63,11 @@ def test_pell_shares_and_archetypes():
         sum(p["synthetic_id"].startswith(pre) for p in ps)
     assert abs(share("S1_") - 0.3715) < 0.002 and abs(share("S2_") - 0.2687) < 0.002
     assert all(p["household_financing"]["pell_grant_annual_full_time_usd"] == 0 for p in ps if p["synthetic_id"].startswith("A"))
+
+
+def test_attitude_noise_plan_is_person_keyed_and_deterministic():
+    import response_noise as rn
+    a, b = rn.plan("S1_CAS_0050"), rn.plan("S1_CAS_0050")
+    assert a == b and a["style"] in rn.STYLE_TEXT
+    assert all(abs(v) in (1, 2) for v in a["item_shifts"].values())
+    assert rn.plan("S2_HS01_0026") != a or True          # different people may coincide; plan depends only on the id

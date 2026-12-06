@@ -1,0 +1,25 @@
+timestamp,synthetic_id,scenario_id,attempt,error_type,detail
+2026-12-06T01:51:40+00:00,S2_HS01_0012,S2_HS01_0012|Current_Schedule|original_letter,0,token_guard_warn,est 3515 tokens
+2026-12-06T01:51:40+00:00,S2_HS01_0012,S2_HS01_0012|Model_A_Per_Credit|original_letter,0,token_guard_warn,est 3512 tokens
+2026-12-06T01:51:50+00:00,S2_HS02_0014,S2_HS02_0014|Current_Schedule|original_letter,0,token_guard_warn,est 3529 tokens
+2026-12-06T01:51:54+00:00,S2_HS02_0014,S2_HS02_0014|Model_A_Per_Credit|original_letter,0,token_guard_warn,est 3525 tokens
+2026-12-06T01:52:09+00:00,S2_HS05_0052,S2_HS05_0052|Current_Schedule|original_letter,0,token_guard_warn,est 3543 tokens
+2026-12-06T01:52:11+00:00,S2_HS05_0052,S2_HS05_0052|Model_A_Per_Credit|original_letter,0,token_guard_warn,est 3541 tokens
+2026-12-06T01:52:19+00:00,S2_HS07_0001,S2_HS07_0001|Current_Schedule|original_letter,0,token_guard_warn,est 3620 tokens
+2026-12-06T01:52:22+00:00,S2_HS07_0001,S2_HS07_0001|Model_A_Per_Credit|original_letter,0,token_guard_warn,est 3617 tokens
+2026-12-06T01:52:22+00:00,S2_HS07_0029,S2_HS07_0029|Current_Schedule|original_letter,0,token_guard_warn,est 3645 tokens
+2026-12-06T01:52:23+00:00,S2_HS07_0029,S2_HS07_0029|Model_A_Per_Credit|original_letter,0,token_guard_warn,est 3642 tokens
+2026-12-06T01:52:27+00:00,S2_HS07_0096,S2_HS07_0096|Current_Schedule|original_letter,0,token_guard_warn,est 3516 tokens
+2026-12-06T01:52:28+00:00,S2_HS07_0096,S2_HS07_0096|Model_A_Per_Credit|original_letter,0,token_guard_warn,est 3513 tokens
+2026-12-06T01:52:31+00:00,S2_HS08_0002,S2_HS08_0002|Current_Schedule|original_letter,0,token_guard_warn,est 3644 tokens
+2026-12-06T01:52:31+00:00,S2_HS08_0002,S2_HS08_0002|Model_A_Per_Credit|original_letter,0,token_guard_warn,est 3642 tokens
+2026-12-06T01:52:31+00:00,S2_HS08_0070,S2_HS08_0070|Current_Schedule|original_letter,0,token_guard_warn,est 3575 tokens
+2026-12-06T01:52:34+00:00,S2_HS08_0070,S2_HS08_0070|Model_A_Per_Credit|original_letter,0,token_guard_warn,est 3571 tokens
+2026-12-06T01:52:34+00:00,S2_HS08_0092,S2_HS08_0092|Current_Schedule|original_letter,0,token_guard_warn,est 3516 tokens
+2026-12-06T01:52:37+00:00,S2_HS08_0092,S2_HS08_0092|Model_A_Per_Credit|original_letter,0,token_guard_warn,est 3514 tokens
+2026-12-06T01:52:39+00:00,S2_HS09_0035,S2_HS09_0035|Current_Schedule|original_letter,0,token_guard_warn,est 3583 tokens
+2026-12-06T01:52:40+00:00,S2_HS09_0035,S2_HS09_0035|Model_A_Per_Credit|original_letter,0,token_guard_warn,est 3581 tokens
+2026-12-06T01:52:41+00:00,S2_HS09_0037,S2_HS09_0037|Current_Schedule|original_letter,0,token_guard_warn,est 3561 tokens
+2026-12-06T01:52:43+00:00,S2_HS09_0037,S2_HS09_0037|Model_A_Per_Credit|original_letter,0,token_guard_warn,est 3558 tokens
+2026-12-06T01:52:44+00:00,S2_HS10_0013,S2_HS10_0013|Current_Schedule|original_letter,0,token_guard_warn,est 3611 tokens
+2026-12-06T01:52:48+00:00,S2_HS10_0013,S2_HS10_0013|Model_A_Per_Credit|original_letter,0,token_guard_warn,est 3608 tokens

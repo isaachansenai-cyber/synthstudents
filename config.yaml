@@ -58,6 +58,12 @@ llm:
   max_workers: 4                     # D6: concurrent calls in the sandbox (append-only writer is locked)
   prompt_token_warn: 3500
   prompt_token_hard_skip: 4500
+attitude_noise:                      # G24 (scenario_assumed): documented human response deviations, see src/response_noise.py
+  enabled: true
+  seed_offset: 11                    # RNG = sha256(profile_seed + offset | synthetic_id): same plan under every policy arm
+  style_probs: {none: 0.55, acquiescent: 0.15, extreme: 0.15, midpoint: 0.15}
+  item_shift_prob: 0.20              # chance each item drifts from the trait-implied answer
+  large_shift_share: 0.10            # of drifting items, share moving 2 points instead of 1
 io_hygiene:
   csv_read_encoding: "utf-8-sig"
   file_write_encoding: "utf-8"

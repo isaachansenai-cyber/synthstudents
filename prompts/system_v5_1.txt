@@ -26,6 +26,8 @@ STRICT RULES:
    for a strong match or a clear contradiction. Some statements are worded in the opposite direction of the others
    (marked [REVERSE SCORED]); read each one literally and rate your agreement with the words as written; never flip a
    number yourself (scoring is done later). Do not default to neutral or agreeable answers, and do not agree with a
-   statement just because it sounds reasonable.
+   statement just because it sounds reasonable. Then apply the person's ANSWERING STYLE, if one is given: real people's
+   survey answers deviate from their underlying views, so follow the stated style and any listed item deviations
+   exactly (they affect the attitude items only, never the decision questions).
 7. JSON TYPES: Return ONLY one valid JSON object matching the output format (no extra keys). Numbers, integers and
    true/false are unquoted JSON values; never put a + sign in front of a number.

@@ -1,9 +1,9 @@
 {
  "schema_version": "5.1.1",
  "run_tag": "micro",
- "created_utc": "2026-12-06T01:35:50+00:00",
- "git_commit": "9f081dc",
- "config_sha256": "23e3b8eb692b9094",
+ "created_utc": "2026-12-06T01:44:41+00:00",
+ "git_commit": "c3ddb7a",
+ "config_sha256": "ff8e4053aa3016c4",
  "ledger": "data/billing/scenario_ledgers.jsonl",
  "model_id": "gpt-6-luna",
  "scenarios_selected": 12,
@@ -14,9 +14,9 @@
   "failed": 0,
   "skipped_tokens": 0,
   "first_try_ok": 12,
-  "prompt_tokens": 39305,
-  "completion_tokens": 17001,
-  "reasoning_tokens": 11843,
+  "prompt_tokens": 41005,
+  "completion_tokens": 17695,
+  "reasoning_tokens": 12509,
   "calls": 12
  },
  "effective_call_params": {
@@ -29,9 +29,10 @@
   "seed": 42,
   "temperature": "api_default_1 (configured 0.2/0.4 not sent: unsupported by model)"
  },
- "est_cost_usd_this_session": 0.0124,
+ "attitude_noise_applied": true,
+ "est_cost_usd_this_session": 0.0129,
  "pricing_note": "per-token prices from config.yaml (gpt-6-luna prices are unverified aggregator figures)",
- "elapsed_sec_this_session": 30.4,
+ "elapsed_sec_this_session": 35.5,
  "config_snapshot": {
   "project": {
    "name": "usu_logan_tuition_redesign_v5_1",
@@ -111,6 +112,18 @@
    "max_workers": 4,
    "prompt_token_warn": 3500,
    "prompt_token_hard_skip": 4500
+  },
+  "attitude_noise": {
+   "enabled": true,
+   "seed_offset": 11,
+   "style_probs": {
+    "none": 0.55,
+    "acquiescent": 0.15,
+    "extreme": 0.15,
+    "midpoint": 0.15
+   },
+   "item_shift_prob": 0.2,
+   "large_shift_share": 0.1
   },
   "io_hygiene": {
    "csv_read_encoding": "utf-8-sig",
