@@ -72,6 +72,7 @@ Phase 3: verification, psychometrics, leakage audit and policy reports.
 ./venv/bin/python src/merge_master.py
 ./venv/bin/python src/regression.py           # skipped unless Mode 2 benchmarks exist
 ./venv/bin/python src/aggregate_policy.py
+./venv/bin/python src/research_questions.py     # RQ1-RQ3 tables -> outputs/policy_reports/research_questions/
 ```
 
 Every Phase 3 script accepts `--run-dir`, `--tag` and `--out-root`. For example, to dry-run the reports on the
