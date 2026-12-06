@@ -6,7 +6,18 @@
 - **R7 received:** `data/research/continuing_archetypes_a1_a6.json`. It is internally consistent. Its open flags are listed under R7.
 - **D1–D7 accepted** with their defaults. D6: build and run on the Linux sandbox. D7: an OpenAI key was provided, but `api.openai.com` is currently blocked by the sandbox network proxy (CONNECT 403).
 - **T1–T6 received** and stored in `data/research/raw/`. They cover R1–R6. All probability groups sum to 1 ± 0.005 and every T1 row adds up. Remaining gaps are in §G below.
-- **Still open:** R8 (traits), R9 (question bank), R10 (calibration); four more files are expected.
+- **T7, T8, T4b (program availability), T9 received** (all stored in `data/research/raw/`). R10 and R13 are covered. R8 is partly covered: the correlation matrix (PSD, min eigenvalue 0.63) and the binary traits arrived, but the **cutpoints and the 15 anchor sentences are missing**.
+- **Still open:** **R9 question bank (not delivered in any file)**, the R8 anchors/cutpoints, and R11 benchmarks (optional, so Mode 2 is skipped). §G items have defaults. Added items:
+
+| # | Gap | Default if unanswered |
+|---|---|---|
+| G16 | **R9 question bank missing entirely** (K items × 5 constructs, reverse-coded flags). This blocks the prompts and the micro-test gate. | Claude authors 20 items (4 per construct, 1 reversed each), tagged `scenario_assumed`, for review |
+| G17 | **R8 cutpoints and LOW/MODERATE/HIGH anchors missing.** The S1/S2 mean shifts are recommended but not quantified. | Tertile cutpoints ±0.4307. Claude authors the 15 anchors. S1 mean shift +0.3 SD usu_affinity, −0.3 SD certainty_sensitivity |
+| G18 | **Hemelt & Stange measures something different.** It estimates institution-level P(attempt >12 cr), −7.5 pp, not an individual 15→12 drop. | Compare the paired change in P(planned credits >12) among returners; tolerance 0.07–0.12 |
+| G19 | **The CDS GPA calibration is circular.** The S2 GPA prior *is* the CDS enrolled distribution, so matching it proves little. | Report it as a diagnostic, not a pass/fail check |
+| G20 | **Need-grant share:** 0.2687 is first-year only. For all full-time undergrads it is 0.3715, but S1_aid_mix uses 0.2687. | Use 0.3715 for S1 and 0.2687 for S2 |
+| G21 | **"2025 Senior RCT" not found.** | Dropped as a calibration target. Kept as a design assertion (formatting adds no money) |
+| G22 | **Program availability "partial"** and the missing EXPL row. | 2-year colleges partial = available (transfer pathway); 4-year partial = not available; EXPL = available everywhere |
 
 ## §G — Gaps remaining after T1–T6 (2026-12-06)
 
