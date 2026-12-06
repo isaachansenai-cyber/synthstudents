@@ -28,5 +28,5 @@ schools.
 | **final** (`micro/`, `micro_confirm/`) | rationale must quote the change "even when it is $0.00 or you leave Logan" | ALL_PASS twice, 24/24 valid on the first try, 0 error rows, positive-item mean 3.57-3.58, reverse r -0.82 to -1.00. |
 
 Reliability (alpha, final runs pooled): gpt-6-luna 0.95-1.00 for every construct, against 0.68-0.99 for gpt-4o. Values
-this close to 1 mean the items closely echo the trait descriptions. Gate 6 (reverse polarity) is very clean, but the
+this close to 1 mean the items closely echo the trait descriptions. Reverse polarity (micro Gate 3, verify Gate 6) is very clean, but the
 attitude items add little information beyond the assigned traits.
