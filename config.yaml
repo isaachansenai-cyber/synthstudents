@@ -1,0 +1,47 @@
+# config.yaml — Single Source of Truth (auto-copied into outputs/gpt4/run_manifest.json)
+project:
+  name: "usu_logan_tuition_redesign_v5_1"
+  policy_horizon: "Fall 2027"
+  schema_version: "5.1.1"
+seeds:
+  sample_seed: 42
+  trait_seed: 42
+  profile_seed: 123
+sampling:
+  sample1_n_per_college: 150
+  sample1_colleges: ["CAS", "QCANR", "HSB", "ENGR", "EEJ", "EXPL"]   # G11: 6 strata, Humanities = flag inside CAS
+  sample2_n_per_school: 100
+  sample2_num_schools: 10
+  pilot_mode: false
+  pilot_seniors_total: 100
+  include_archetypes_a1_a6: true
+  include_nonresident_extension: false   # T9 / R13
+experiment:
+  default_policy_models: ["Current_Schedule", "Model_A_Per_Credit"]
+  secondary_policy_models: ["Model_B_Pooled_Plateau"]
+  default_offer_format: "original_letter"
+  secondary_offer_formats: ["gao_standardized"]
+  hold_harmless_share_s1: 0.5        # D2: transition_aid randomized 50/50 across S1 profiles
+  waiver_cap_share: 0.5              # D2: merit_waiver_cap randomized 50/50
+billing:
+  housing_usu_logan_yr: 9746         # G2
+  at_home_living_cost_yr: 4860       # Q5 consistency (UVU 'with parents' COA) applied to every at-home option
+  commute_max_minutes: 45            # option is commutable from home if drive time <= this
+  minus_one_course_credits: 3
+  pay_floor_credits: 9               # RENEW_01
+llm:
+  provider: "openai"
+  model_id: "gpt-4o"
+  response_format: "json_object"
+  temp_deterministic_archetypes: 0.2
+  temp_stratified_panels: 0.4
+  max_tokens_base: 1100
+  inter_call_sleep_sec: 0.6
+  retry_attempts: 3
+  max_workers: 4                     # D6: concurrent calls in the sandbox (append-only writer is locked)
+  prompt_token_warn: 3500
+  prompt_token_hard_skip: 4500
+io_hygiene:
+  csv_read_encoding: "utf-8-sig"
+  file_write_encoding: "utf-8"
+  atomic_writes: true

@@ -1,0 +1,222 @@
+"""Step 3 — research ingestion, validation and immutable freezing.
+
+Reads the T1-T10 deliverables in data/research/raw plus the scenario-assumed supplements in
+data/research, applies the approved reconciliation corrections (logged), validates every
+contract, and freezes data/profiles/*_frozen_v1.csv. Frozen files are immutable: an existing
+file raises FileExistsError unless --force is given.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+
+import numpy as np
+import pandas as pd
+
+from canonical_schema import (BILLING, FROZEN, RAW, RESEARCH, ALL_Q_IDS, TRAITS, atomic_write_csv,
+                              frozen, load_config, read_csv_safe)
+
+AUDIT: list[dict] = []
+
+
+def log(item: str, decision: str, ref: str) -> None:
+    AUDIT.append({"stage": "data_prep", "item": item, "decision": decision, "ref": ref})
+
+
+class ContractError(ValueError):
+    pass
+
+
+def check(cond: bool, msg: str) -> None:
+    if not cond:
+        raise ContractError(msg)
+
+
+# ------------------------------------------------------------------------------ T1
+def prep_tuition() -> pd.DataFrame:
+    t = pd.read_excel(RAW / "T1_tuition_schedules.xlsx", sheet_name="tuition_schedules")
+    t["credits"] = t["credits"].astype(int)
+    # G1 (revised after T10): Model B plateau is 12-18 for all residencies.
+    b = t.policy_model == "Model_B_Pooled_Plateau"
+    for res in ["Resident", "WUE"]:
+        ref = t[b & (t.residency == res) & (t.credits == 15)].iloc[0]
+        m = b & (t.residency == res) & (t.credits == 12)
+        old = float(t.loc[m, "total_pre_aid_usd"].iloc[0])
+        for c in ["tuition_usd", "mandatory_fees_usd", "model_fee_usd", "total_pre_aid_usd"]:
+            t.loc[m, c] = ref[c]
+        t.loc[m, "source_citation"] = "G1 correction: plateau 12-18 per T1 scenario text, NR rows and T10 P1 wording; " + str(ref["source_citation"])
+        log(f"Model_B {res} 12cr", f"{old} -> {ref['total_pre_aid_usd']}", "G1")
+    # contracts
+    check(len(t) == 189, "T1 must have 3 models x 3 residencies x 21 credits")
+    s = (t.tuition_usd + t.mandatory_fees_usd + t.model_fee_usd - t.total_pre_aid_usd).abs()
+    check((s <= 0.011).all(), "T1 components do not sum to total")
+    cur = t[(t.policy_model == "Current_Schedule") & t.credits.between(12, 18)]
+    check(cur.groupby("residency").total_pre_aid_usd.nunique().eq(1).all(), "Current plateau not flat 12-18")
+    mb = t[(t.policy_model == "Model_B_Pooled_Plateau") & t.credits.between(12, 18)]
+    check(mb.groupby("residency").total_pre_aid_usd.nunique().eq(1).all(), "Model B plateau not flat 12-18")
+    a = t[t.policy_model == "Model_A_Per_Credit"].sort_values("credits")
+    check(a.groupby("residency").total_pre_aid_usd.apply(lambda x: x.is_monotonic_increasing).all(),
+          "Model A not increasing in credits")
+    r = t.set_index(["policy_model", "residency", "credits"]).total_pre_aid_usd
+    check(abs(r[("Model_A_Per_Credit", "Resident", 12)] - 4646) < 0.01 and
+          abs(r[("Model_A_Per_Credit", "Resident", 15)] - 5407) < 0.01, "Model A published anchors")
+    log("spec typical deltas (-164/+533)", "superseded by verified T1 bills (+113.58/+874.58 for no-differential student)", "R7 flag 2")
+    return t
+
+
+# ------------------------------------------------------------------------------ T2
+def prep_aid() -> tuple[pd.DataFrame, pd.DataFrame]:
+    x = pd.read_excel(RAW / "T2_aid_awards_and_rules.xlsx", sheet_name=None)
+    aw, rules = x["aid_awards"].copy(), x["aid_rules"].copy()
+    m = aw.award_id.isin(["RES_IDX_PRESIDENTIAL", "NR_IDX_PRESIDENTIAL"])
+    aw.loc[m, "aid_type"] = "waiver"
+    log("Presidential aid_type", "percentage_of_eligible_tuition -> waiver", "G3")
+    extra = []
+    for pct in (0.25, 0.50, 0.75):
+        extra.append({"award_id": f"SCENARIO_PCT{int(pct*100)}", "sample_scope": "S1", "residency": "Resident",
+                      "aid_type": "percentage_of_eligible_tuition", "pct": pct, "covers": "tuition",
+                      "min_credits_for_renewal": 24, "offer_certainty_type": "one_year_conditional",
+                      "provenance": "scenario_assumed",
+                      "source_citation": "no public USU partial-percentage award; scenario band (archetype A2)"})
+    aw = pd.concat([aw, pd.DataFrame(extra)], ignore_index=True)
+    check(set(aw.aid_type) >= {"fixed_dollar", "percentage_of_eligible_tuition", "waiver", "no_gift_aid"},
+          "all four aid types must be present")
+    lad = aw[aw.award_id.str.match(r"RES_L\d")].sort_values("gpa_min")
+    check(abs(lad.gpa_min.iloc[0]) < 1e-9 and abs(lad.gpa_max.iloc[-1] - 4.0) < 1e-9, "ladder must span 0-4")
+    gaps = (lad.gpa_min.values[1:] - lad.gpa_max.values[:-1]).round(2)
+    check((gaps == 0.01).all(), f"resident ladder not contiguous: {gaps}")
+    log("HH_01 hh_years=1 vs toggle '2yr'", "single Fall 2027 semester billed; years do not affect the ledger", "G15")
+    return aw, rules
+
+
+# ------------------------------------------------------------------------------ T3
+def prep_differential() -> pd.DataFrame:
+    d = pd.read_excel(RAW / "T3_differential_fees.xlsx")
+    d = d[~d.program.str.contains("raduate", case=True)]  # undergrad only (keeps 'upper-division', drops Graduate)
+    d = d[~d.program.str.contains("graduate", case=False) | d.program.str.contains("upper|lower|all UG", case=False)]
+    check(d.diff_rate_per_credit_usd.ge(0).all(), "negative differential")
+    return d.reset_index(drop=True)
+
+
+# ------------------------------------------------------------------------------ T4
+def prep_competitors() -> tuple[pd.DataFrame, pd.DataFrame]:
+    c = read_csv_safe(RAW / "T4_competitor_prices_2026_27.csv")
+    pa = read_csv_safe(RAW / "T4b_program_availability.csv")
+
+    def tf(inst, res="Resident", cr=12.0):
+        q = c[(c.institution_id == inst) & (c.residency == res) & (c.credits == cr) & c.component.isin(["tuition", "fees"])]
+        return q.groupby("component").amount_usd.first().sum()
+    # spec Table 2.1 reproduction within $1 (per-year where the spec states per-year)
+    check(abs(tf("UVU", cr=15.0) * 2 - 6873.10) <= 1, "UVU vs Table 2.1")
+    check(abs(tf("Weber_State") * 2 - 6579) <= 1.5, "Weber vs Table 2.1")
+    check(abs(tf("SLCC") * 2 - 4648) <= 1, "SLCC vs Table 2.1")
+    check(abs(tf("Snow_College") - 2297.25) <= 0.01, "Snow vs Table 2.1")
+    check(abs(tf("USU_Logan") - 4532.42) <= 0.01, "USU vs T1")
+    log("U of U $10,480", "tuition+fees (not COA); lower-division per-semester totals used for 12/15 cr", "T4")
+    log("Weber upper-division threshold", "60+ completed credits (spec said >60)", "T4")
+    log("SLCC nonresident", "verified $7,407 tuition/sem; flat-equivalent fallback not needed", "T4")
+    log("SLCC living cost", "no housing; away-from-home proxy = UVU not-with-parents $15,040", "G13/Q5")
+    return c, pa
+
+
+# ------------------------------------------------------------------------------ T5/T6
+def prep_priors() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    x = pd.read_excel(RAW / "T5_T6_profile_priors.xlsx", sheet_name=None)
+    schools = x.pop("S2_schools")
+    longs = []
+    for s, d in x.items():
+        d = d.copy()
+        d["key"] = d["college_id"] if "college_id" in d else d["school_id"]
+        d["sample"] = "S1" if s.startswith("S1") else "S2"
+        longs.append(d[[c for c in ["sample", "sheet", "key", "variable", "category", "probability", "p10", "p50", "p90",
+                                     "provenance", "source_citation"] if c in d]])
+    pri = pd.concat(longs, ignore_index=True)
+    sup = read_csv_safe(RESEARCH / "supplement_scenario_assumed_priors.csv")
+    for p in (pri, sup):
+        g = p.dropna(subset=["probability"])
+        g = g[~g.variable.astype(str).str.startswith("density")]
+        sums = g.groupby(["sample", "key", "variable"]).probability.sum()
+        bad = sums[(sums - 1).abs() > 0.005]
+        check(bad.empty, f"probability sums off: {bad.to_dict()}")
+    check(len(schools) == 10 and schools.school_id.is_unique, "need exactly 10 schools")
+    log("HS09 Dixie HS", "kept; local options (Utah Tech, SUU) outside competitor set - flagged in reports", "G14")
+    log("S2 GPA prior", "CDS enrolled first-year distribution used for admits (selection bias, flagged)", "G15")
+    return pri, sup, schools
+
+
+# ------------------------------------------------------------------------------ T7
+def prep_traits() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    x = pd.read_excel(RAW / "T7_trait_config.xlsx", sheet_name=None)
+    corr = x["correlation"].iloc[:5].set_index("trait")[TRAITS].astype(float)
+    m = corr.values
+    check(np.allclose(m, m.T) and np.allclose(np.diag(m), 1), "correlation must be symmetric, unit diagonal")
+    ev = np.linalg.eigvalsh(m)
+    check(ev.min() >= 0, "correlation not PSD")
+    binary = x["binary_traits"]
+    anchors = read_csv_safe(RESEARCH / "research_trait_anchors.csv")
+    check(len(anchors) == 15 and set(anchors.trait) == set(TRAITS), "need 15 anchors")
+    log("trait cutpoints", "tertiles at z = +/-0.4307", "G17")
+    log("S1 trait mean shifts", "usu_affinity +0.3 SD, certainty_sensitivity -0.3 SD", "G17")
+    return corr.reset_index(), binary, anchors
+
+
+# ------------------------------------------------------------------------------ T8, T10
+def prep_calibration() -> pd.DataFrame:
+    c = read_csv_safe(RAW / "T8_calibration_targets.csv")
+    c["status"] = np.where(c.target_id == "SENIOR_RCT_2025", "dropped_design_assertion",
+                           np.where(c.target_id.str.startswith("CDS_GPA"), "diagnostic_only", "pass_fail"))
+    extra = pd.DataFrame([{"target_id": "CDS_NEED_GRANT_SHARE_ALL_FT", "metric_definition": "Need-based recipients / all full-time UG (6,025/16,218)",
+                           "population": "all full-time undergraduates (S1 calibration)", "value": 0.3715, "tolerance_low": 0.3615,
+                           "tolerance_high": 0.3815, "source_citation": "USU CDS 2025-26 H2 (via T8 note)", "page_or_table": "H2",
+                           "status": "diagnostic_only"}])
+    log("need-grant share", "S1 uses 0.3715 (all FT UG); S2 uses 0.2687 (first-year)", "G20")
+    log("Hemelt & Stange", "compare paired change in P(planned credits > 12) among returners; tolerance 0.07-0.12", "G18")
+    return pd.concat([c, extra], ignore_index=True)
+
+
+def prep_question_bank() -> pd.DataFrame:
+    q = read_csv_safe(RESEARCH / "research_question_bank.csv")
+    check(list(q.q_id) == ALL_Q_IDS, "q_ids must be q_1..q_15 contiguous")
+    g = q.groupby("construct").agg(n=("q_id", "size"), rev=("is_reverse_coded", "sum"))
+    check((g.n >= 3).all() and (g.rev >= 1).all() and set(g.index) == set(TRAITS), "construct coverage")
+    return q
+
+
+# ------------------------------------------------------------------------------ main
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--force", action="store_true", help="overwrite frozen artifacts")
+    ap.add_argument("--pilot", action="store_true", help="accepted for CLI parity; quotas are read by build_profiles")
+    args = ap.parse_args()
+    load_config()
+
+    tuition = prep_tuition()
+    awards, rules = prep_aid()
+    diff = prep_differential()
+    comp, avail = prep_competitors()
+    pri, sup, schools = prep_priors()
+    corr, binary, anchors = prep_traits()
+    calib = prep_calibration()
+    qb = prep_question_bank()
+    grants = read_csv_safe(RESEARCH / "research_competitor_grant_rules.csv")
+    log("competitor test/index-gated awards", "GPA-only proxies per research_competitor_grant_rules.csv", "G4")
+
+    outputs = {
+        "tuition_schedules": tuition, "aid_awards": awards, "aid_rules": rules, "differential_fees": diff,
+        "competitor_prices": comp, "program_availability": avail, "competitor_grant_rules": grants,
+        "profile_priors": pri, "supplement_priors": sup, "s2_schools": schools,
+        "trait_correlation": corr, "trait_binary": binary, "trait_anchors": anchors,
+        "calibration_targets": calib, "question_bank": qb,
+    }
+    for name, df in outputs.items():
+        p = frozen(name)
+        if p.exists() and not args.force:
+            raise FileExistsError(f"{p} is frozen; rerun with --force to replace")
+        atomic_write_csv(df, p)
+    atomic_write_csv(pd.DataFrame(AUDIT), BILLING / "billing_audit_log.csv")
+    print(json.dumps({"frozen": len(outputs), "dir": str(FROZEN.relative_to(FROZEN.parents[1])),
+                      "audit_rows": len(AUDIT)}, indent=1))
+
+
+if __name__ == "__main__":
+    main()

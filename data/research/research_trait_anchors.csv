@@ -1,0 +1,16 @@
+trait,level,anchor,provenance
+debt_aversion,LOW,"Treats student loans as an ordinary financing tool and borrows without much hesitation to keep a preferred plan intact.",scenario_assumed
+debt_aversion,MODERATE,"Will borrow a modest amount when needed but keeps an eye on the running balance.",scenario_assumed
+debt_aversion,HIGH,"Exhausts other routes first (extra shifts, cheaper options, lighter loads) and signs for a new loan only as a last resort.",scenario_assumed
+certainty_sensitivity,LOW,"Plans one semester at a time and handles cost surprises as they come.",scenario_assumed
+certainty_sensitivity,MODERATE,"Likes some visibility into next year's costs but will proceed without a guarantee.",scenario_assumed
+certainty_sensitivity,HIGH,"Gets uneasy about any cost or aid term that is not locked in and gravitates to multi-year guarantees.",scenario_assumed
+program_fit_priority,LOW,"Sees most degrees as interchangeable; location, cost and friends weigh more than the specific program.",scenario_assumed
+program_fit_priority,MODERATE,"Has a preferred field and wants it offered, but could adapt plans if needed.",scenario_assumed
+program_fit_priority,HIGH,"Has a specific program and course sequence in mind and organizes other choices around staying on track in it.",scenario_assumed
+fairness_sensitivity,LOW,"Evaluates pricing rules almost entirely by their effect on their own bill.",scenario_assumed
+fairness_sensitivity,MODERATE,"Notices who gains and who pays more under a pricing rule, though their own bill still comes first.",scenario_assumed
+fairness_sensitivity,HIGH,"Reacts strongly when a pricing rule seems to shift costs onto particular groups of students.",scenario_assumed
+usu_affinity,LOW,"Regards USU Logan as one option among several, with no special attachment.",scenario_assumed
+usu_affinity,MODERATE,"Likes USU Logan and its community but could picture being content elsewhere.",scenario_assumed
+usu_affinity,HIGH,"Strongly identifies as an Aggie (family ties, friends, traditions); leaving would feel like a real loss.",scenario_assumed

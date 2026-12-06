@@ -1,0 +1,79 @@
+sample,key,variable,category,probability,p10,p50,p90,provenance,note
+S1,CAS,humanities_subgroup,yes,0.25,,,,scenario_assumed,G11: Humanities share inside CAS (authored)
+S1,CAS,humanities_subgroup,no,0.75,,,,scenario_assumed,G11
+S1,CAS,differential_program,arts_caine,0.15,,,,scenario_assumed,G8: Caine School of the Arts share of CAS (authored)
+S1,CAS,differential_program,none,0.85,,,,scenario_assumed,G8
+S1,QCANR,differential_program,laep,0.05,,,,scenario_assumed,G8: LAEP share of QCANR (authored)
+S1,QCANR,differential_program,none,0.95,,,,scenario_assumed,G8
+S1,ALL,shift_flexibility,fixed_shift,0.40,,,,scenario_assumed,G5
+S1,ALL,shift_flexibility,flexible_shift,0.60,,,,scenario_assumed,G5
+S1,ALL,family_can_pay_annual_usd,quantiles,,0,2000,10000,scenario_assumed,G5
+S1,ALL,family_willing_multiplier,quantiles,,0.7,1.0,1.5,scenario_assumed,G5: willing_to_pay = can_pay x multiplier
+S1,debt_averse,student_willing_to_borrow_max_annual_usd,quantiles,,0,0,2000,scenario_assumed,G5
+S1,credit_tolerant,student_willing_to_borrow_max_annual_usd,quantiles,,2000,5500,7500,scenario_assumed,G5
+S1,ALL,emergency_buffer_usd,quantiles,,300,1500,5000,scenario_assumed,G5
+S1,ALL,dependent_children,0,0.94,,,,scenario_assumed,G5
+S1,ALL,dependent_children,1,0.04,,,,scenario_assumed,G5
+S1,ALL,dependent_children,2,0.02,,,,scenario_assumed,G5
+S1,ALL,primary_payer,student,0.55,,,,scenario_assumed,G5
+S1,ALL,primary_payer,family,0.35,,,,scenario_assumed,G5
+S1,ALL,primary_payer,shared,0.10,,,,scenario_assumed,G5
+S1,Sophomore,marginal_course_role,gen_ed,0.45,,,,scenario_assumed,G7
+S1,Sophomore,marginal_course_role,elective,0.25,,,,scenario_assumed,G7
+S1,Sophomore,marginal_course_role,required_prerequisite,0.30,,,,scenario_assumed,G7
+S1,Junior,marginal_course_role,gen_ed,0.25,,,,scenario_assumed,G7
+S1,Junior,marginal_course_role,elective,0.35,,,,scenario_assumed,G7
+S1,Junior,marginal_course_role,required_prerequisite,0.40,,,,scenario_assumed,G7
+S1,Senior,marginal_course_role,gen_ed,0.10,,,,scenario_assumed,G7
+S1,Senior,marginal_course_role,elective,0.45,,,,scenario_assumed,G7
+S1,Senior,marginal_course_role,required_prerequisite,0.45,,,,scenario_assumed,G7
+S1,required_prerequisite,delays_graduation,yes,0.60,,,,scenario_assumed,G7: delay = 1 semester when yes
+S1,required_prerequisite,delays_graduation,no,0.40,,,,scenario_assumed,G7
+S1,fixed_dollar,award_id,RES_L1_SCHOLAR,0.25,,,,scenario_assumed,G9: equal shares across ladder
+S1,fixed_dollar,award_id,RES_L2_MERIT,0.25,,,,scenario_assumed,G9
+S1,fixed_dollar,award_id,RES_L3_LANDGRANT,0.25,,,,scenario_assumed,G9
+S1,fixed_dollar,award_id,RES_L4_TRUSTEE,0.25,,,,scenario_assumed,G9
+S1,percentage_of_eligible_tuition,award_id,SCENARIO_PCT25,0.3333,,,,scenario_assumed,no public USU partial-percentage award
+S1,percentage_of_eligible_tuition,award_id,SCENARIO_PCT50,0.3334,,,,scenario_assumed,as archetype A2
+S1,percentage_of_eligible_tuition,award_id,SCENARIO_PCT75,0.3333,,,,scenario_assumed,
+S1,waiver,award_id,RES_IDX_PRESIDENTIAL,1.0,,,,scenario_assumed,G3: Presidential treated as waiver
+S2,ALL,intended_college,CAS,0.35,,,,scenario_assumed,intended program of admitted seniors (authored)
+S2,ALL,intended_college,HSB,0.15,,,,scenario_assumed,
+S2,ALL,intended_college,ENGR,0.15,,,,scenario_assumed,
+S2,ALL,intended_college,EEJ,0.15,,,,scenario_assumed,
+S2,ALL,intended_college,QCANR,0.10,,,,scenario_assumed,
+S2,ALL,intended_college,EXPL,0.10,,,,scenario_assumed,
+S2,CAS,differential_program,arts_caine,0.15,,,,scenario_assumed,G8
+S2,CAS,differential_program,none,0.85,,,,scenario_assumed,G8
+S2,ALL,shift_flexibility,fixed_shift,0.40,,,,scenario_assumed,G6
+S2,ALL,shift_flexibility,flexible_shift,0.60,,,,scenario_assumed,G6
+S2,<50k,family_can_pay_annual_usd,quantiles,,0,1500,5000,scenario_assumed,G6: budget depends on household income only (never school affluence)
+S2,50-100k,family_can_pay_annual_usd,quantiles,,1000,5000,12000,scenario_assumed,G6
+S2,100-150k,family_can_pay_annual_usd,quantiles,,4000,10000,20000,scenario_assumed,G6
+S2,150k+,family_can_pay_annual_usd,quantiles,,8000,18000,35000,scenario_assumed,G6
+S2,ALL,family_willing_multiplier,quantiles,,0.7,1.0,1.5,scenario_assumed,G6
+S2,debt_averse,student_willing_to_borrow_max_annual_usd,quantiles,,0,0,2000,scenario_assumed,G6
+S2,credit_tolerant,student_willing_to_borrow_max_annual_usd,quantiles,,2000,5500,5500,scenario_assumed,G6: first-year dependent federal limit
+S2,<50k,emergency_buffer_usd,quantiles,,200,800,2500,scenario_assumed,G6
+S2,50-100k,emergency_buffer_usd,quantiles,,500,2000,6000,scenario_assumed,G6
+S2,100-150k,emergency_buffer_usd,quantiles,,1500,5000,12000,scenario_assumed,G6
+S2,150k+,emergency_buffer_usd,quantiles,,3000,10000,25000,scenario_assumed,G6
+S2,ALL,work_hours_per_week,0,0.35,,,,scenario_assumed,G6 planned college-year work
+S2,ALL,work_hours_per_week,1-19,0.45,,,,scenario_assumed,G6
+S2,ALL,work_hours_per_week,20+,0.20,,,,scenario_assumed,G6
+S2,ALL,dependent_children,0,0.99,,,,scenario_assumed,G6
+S2,ALL,dependent_children,1,0.01,,,,scenario_assumed,G6
+S2,ALL,primary_payer,family,0.65,,,,scenario_assumed,G6
+S2,ALL,primary_payer,student,0.25,,,,scenario_assumed,G6
+S2,ALL,primary_payer,shared,0.10,,,,scenario_assumed,G6
+ALL,ALL,sex,female,0.50,,,,scenario_assumed,audit-only; drawn independently of all inference attributes
+ALL,ALL,sex,male,0.50,,,,scenario_assumed,audit-only
+ALL,ALL,race_ethnicity,white,0.79,,,,scenario_assumed,audit-only
+ALL,ALL,race_ethnicity,hispanic_latino,0.10,,,,scenario_assumed,audit-only
+ALL,ALL,race_ethnicity,two_or_more,0.04,,,,scenario_assumed,audit-only
+ALL,ALL,race_ethnicity,asian,0.02,,,,scenario_assumed,audit-only
+ALL,ALL,race_ethnicity,black,0.01,,,,scenario_assumed,audit-only
+ALL,ALL,race_ethnicity,aian_nhpi,0.01,,,,scenario_assumed,audit-only
+ALL,ALL,race_ethnicity,unknown,0.03,,,,scenario_assumed,audit-only
+ALL,ALL,first_generation_status,yes,0.30,,,,scenario_assumed,audit-only
+ALL,ALL,first_generation_status,no,0.70,,,,scenario_assumed,audit-only

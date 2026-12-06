@@ -1,0 +1,232 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "USU_V5_1_1_Unified_Simulation_Output",
+ "description": "v5.1 hybrid output + T10 reconciliation (Q1 no_change_not_applicable absorber; Q2 nullable graduation_delay_semesters; Q3 academic_timing / work_schedule binding constraints). Additive only.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "synthetic_id",
+  "sample_id",
+  "scenario_id",
+  "reasoning",
+  "decision_block",
+  "attitudes_and_items"
+ ],
+ "properties": {
+  "synthetic_id": {
+   "type": "string"
+  },
+  "sample_id": {
+   "enum": [
+    "sample1_continuing_ug",
+    "sample2_utah_admit_senior"
+   ]
+  },
+  "scenario_id": {
+   "type": "string"
+  },
+  "reasoning": {
+   "type": "string",
+   "minLength": 20,
+   "maxLength": 450
+  },
+  "decision_block": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "effective_delta_usd_confirmed",
+    "returns_or_enrolls_usu_logan",
+    "primary_decision",
+    "chosen_option_id",
+    "planned_registered_credits",
+    "dropped_one_course_or_15to12",
+    "graduation_delay_semesters",
+    "primary_absorber",
+    "secondary_absorber",
+    "binding_constraint",
+    "parent_student_conflict_occurred",
+    "preferred_model"
+   ],
+   "properties": {
+    "effective_delta_usd_confirmed": {
+     "type": "number"
+    },
+    "returns_or_enrolls_usu_logan": {
+     "type": "boolean"
+    },
+    "primary_decision": {
+     "enum": [
+      "return_or_enroll_baseline_credits",
+      "return_or_enroll_drop_one_course_or_12cr",
+      "return_drop_below_full_time",
+      "switch_to_competing_utah_college",
+      "transfer_or_stopout_continuing",
+      "planned_deferral_non_price",
+      "decline_price_out_no_college"
+     ]
+    },
+    "chosen_option_id": {
+     "type": "string"
+    },
+    "planned_registered_credits": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 21
+    },
+    "dropped_one_course_or_15to12": {
+     "type": "boolean"
+    },
+    "graduation_delay_semesters": {
+     "type": [
+      "integer",
+      "null"
+     ],
+     "minimum": 0
+    },
+    "primary_absorber": {
+     "enum": [
+      "student_retains_windfall",
+      "institutional_waiver_or_transition_aid",
+      "reduced_credit_attempt",
+      "increased_work_hours",
+      "additional_student_loans",
+      "family_contribution",
+      "emergency_savings_depletion",
+      "not_applicable_declined",
+      "no_change_not_applicable"
+     ]
+    },
+    "secondary_absorber": {
+     "enum": [
+      "none",
+      "increased_work_hours",
+      "additional_student_loans",
+      "family_contribution",
+      "co_curricular_department_loss"
+     ]
+    },
+    "binding_constraint": {
+     "enum": [
+      "none_affordable_and_preferred",
+      "tuition_increase_breached_budget",
+      "competitor_net_price_or_commute_advantage",
+      "one_year_award_certainty_risk",
+      "parent_hard_veto",
+      "unconditional_preference_for_competitor",
+      "planned_non_price_deferral",
+      "academic_timing",
+      "work_schedule"
+     ]
+    },
+    "parent_student_conflict_occurred": {
+     "type": "boolean"
+    },
+    "preferred_model": {
+     "enum": [
+      "Current_Schedule",
+      "Model_A_Per_Credit",
+      "Model_B_Pooled_Plateau"
+     ]
+    }
+   }
+  },
+  "attitudes_and_items": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "q_1",
+    "q_2",
+    "q_3",
+    "q_4",
+    "q_5",
+    "q_6",
+    "q_7",
+    "q_8",
+    "q_9",
+    "q_10",
+    "q_11",
+    "q_12",
+    "q_13",
+    "q_14",
+    "q_15"
+   ],
+   "properties": {
+    "q_1": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 5
+    },
+    "q_2": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 5
+    },
+    "q_3": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 5
+    },
+    "q_4": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 5
+    },
+    "q_5": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 5
+    },
+    "q_6": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 5
+    },
+    "q_7": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 5
+    },
+    "q_8": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 5
+    },
+    "q_9": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 5
+    },
+    "q_10": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 5
+    },
+    "q_11": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 5
+    },
+    "q_12": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 5
+    },
+    "q_13": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 5
+    },
+    "q_14": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 5
+    },
+    "q_15": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 5
+    }
+   }
+  }
+ }
+}

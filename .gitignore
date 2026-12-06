@@ -1,0 +1,10 @@
+.env
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+outputs/gpt4/responses_raw.jsonl
+data/weights_optional/
+logs/
+*.tmp
+data/billing/scenario_ledgers*.jsonl
