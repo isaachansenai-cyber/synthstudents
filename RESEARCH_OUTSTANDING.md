@@ -5,7 +5,30 @@
 **Status as of 2026-12-06:**
 - **R7 received:** `data/research/continuing_archetypes_a1_a6.json`. It is internally consistent. Its open flags are listed under R7.
 - **D1–D7 accepted** with their defaults. D6: build and run on the Linux sandbox. D7: an OpenAI key was provided, but `api.openai.com` is currently blocked by the sandbox network proxy (CONNECT 403).
-- **Still open:** R1–R6, R8–R10. The archetypes cite tables T1 (USU schedules), T2 (aid, incl. HH_01) and T3 (differential) that were not uploaded.
+- **T1–T6 received** and stored in `data/research/raw/`. They cover R1–R6. All probability groups sum to 1 ± 0.005 and every T1 row adds up. Remaining gaps are in §G below.
+- **Still open:** R8 (traits), R9 (question bank), R10 (calibration); four more files are expected.
+
+## §G — Gaps remaining after T1–T6 (2026-12-06)
+
+**Resolved by T1–T6:** Model A non-linearity (piecewise rates: $296.08/cr up to 12 cr, $253.67/cr at 13–15, $192.67/cr above 15, back-solved from published anchors). Differential tuition folded into the Model A base (cited to usu.edu/president/tuition-model). Model A $193 building fee replacing current student fees. U of U "$10,480" clarified as tuition and fees. SLCC credit structure and nonresident rate verified. Weber upper-division threshold is 60+ credits (not >60 as the spec says). College list: CAS, QCANR, HSB, ENGR, EEJ, EXPL. Pell/state aid are not modeled (D1).
+
+| # | Gap | Default if unanswered |
+|---|---|---|
+| G1 | **Model B is inconsistent.** Its scenario text says the plateau is 12–18 cr at $5,407. The resident row at 12 cr is $4,646 (plateau starts at 13), but the nonresident row at 12 cr is $16,729 (plateau starts at 12). | Plateau 13–18 for all residencies (matches the resident row). Secondary sweep only. |
+| G2 | **USU housing:** $9,746 (T4/archetypes, 2025-26 Fast Facts/CDS) vs. $9,874 (spec, labelled 2026-27). | $9,746 (sourced) |
+| G3 | **Presidential award type:** T2 lists `percentage_of_eligible_tuition` 100%, but the spec and A6 say `waiver`. | Treat as `waiver` |
+| G4 | **No eligibility rule for index awards** (USU Presidential/Deans) and **no ACT/SAT prior.** UVU, Weber and Snow tiers also need test scores. | Need an S2 ACT prior conditional on GPA. Otherwise index awards are excluded and competitor test-gated tiers fall back to the GPA-only lower tier. |
+| G5 | **S1 household/finance priors missing:** P(fixed_shift), family_can_pay, family_willing_to_pay, borrow max, emergency buffer, dependent_children, primary_payer. Only work hours and has_loan are given. | Required (scenario_assumed OK) |
+| G6 | **S2 household budgets conditional on income tier missing.** Only the income-tier distribution per school is given. Same 7 variables as G5, plus P(fixed_shift). | Required (scenario_assumed OK) |
+| G7 | **S1 marginal course:** P(role = required_prerequisite / elective / gen_ed) and P(delays graduation) by college and standing. Only value-per-credit is given. | Required (scenario_assumed OK) |
+| G8 | **S1 differential exposure:** P(student in a differential program within the college), e.g., the Caine Arts share of CAS. Also the number of differential credits. | Upper-division credits = all credits if completed_credits_gt60, else 0; P(Arts in CAS) needed |
+| G9 | **S1 award tier for fixed_dollar holders:** which ladder amount ($1,500–$5,000, Deans $7,500). | Equal shares across the RES_L1–L4 tiers |
+| G10 | **`terms_to_graduation` reference term** is not stated, so the pre-Fall-2027 exclusion is ambiguous. Is "≤2" counted from Fall 2026? | Counted from Spring 2027, so ≤1 term = excluded |
+| G11 | **Humanities stratum:** 6 strata (N=900) or 7 with CAS_HUM (N=1,050)? If 6, the P(humanities) share within CAS is needed for the flag. | 6 strata, with the CAS_HUM share needed |
+| G12 | **Competitor `program_available` / `credits_accepted`** (concurrent-credit transfer) not provided. | program_available = true; CE credits accepted in full at Utah publics |
+| G13 | **SLCC living cost** is blank (commute only). | Use the U of U "living with parents" $13,000 as a proxy, flagged |
+| G14 | **HS09 Dixie (St. George):** its realistic local options (Utah Tech, SUU) aren't in the 5-competitor set, and listed competitors are 4–5 hours away. | Keep, flagged; or swap the school |
+| G15 | **S2 GPA prior is the CDS enrolled-student distribution,** not admits (selection bias). The HH_01 `hh_years=1` doesn't match the toggle name "2yr" (only matters if multi-term bills are modeled). | Accept, flagged |
 
 ## How to read this
 
