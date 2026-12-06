@@ -11,7 +11,7 @@
 
 | # | Gap | Default if unanswered |
 |---|---|---|
-| G16 | **R9 question bank missing entirely** (K items × 5 constructs, reverse-coded flags). This blocks the prompts and the micro-test gate. | Claude authors 20 items (4 per construct, 1 reversed each), tagged `scenario_assumed`, for review |
+| G16 | ~~**R9 question bank missing entirely**~~ **RESOLVED by T10** (see §Q) (K items × 5 constructs, reverse-coded flags). This blocks the prompts and the micro-test gate. | Claude authors 20 items (4 per construct, 1 reversed each), tagged `scenario_assumed`, for review |
 | G17 | **R8 cutpoints and LOW/MODERATE/HIGH anchors missing.** The S1/S2 mean shifts are recommended but not quantified. | Tertile cutpoints ±0.4307. Claude authors the 15 anchors. S1 mean shift +0.3 SD usu_affinity, −0.3 SD certainty_sensitivity |
 | G18 | **Hemelt & Stange measures something different.** It estimates institution-level P(attempt >12 cr), −7.5 pp, not an individual 15→12 drop. | Compare the paired change in P(planned credits >12) among returners; tolerance 0.07–0.12 |
 | G19 | **The CDS GPA calibration is circular.** The S2 GPA prior *is* the CDS enrolled distribution, so matching it proves little. | Report it as a diagnostic, not a pass/fail check |
@@ -25,7 +25,7 @@
 
 | # | Gap | Default if unanswered |
 |---|---|---|
-| G1 | **Model B is inconsistent.** Its scenario text says the plateau is 12–18 cr at $5,407. The resident row at 12 cr is $4,646 (plateau starts at 13), but the nonresident row at 12 cr is $16,729 (plateau starts at 12). | Plateau 13–18 for all residencies (matches the resident row). Secondary sweep only. |
+| G1 | **Model B is inconsistent.** Its scenario text says the plateau is 12–18 cr at $5,407. The resident row at 12 cr is $4,646 (plateau starts at 13), but the nonresident row at 12 cr is $16,729 (plateau starts at 12). | **Revised after T10:** plateau 12–18 for all residencies (matches the T1 scenario text, the nonresident rows and the P1 wording). Resident and WUE 12-cr rows will be corrected to $5,407 / $8,014. Secondary sweep only. |
 | G2 | **USU housing:** $9,746 (T4/archetypes, 2025-26 Fast Facts/CDS) vs. $9,874 (spec, labelled 2026-27). | $9,746 (sourced) |
 | G3 | **Presidential award type:** T2 lists `percentage_of_eligible_tuition` 100%, but the spec and A6 say `waiver`. | Treat as `waiver` |
 | G4 | **No eligibility rule for index awards** (USU Presidential/Deans) and **no ACT/SAT prior.** UVU, Weber and Snow tiers also need test scores. | Need an S2 ACT prior conditional on GPA. Otherwise index awards are excluded and competitor test-gated tiers fall back to the GPA-only lower tier. |
@@ -317,3 +317,41 @@ Requires nonresident and WUE rows in R1, R2 item 2, and R4 (incl. the SLCC nonre
 | D5 | Use sex-dependent mission deferral priors upstream despite zero-leakage? | No. Apply a sex-independent deferral prior. |
 | D6 | Execution host: the spec targets Windows PowerShell; this repo builds on Linux with pathlib | Cross-platform code. PowerShell runbook kept as documentation. |
 | D7 | OpenAI API key and network access to `api.openai.com` for the run | Must be provided before Step 8. |
+
+## §Q — Question bank and instrument (T10) reconciliation (2026-12-06)
+
+**Source:** `data/research/raw/T10_question_bank_v5_1.xlsx` (sheets: Administration, 1 Continuing undergrads, 2 Admitted seniors, research_question_bank, Output codebook, Schema exceptions).
+**Normalized to the R9 contract:** `data/research/research_question_bank.csv`.
+
+**Instrument as adopted**
+- **K = 15.** Items `q_1`–`q_15` cover the 5 constructs (= the 5 latent traits, so D3 holds), 3 items each. The reverse items are q_6–q_10, one per construct. Responses use a 1–5 agreement scale. The same 15 items go to both samples and every respondent, including those who choose another option. The R9 contract passes: ≥3 items and ≥1 reverse item per construct, no dollar amounts or policy names in the items, and contiguous IDs.
+- **Responses CSV shape:** (Rows, 19) = synthetic_id, scenario_id, model, reasoning, q_1..q_15.
+- **Reverse label:** `[REVERSE SCORED: answer the wording as written; enter the original rating]`. Raw integers are stored. Scale scoring uses 6 − raw. The Gate 3/6 polarity check uses raw correlations, where negative is expected.
+- **Call order (one call, one scenario):** profile and price/offer card → the sample-specific decision block (U1–U6 for S1, S1–S6 for S2) → q_1–q_15 in order → P1 (structure preference) last. Calibration targets and expected shares are never shown in the prompt.
+- **P1 → `preferred_model`:** a forced choice among the three structures. It is shown in every run with fixed descriptions, and no Model B quote is invented.
+- **D4 resolved:** `prompts/user_v5_1.txt` gets a shared card header plus two decision sections, selected by `sample_id`. The student instructions follow the Administration text.
+
+**Mapping to the v5.1 output schema (codebook)**
+| Area | S1 (continuing) | S2 (seniors) |
+|---|---|---|
+| primary_decision | baseline / drop-one-course / below-full-time / transfer_or_stopout_continuing | Logan 15 = `return_or_enroll_baseline_credits`; Logan 12 = `..._drop_one_course_or_12cr`; switch; planned deferral; price-out |
+| chosen_option_id | Distinct IDs: `USU_BASELINE`, `USU_MINUS1`, `XFER_<institution_id>`, `STOPOUT` | `USU_15`, `USU_12`, `<institution_id>`, `DEFER`, `NO_COLLEGE` |
+| Reference load for `effective_delta` | Baseline credits | **15 credits** (12 is the alternative) |
+| parent_student_conflict_occurred | Structural `false`, excluded from conflict estimates | Answered (S5) |
+| effective_delta_usd_confirmed | Ledger echo, ±0.01 | same |
+
+**Schema conflicts and adopted resolutions (output schema becomes v5.1.1, additive only)**
+| # | Issue (from T10 "Schema exceptions") | Adopted default |
+|---|---|---|
+| Q1 | No neutral absorber for a $0 change. Every Current_Schedule record has delta = 0, so this hits ~50% of calls. | Add `primary_absorber` = `no_change_not_applicable` |
+| Q2 | `graduation_delay_semesters` is a required integer even when unknown | Allow `null` for unknown or structurally inapplicable cases. Precompute from `graduation_delay_semesters_if_dropped` where known. Nulls are excluded from delay estimates |
+| Q3 | No binding-constraint code for a prerequisite or fixed shift | Add `academic_timing` and `work_schedule` |
+| Q4 | Unknown family preferences | S2 profiles always carry parent constraints (the T7 binary trait), so the Boolean stays required. A missingness flag is kept outside the response |
+| Q5 | Comparable costs | The billing engine supplies, per option: net tuition bill and total attendance price (same period, same housing/commute treatment). The model never subtracts |
+
+**New gaps raised by T10**
+| # | Gap | Default if unanswered |
+|---|---|---|
+| Q6 | **S1 transfer alternative.** U1 offers "transfer to the supplied alternative", but the build plan has no rule for which competitor an S1 student sees. | One alternative per S1 profile: the lowest-net-price 4-year competitor (U of U, UVU, Weber) with `available = yes` for the college family (T4b). Lower-division vs. upper-division rate by `completed_credits_gt60`. Commute treated as not living at home |
+| Q7 | **The workbook has no "synthetic distribution plan".** There are no item-level target distributions, only an instruction to keep expected shares out of prompts. | Mode 2 (JSD/L1) stays off. The 6-profile test run and verify gates (positive-item mean ≤ 3.80, SD ≥ 0.60, within-construct r ≥ 0.30) are the distribution checks |
+| Q8 | **R8 anchors and cutpoints** (G17) are still not supplied by T10. | Tertile cutpoints ±0.4307. Claude authors the 15 anchor sentences, which must not paraphrase q_1–q_15 (anti-circularity) |
