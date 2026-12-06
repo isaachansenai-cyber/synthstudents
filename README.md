@@ -9,6 +9,8 @@ tuition schedule** and the **draft per-credit model (Model A)**. There are two s
 All bills are computed deterministically before inference. The LLM (`llm.model_id` in `config.yaml`, currently
 `gpt-6-luna`) only chooses among priced options and answers 15 Likert attitude items.
 
+Full stage-by-stage description: [`docs/PIPELINE_OVERVIEW.md`](docs/PIPELINE_OVERVIEW.md).
+
 Spec: `USU_Logan_Tuition_Redesign_Unified_Pipeline_Plan_v5.1.docx`. Research status, decisions and gaps are in
 `RESEARCH_OUTSTANDING.md`.
 

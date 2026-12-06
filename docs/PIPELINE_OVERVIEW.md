@@ -1,0 +1,226 @@
+# USU Logan Tuition Redesign: Synthetic Student Simulation Pipeline Overview
+
+This document covers the pipeline end to end: what goes in, what each stage does, and where results are written.
+The commands are in `README.md`. The research reconciliation log (gaps G1–G24 and decisions D/Q) is in
+`RESEARCH_OUTSTANDING.md`. All settings are in `config.yaml`.
+
+1. **Processes publicly available data** (`src/data_prep.py`, reading `data/research/`)
+   1. Current and proposed USU tuition rules and references
+      1. T1: 2026–27 Current Schedule (12–18-credit base-tuition plateau, with fees and differentials charged
+         separately), plus the draft Model A per-credit schedule and the Model B pooled plateau.
+         - Model A: $296.08/credit up to 12, $253.67 for credits 13–15, $192.67 above 15, plus the $193 building fee.
+         - The G1 correction is applied to Model B.
+      2. T2: aid awards and rules. Four aid mechanics: fixed-dollar, percentage-of-eligible-tuition, waiver and
+         no-gift-aid. Rules include the 9-credit pay floor, the HH_01 hold-harmless credit and the merit-waiver
+         12-credit cap.
+      3. T3: college and program differential tuition (applies under the Current Schedule only).
+   2. USU student profile details
+      1. T5/T6: priors by college for class standing, terms to graduation, baseline load, residency, aid type and
+         work hours.
+      2. T7: trait correlation matrix and binary trait prevalences.
+      3. T8: calibration targets: Hemelt & Stange (2016), the USU Common Data Set (CDS) 2025–26 GPA bins and
+         need-grant shares.
+      4. T10: the 15-item attitude question bank, with 5 traits and 1 reverse-coded item per trait.
+      5. Pell estimate (G23): 2026–27 federal maximum $7,395 and minimum $740 (FSA GEN-26-01).
+   3. High-schooler profile details
+      1. Ten contrasting Utah feeder high schools, with drive time to Logan, live-at-home flag, admit-volume tier,
+         historical yield tier and district-affluence tier.
+      2. Priors by school for household income tier, concurrent-enrollment credits and deferral status. The GPA
+         distribution comes from the CDS enrolled-first-year bins.
+   4. Prices and models from competing colleges
+      1. T4: verified 2026–27 resident tuition and fees for the University of Utah, UVU, Weber State, SLCC and Snow
+         College. GPA-only grant proxies and housing costs are included.
+      2. T4b: program availability by college, used to decide whether a competitor is a real alternative.
+   5. Validates every file contract, applies the approved corrections (logged to
+      `data/billing/billing_audit_log.csv`) and freezes 15 artifacts as `data/profiles/*_frozen_v1.csv`. Frozen files
+      can only be overwritten with `--force`.
+
+2. **Constructs a database of profiles** (`src/generate_traits.py`, `src/build_profiles.py`, with seeds 42/42/123)
+   1. Latent traits for every profile
+      1. Five correlated traits: debt aversion, certainty sensitivity, program-fit priority, fairness sensitivity
+         and USU affinity. They are drawn from a multivariate normal using the T7 correlation matrix and cut at the
+         tertiles (z = ±0.4307) into LOW, MODERATE or HIGH.
+      2. Continuing students get a shift: USU affinity +0.3 SD and certainty sensitivity −0.3 SD.
+      3. Two binary traits: "USU is the unconditional first choice" and "parent has hard cost or distance
+         conditions".
+   2. Sample A (continuing undergraduates, `sample1_continuing_ug`)
+      1. 150 synthetic students for each of 6 eligible 2025 colleges: CAS, QCANR, HSB, ENGR, EEJ and EXPL. That is
+         900 students.
+      2. Class standing and terms to graduation are drawn jointly (Gaussian copula, ρ = 0.8) to give each student
+         a randomized expected graduation term. Anyone graduating before Fall 2027 is rejected and redrawn. The
+         per-college counts of rejections are in `data/profiles/sample1_exclusions.csv`.
+      3. Each student also gets:
+         - a baseline credit load (12–18)
+         - differential-program exposure
+         - one marginal 3-credit course (required prerequisite, elective or gen-ed), which may delay graduation
+           if dropped
+         - residency
+         - an aid award
+         - household finances
+         - scenario toggles: shift flexibility, debt tolerance, hold-harmless transition aid for 50% of students,
+           and the merit-waiver 12-credit cap for 50%
+      4. Six deterministic archetypes (A1–A6) from the archetype research file are appended to Sample A as fixed
+         oracle profiles. Each has a hand-computed expected bill. They are not randomized and are excluded from
+         headline results.
+   3. Sample B (Logan-admitted Utah seniors, `sample2_utah_admit_senior`)
+      1. 100 synthetic seniors at each of the 10 Utah feeder high schools, 1,000 in total.
+      2. Randomized attributes, merged once with that profile's latent traits into one full-conditioned record:
+         - unweighted GPA, which sets the USU scholarship band on the published GPA ladder and flags students within
+           0.03 of a ladder cutoff (GPA cliff)
+         - school attributes and household income tier
+         - intended college
+         - concurrent-enrollment credits
+         - pre-existing deferral plan (for example a service mission)
+         - household finances and scenario toggles
+   4. Household finances (both samples)
+      - what the family can pay and is willing to pay
+      - the student's maximum willingness to borrow (by debt tolerance)
+      - emergency savings
+      - work hours and shift flexibility
+      - an estimated Pell Grant: assigned to the lowest-capacity 37.15% of Sample A and 26.87% of Sample B. The
+        lowest half of recipients get the maximum and the rest taper to the minimum. Archetypes get $0.
+   5. Audit-only demographics (sex, race/ethnicity, first-generation status) are drawn for each profile but kept in
+      a separate block that never reaches a prompt.
+   6. Output: 1,906 profiles in `data/profiles/profiles.jsonl` and `profiles.csv`.
+
+3. **Calculations** (`src/billing_engine.py`; deterministic and run before any LLM call)
+   1. Compiles every rate and bill under the current and proposed tuition policies
+      1. For each profile, under both Current_Schedule and Model_A_Per_Credit, it computes the net semester bill at
+         the baseline load, at one course fewer (or 12 credits), and at 12 and 15 credits. Each bill reflects:
+         - the student's aid mechanic and the 9-credit pay floor
+         - the hold-harmless credit: max(0, Model A − Current) at the baseline load, never increasing a bill
+         - the waiver cap
+         - differentials (Current only)
+      2. The signed **effective delta** (Model A minus Current at baseline load) is the figure the model must copy
+         back exactly.
+      3. The A1–A6 oracle check must reproduce every hand-computed bill with zero mismatches. The input-schema gate
+         is `--validate-schema`.
+   2. Calculates competitor figures for comparison
+      1. Sample A gets one transfer alternative: the cheapest 4-year competitor that offers the student's program,
+         at full time with away housing. Stop-out is always offered.
+      2. Sample B gets up to 3 school-specific competitors. Each shows tuition and fees, the GPA-proxy grant,
+         housing, and whether the student can commute (drive of 45 minutes or less, using the at-home cost of
+         $4,860/yr) or must move. Deferral (only if one was already planned) and no college are always offered.
+   3. Every option shows Pell (prorated by credits/12) and the amount **uncovered** after Pell, family
+      willingness to pay and borrowing. That uncovered amount must come from work or savings.
+   4. Output: 3,812 scenario ledgers (1,906 profiles × 2 policies) in `data/billing/scenario_ledgers.jsonl`.
+      Optional secondary sweeps (Model B and the standardized "GAO" offer format) go to
+      `scenario_ledgers_secondary.jsonl`.
+
+4. **API calling** (`src/generate.py`)
+   1. Uses OpenAI **gpt-6-luna** (switched from gpt-4o on 2026-12-06) to run each profile twice, once under the
+      current schedule and once under the proposed one. Everything else is held fixed: profile, household,
+      traits, toggles, competitors, answering style and prompt wording.
+   2. Sends each scenario's full profile, bill card, options, decision questions and all 15 attitude items in one
+      call, so decisions and attitudes come from the same reasoning.
+   3. Model settings
+      - gpt-6-luna is a reasoning model. It accepts only the default temperature (1), so the spec's 0.2
+        (archetypes) and 0.4 (panels) temperatures are recorded but cannot be sent.
+      - Reasoning effort: medium. Completion budget: 8,000 tokens. Seed: 42 (best-effort reproducibility).
+      - The parameters actually sent are written to the run manifest.
+      - The A1–A6 archetypes serve as billing oracles, not as temperature calibration.
+   4. Validates every answer
+      1. JSON schema, then Pydantic, then economic and toggle checks:
+         - the delta must be copied exactly
+         - the option, decision code, credits and absorber must be consistent
+         - fixed-shift students cannot add work hours
+         - borrowing must stay within the student's ceiling
+         - price-out is allowed only if no option is fully covered
+      2. A failed answer is re-asked with the validator's feedback, up to 3 attempts. Network errors retry with
+         exponential backoff.
+   5. Runs 4 concurrent workers. A token guard warns above 3,500 estimated prompt tokens and skips above 4,500.
+   6. Gate before the full run: `--micro` runs 6 trait-balanced paired profiles (12 calls) from 3 colleges and 3
+      GPA-cliff schools. It must pass 6 gates:
+      - scale bounds
+      - positive-item mean ≤ 3.80
+      - reverse-item polarity
+      - zero demographic leakage
+      - billing and toggle fidelity
+      - substantive reasoning
+
+5. **Prompting strategy** (`prompts/`, `src/prompt_builder.py`, `src/question_bank.py`, `src/response_noise.py`)
+   1. Uses versioned prompt templates:
+      - `system_v5_1.txt`: the persona and 7 rules
+      - `user_v5_1.txt`: the card layout
+      - `decisions_s1_v5_1.txt` (U1–U6) and `decisions_s2_v5_1.txt` (S1–S6)
+      - the frozen 15-item question bank, with reverse items labelled `[REVERSE SCORED]`
+   2. For each scenario: strip audit variables → inject the calculated costs → apply the scenario toggles → add the
+      person's answering style → send the prompt within the boundaries below.
+      1. Strip: audit-only demographics are removed before rendering. Every prompt is scanned for demographic
+         terms, and any hit fails the gate.
+      2. Inject: the price and offer card, signed effective delta, bills at each load, Pell, uncovered amounts and
+         the list of options.
+      3. Toggles: shift flexibility, debt tolerance, transition aid and the waiver cap, stated as hard constraints.
+      4. Answering style (G24): a seeded, person-specific survey response style plus a few ±1 (occasionally ±2) item
+         drifts. The plan is the same under both policies.
+         - Styles: none 55%, acquiescent 15%, extreme 15%, midpoint 15%.
+         - Item drifts: each item 20%.
+      5. Boundaries:
+         1. Billing is anchored in the ledger: the model never recalculates, copies the delta exactly, and uses only
+            the figures supplied.
+         2. Hard constraints on format: one JSON object with exactly the schema's keys, typed values, and a
+            20–450-character rationale that quotes the bill change and names the trade-off.
+         3. Switching is kept separate from deferral and price-out: switching to a listed Utah college is the main
+            alternative, deferral only applies to a pre-planned deferral, and "no college" only applies if every
+            option is uncovered.
+         4. Multi-year certainty: one-year conditional awards are penalized against four-year guarantees for
+            certainty-sensitive people. A clearer format never creates money.
+         5. Anti-circularity: attitude ratings follow the trait descriptions, not neutral or agreeable defaults.
+            Reverse items are answered literally, and the bare LOW/HIGH labels are hidden to prevent
+            double-negative errors. JSON typing rules protect the output.
+
+6. **Recording results** (`outputs/gpt4/`)
+   1. Each validated answer is appended as one line to `responses_raw.jsonl` and flushed immediately; the file is
+      the resume source. Each line holds:
+      - the full JSON answer
+      - the model ID and the temperature actually used
+      - reasoning effort and attempt number
+      - token usage, including reasoning tokens
+      - a prompt hash, a timestamp and the answering-style plan
+   2. Every exact prompt sent is logged to `prompt_log.jsonl`, which records which questions were asked of whom.
+      This file is gitignored.
+   3. `run_manifest.json` is written at startup and refreshed at the end. It records:
+      - git commit, config snapshot and hash
+      - seeds, item IDs and the parameters actually sent
+      - completion counts, missing scenarios, token usage and estimated cost
+   4. Errors are logged automatically to `gpt4_errors.csv`, one row per event: `api_error`, `parse_error`,
+      `billing_or_toggle_violation`, token-guard warnings or skips, and final failures. Re-running the same command
+      resumes only the incomplete scenarios.
+   5. Tables are rebuilt from the raw stream at the end of each run:
+      - `gpt4_full_responses.csv`: (rows, K+4) with synthetic_id, scenario_id, model, reasoning and q_1..q_15
+      - `decisions/gpt4_full_decisions.csv`: decisions linked 1:1 to the responses
+
+7. **Verification and analysis** (run after the full run)
+   1. `verify.py` checks 10 gates:
+      1. integrity (all core files non-empty)
+      2. exact pairing and table shape
+      3. scale bounds
+      4. ceiling: no answer row at 5 on more than 70% of items
+      5. positive-item mean ≤ 3.80
+      6. reverse polarity (hard stop)
+      7. mean item SD ≥ 0.60
+      8. within-construct r ≥ 0.30
+      9. billing drift (hard stop): every ledger is re-billed from scratch and must match exactly
+      10. toggle fidelity (hard stop): every stored answer is re-validated
+
+      The report goes to `outputs/gpt4/verified/verify_report_full.json`.
+   2. `compute_metrics.py`: Cronbach's α, within-construct r and item statistics by policy model, in
+      `outputs/metrics/`. Benchmark comparison (Mode 2) is skipped because no item-level benchmarks exist.
+   3. `bias_audit.py`: Cramér's V between the re-joined demographics and every item and decision. Sparse pairs are
+      skipped and listed in `cramers_v_skipped_log.csv`. Output in `outputs/bias_audit/`.
+   4. `merge_master.py` → `outputs/master_results.csv`, one row per item. `regression.py` is conditional on
+      benchmarks.
+   5. `aggregate_policy.py` → `outputs/policy_reports/`:
+      1. H1: change in return rate for continuing students, by college and aid type.
+      2. H2: change in planned credits among students who return under both rules, by baseline load, aid type and
+         college.
+      3. H3: change in the share of seniors choosing Logan by school, with switching shares to each competitor,
+         planned deferral, no college and the 12-credit choice.
+      4. Calibration (`calibration_audit_summary.csv`):
+         - Hemelt & Stange: drop in the share planning more than 12 credits, tolerance 0.07–0.12
+         - CDS GPA bins: diagnostic only
+         - need-grant share: calibrated by construction
+         - format-clarity assertion
+         - weighting guardrail
+      5. Results are unweighted equal-group comparisons with paired standard errors. Weighted campus or statewide
+         totals are suppressed until weights are added to `data/weights_optional/`.
