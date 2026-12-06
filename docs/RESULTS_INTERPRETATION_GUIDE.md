@@ -405,7 +405,7 @@ Under Model A, budget limits decide far more seniors' choices, even though most 
 
 - **This is a simulation, not a forecast.** The answers come from an LLM role-playing synthetic people built from published data. They show how the policy *could* play out under stated assumptions, not what *will* happen.
 - **The results are unweighted.** Each college has 150 people and each feeder school 100. They are equal-group comparisons, not campus or statewide totals. Weighted totals stay suppressed until ODA headcounts and admit/yield weights are added.
-- **Levels are not calibrated; differences are better grounded.** Household finances, borrowing limits and competitor prices are partly scenario-assumed (`RESEARCH_OUTSTANDING.md`). Only the credit-load response has a published benchmark, and it passes.
+- **Levels are not calibrated; differences are better grounded.** Household finances, borrowing limits and competitor prices are partly scenario-assumed (`docs/ASSUMPTIONS.md`). Only the credit-load response has a published benchmark, and it passes.
 - **Pell is estimated** (G23). It goes to the lowest-capacity households at Common Data Set (CDS) need-grant shares, so the Pell share matches by construction.
 - **Attitude noise is assumed** (G24). Its parameters are scenario-assumed, and it causes the 17-row ceiling-gate failure.
 - **Temperature cannot be controlled.** gpt-6-luna runs only at temperature 1, so about 12% of exact choices would change on a rerun. The paired standard errors include this, but treat any single subgroup cell with care.

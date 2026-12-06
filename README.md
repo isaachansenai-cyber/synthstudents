@@ -12,8 +12,8 @@ All bills are computed deterministically before inference. The LLM (`llm.model_i
 Full stage-by-stage description: [`docs/PIPELINE_OVERVIEW.md`](docs/PIPELINE_OVERVIEW.md). How to read the full-run
 results against the three research questions: [`docs/RESULTS_INTERPRETATION_GUIDE.md`](docs/RESULTS_INTERPRETATION_GUIDE.md).
 
-Spec: `USU_Logan_Tuition_Redesign_Unified_Pipeline_Plan_v5.1.docx`. Research status, decisions and gaps are in
-`RESEARCH_OUTSTANDING.md`.
+Spec: `USU_Logan_Tuition_Redesign_Unified_Pipeline_Plan_v5.1.docx`. Assumptions, gap defaults and design decisions
+(the G/Q/D/R IDs cited in code) are in [`docs/ASSUMPTIONS.md`](docs/ASSUMPTIONS.md).
 
 ## Setup (Linux)
 

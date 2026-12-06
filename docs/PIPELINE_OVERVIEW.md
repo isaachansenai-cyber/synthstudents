@@ -1,8 +1,8 @@
 # USU Logan Tuition Redesign: Synthetic Student Simulation Pipeline Overview
 
 This document covers the pipeline end to end: what goes in, what each stage does, and where results are written.
-The commands are in `README.md`. The research reconciliation log (gaps G1–G24 and decisions D/Q) is in
-`RESEARCH_OUTSTANDING.md`. All settings are in `config.yaml`.
+The commands are in `README.md`. Assumptions and gap defaults (G1–G24, decisions D/Q, inputs R) are in
+`docs/ASSUMPTIONS.md`. All settings are in `config.yaml`.
 
 1. **Processes publicly available data** (`src/data_prep.py`, reading `data/research/`)
    1. Current and proposed USU tuition rules and references
