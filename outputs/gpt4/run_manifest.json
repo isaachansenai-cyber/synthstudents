@@ -1,9 +1,38 @@
 {
  "schema_version": "5.1.1",
  "run_tag": "full",
- "started_utc": "2026-12-06T04:13:14+00:00",
- "git_commit": "acef607",
+ "created_utc": "2026-12-06T05:00:39+00:00",
+ "git_commit": "10d406c",
  "config_sha256": "ff8e4053aa3016c4",
+ "ledger": "data/billing/scenario_ledgers.jsonl",
+ "model_id": "gpt-6-luna",
+ "scenarios_selected": 3812,
+ "scenarios_complete": 3812,
+ "missing_scenario_ids": [],
+ "this_session": {
+  "ok": 1020,
+  "failed": 0,
+  "skipped_tokens": 0,
+  "first_try_ok": 1017,
+  "prompt_tokens": 3688333,
+  "completion_tokens": 1751847,
+  "reasoning_tokens": 1303677,
+  "calls": 1023
+ },
+ "effective_call_params": {
+  "model": "gpt-6-luna",
+  "response_format": {
+   "type": "json_object"
+  },
+  "max_completion_tokens": 8000,
+  "reasoning_effort": "medium",
+  "seed": 42,
+  "temperature": "api_default_1 (configured 0.2/0.4 not sent: unsupported by model)"
+ },
+ "attitude_noise_applied": true,
+ "est_cost_usd_this_session": 1.2448,
+ "pricing_note": "per-token prices from config.yaml (gpt-6-luna prices are unverified aggregator figures)",
+ "elapsed_sec_this_session": 2845.3,
  "config_snapshot": {
   "project": {
    "name": "usu_logan_tuition_redesign_v5_1",
@@ -102,24 +131,11 @@
    "atomic_writes": true
   }
  },
- "model_id": "gpt-6-luna",
- "effective_call_params": {
-  "model": "gpt-6-luna",
-  "response_format": {
-   "type": "json_object"
-  },
-  "max_completion_tokens": 8000,
-  "reasoning_effort": "medium",
-  "seed": 42,
-  "temperature": "api_default_1 (configured 0.2/0.4 not sent: unsupported by model)"
- },
- "attitude_noise_applied": true,
  "seeds": {
   "sample_seed": 42,
   "trait_seed": 42,
   "profile_seed": 123
  },
- "n_scenarios": 3812,
  "ALL_Q_IDS": [
   "q_1",
   "q_2",
@@ -137,5 +153,5 @@
   "q_14",
   "q_15"
  ],
- "status": "running"
+ "status": "complete"
 }

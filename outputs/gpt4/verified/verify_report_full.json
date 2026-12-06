@@ -1,0 +1,67 @@
+{
+ "1_integrity_nonzero": {
+  "sizes": {
+   "raw": 6750066,
+   "responses": 1084938,
+   "decisions": 1082729,
+   "manifest": 3590
+  },
+  "PASS": true
+ },
+ "2_paired_shape": {
+  "rows": 3812,
+  "cols": 19,
+  "expected_cols": 19,
+  "decision_rows": 3812,
+  "scenarios_selected": 3812,
+  "unpaired_profiles": [],
+  "PASS": true
+ },
+ "3_bounds": {
+  "out_of_range": 0,
+  "PASS": true
+ },
+ "4_ceiling": {
+  "rows_maxing_over_70pct_of_K": 17,
+  "worst_share": 0.8,
+  "PASS": false
+ },
+ "5_positivity": {
+  "positive_item_mean": 3.562,
+  "PASS": true
+ },
+ "6_reverse_polarity_HARD_STOP": {
+  "q_6": -0.769,
+  "q_7": -0.606,
+  "q_8": -0.824,
+  "q_9": -0.846,
+  "q_10": -0.81,
+  "PASS": true
+ },
+ "7_variance": {
+  "mean_item_sd": 1.383,
+  "PASS": true
+ },
+ "8_coherence": {
+  "debt_aversion": 0.742,
+  "certainty_sensitivity": 0.674,
+  "program_fit_priority": 0.809,
+  "fairness_sensitivity": 0.833,
+  "usu_affinity": 0.828,
+  "PASS": true
+ },
+ "9_billing_drift_HARD_STOP": {
+  "delta_mismatches": 0,
+  "stale_ledger_records": [],
+  "exact_match_share": 1.0,
+  "PASS": true
+ },
+ "10_toggle_fidelity_HARD_STOP": {
+  "validator_violations": 0,
+  "examples": [],
+  "pre_fall_2027": [],
+  "fixed_shift_work_hours": 0,
+  "PASS": true
+ },
+ "ALL_PASS": false
+}

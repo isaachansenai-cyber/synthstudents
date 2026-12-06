@@ -1,0 +1,46 @@
+outcome,group_dim,group,n_pairs,current_schedule,model_a,delta,se,ci95_low,ci95_high
+debt_aversion,ALL,ALL,1900,3.1786,3.1814,0.0028,0.0066,-0.0101,0.0158
+debt_aversion,sample,S1,900,3.2341,3.2407,0.0067,0.0094,-0.0118,0.0252
+debt_aversion,sample,S2,1000,3.1287,3.128,-0.0007,0.0093,-0.0188,0.0175
+debt_aversion,bill_change_bin,decrease $0-500,49,3.2449,3.2449,-0.0,0.0275,-0.0539,0.0539
+debt_aversion,bill_change_bin,decrease >$500,104,3.5321,3.5385,0.0064,0.0273,-0.0471,0.06
+debt_aversion,bill_change_bin,increase $0-250,64,3.3438,3.3542,0.0104,0.0378,-0.0637,0.0846
+debt_aversion,bill_change_bin,increase $250-750,159,3.1342,3.13,-0.0042,0.0238,-0.0508,0.0424
+debt_aversion,bill_change_bin,increase >$750,1117,3.1289,3.125,-0.0039,0.0086,-0.0208,0.013
+debt_aversion,bill_change_bin,no change,407,3.208,3.2301,0.0221,0.0145,-0.0062,0.0505
+certainty_sensitivity,ALL,ALL,1900,3.1812,3.1786,-0.0026,0.0056,-0.0136,0.0084
+certainty_sensitivity,sample,S1,900,3.0519,3.0422,-0.0096,0.0083,-0.0259,0.0066
+certainty_sensitivity,sample,S2,1000,3.2977,3.3013,0.0037,0.0076,-0.0113,0.0186
+certainty_sensitivity,bill_change_bin,decrease $0-500,49,3.2313,3.2789,0.0476,0.0322,-0.0156,0.1108
+certainty_sensitivity,bill_change_bin,decrease >$500,104,3.1186,3.0994,-0.0192,0.0231,-0.0646,0.0261
+certainty_sensitivity,bill_change_bin,increase $0-250,64,3.1302,3.1042,-0.026,0.0343,-0.0932,0.0411
+certainty_sensitivity,bill_change_bin,increase $250-750,159,3.2034,3.2075,0.0042,0.0202,-0.0353,0.0437
+certainty_sensitivity,bill_change_bin,increase >$750,1117,3.2005,3.2047,0.0042,0.0073,-0.0102,0.0186
+certainty_sensitivity,bill_change_bin,no change,407,3.1376,3.1155,-0.0221,0.0119,-0.0454,0.0011
+program_fit_priority,ALL,ALL,1900,3.5026,3.5002,-0.0025,0.0055,-0.0133,0.0083
+program_fit_priority,sample,S1,900,3.4937,3.4944,0.0007,0.0074,-0.0138,0.0153
+program_fit_priority,sample,S2,1000,3.5107,3.5053,-0.0053,0.0081,-0.0211,0.0105
+program_fit_priority,bill_change_bin,decrease $0-500,49,3.4694,3.4966,0.0272,0.0305,-0.0325,0.087
+program_fit_priority,bill_change_bin,decrease >$500,104,3.609,3.5994,-0.0096,0.0167,-0.0424,0.0231
+program_fit_priority,bill_change_bin,increase $0-250,64,3.5521,3.5365,-0.0156,0.0374,-0.089,0.0578
+program_fit_priority,bill_change_bin,increase $250-750,159,3.5241,3.5325,0.0084,0.0197,-0.0303,0.047
+program_fit_priority,bill_change_bin,increase >$750,1117,3.507,3.4993,-0.0078,0.0075,-0.0224,0.0069
+program_fit_priority,bill_change_bin,no change,407,3.4513,3.4595,0.0082,0.0109,-0.0131,0.0295
+fairness_sensitivity,ALL,ALL,1900,3.5582,3.5425,-0.0158,0.0057,-0.0269,-0.0047
+fairness_sensitivity,sample,S1,900,3.6144,3.6185,0.0041,0.0079,-0.0115,0.0196
+fairness_sensitivity,sample,S2,1000,3.5077,3.474,-0.0337,0.008,-0.0493,-0.018
+fairness_sensitivity,bill_change_bin,decrease $0-500,49,3.8231,3.7823,-0.0408,0.0209,-0.0818,0.0002
+fairness_sensitivity,bill_change_bin,decrease >$500,104,3.7917,3.7724,-0.0192,0.0192,-0.0569,0.0185
+fairness_sensitivity,bill_change_bin,increase $0-250,64,3.8906,3.875,-0.0156,0.0228,-0.0603,0.0291
+fairness_sensitivity,bill_change_bin,increase $250-750,159,3.7379,3.7317,-0.0063,0.0192,-0.0438,0.0313
+fairness_sensitivity,bill_change_bin,increase >$750,1117,3.4954,3.4611,-0.0343,0.0076,-0.0493,-0.0194
+fairness_sensitivity,bill_change_bin,no change,407,3.5168,3.552,0.0352,0.0123,0.011,0.0594
+usu_affinity,ALL,ALL,1900,3.5991,3.5968,-0.0023,0.0065,-0.0151,0.0106
+usu_affinity,sample,S1,900,3.7407,3.7459,0.0052,0.0089,-0.0122,0.0226
+usu_affinity,sample,S2,1000,3.4717,3.4627,-0.009,0.0096,-0.0277,0.0097
+usu_affinity,bill_change_bin,decrease $0-500,49,3.6939,3.7211,0.0272,0.032,-0.0355,0.0899
+usu_affinity,bill_change_bin,decrease >$500,104,4.0321,4.0256,-0.0064,0.0241,-0.0536,0.0408
+usu_affinity,bill_change_bin,increase $0-250,64,4.0208,4.0208,0.0,0.0364,-0.0713,0.0713
+usu_affinity,bill_change_bin,increase $250-750,159,3.4927,3.478,-0.0147,0.0235,-0.0607,0.0314
+usu_affinity,bill_change_bin,increase >$750,1117,3.4993,3.4921,-0.0072,0.0089,-0.0245,0.0102
+usu_affinity,bill_change_bin,no change,407,3.7265,3.7396,0.0131,0.0132,-0.0128,0.039

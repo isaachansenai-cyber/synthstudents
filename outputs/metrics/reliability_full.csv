@@ -1,0 +1,16 @@
+group,construct,items,n,cronbach_alpha,mean_within_construct_r,alpha_pass_gt_0.60,r_pass_ge_0.30
+ALL,debt_aversion,"q_1,q_6,q_11",3812,0.8964,0.7421,True,True
+ALL,certainty_sensitivity,"q_2,q_7,q_12",3812,0.8587,0.6743,True,True
+ALL,program_fit_priority,"q_3,q_8,q_13",3812,0.9239,0.809,True,True
+ALL,fairness_sensitivity,"q_4,q_9,q_14",3812,0.9349,0.8327,True,True
+ALL,usu_affinity,"q_5,q_10,q_15",3812,0.9352,0.828,True,True
+Current_Schedule,debt_aversion,"q_1,q_6,q_11",1906,0.8956,0.7406,True,True
+Current_Schedule,certainty_sensitivity,"q_2,q_7,q_12",1906,0.8586,0.674,True,True
+Current_Schedule,program_fit_priority,"q_3,q_8,q_13",1906,0.9245,0.8106,True,True
+Current_Schedule,fairness_sensitivity,"q_4,q_9,q_14",1906,0.9335,0.8296,True,True
+Current_Schedule,usu_affinity,"q_5,q_10,q_15",1906,0.9341,0.8258,True,True
+Model_A_Per_Credit,debt_aversion,"q_1,q_6,q_11",1906,0.8971,0.7437,True,True
+Model_A_Per_Credit,certainty_sensitivity,"q_2,q_7,q_12",1906,0.8588,0.6746,True,True
+Model_A_Per_Credit,program_fit_priority,"q_3,q_8,q_13",1906,0.9233,0.8075,True,True
+Model_A_Per_Credit,fairness_sensitivity,"q_4,q_9,q_14",1906,0.9363,0.8357,True,True
+Model_A_Per_Credit,usu_affinity,"q_5,q_10,q_15",1906,0.9362,0.8303,True,True

@@ -9,7 +9,8 @@ tuition schedule** and the **draft per-credit model (Model A)**. There are two s
 All bills are computed deterministically before inference. The LLM (`llm.model_id` in `config.yaml`, currently
 `gpt-6-luna`) only chooses among priced options and answers 15 Likert attitude items.
 
-Full stage-by-stage description: [`docs/PIPELINE_OVERVIEW.md`](docs/PIPELINE_OVERVIEW.md).
+Full stage-by-stage description: [`docs/PIPELINE_OVERVIEW.md`](docs/PIPELINE_OVERVIEW.md). How to read the full-run
+results against the three research questions: [`docs/RESULTS_INTERPRETATION_GUIDE.md`](docs/RESULTS_INTERPRETATION_GUIDE.md).
 
 Spec: `USU_Logan_Tuition_Redesign_Unified_Pipeline_Plan_v5.1.docx`. Research status, decisions and gaps are in
 `RESEARCH_OUTSTANDING.md`.
@@ -51,7 +52,8 @@ Phase 2: the micro-test gate (12 calls, about $0.02 on gpt-6-luna) must pass bef
 ```
 
 Full paired run: 3,812 calls, about $5 on gpt-6-luna (about 3.3k input and 1.8k output tokens per call, reasoning
-included, at unverified aggregator prices of $0.10/$0.50 per million), about 25–40 minutes with 4 workers.
+included, at unverified aggregator prices of $0.10/$0.50 per million). The 2026-12-06 run took about 2.8 hours with 4
+workers (about 10 s per call). If it is stopped part-way, re-run the same command: it resumes where it left off.
 
 ```bash
 ./venv/bin/python src/generate.py             # crash-safe: re-run the same command to resume
@@ -97,6 +99,7 @@ micro-test data:
 | `outputs/master_results.csv` | One row per item (K rows) |
 | `outputs/policy_reports/sample1_headline_deltas.csv` | Change in return rate (H1) and in credits among returners (H2), by college, load and aid_type |
 | `outputs/policy_reports/sample2_headline_deltas.csv` | Change in Logan share (H3) and switching shares, by feeder school |
+| `outputs/policy_reports/research_questions/` | RQ1–RQ3 tables: attitude and structure-preference deltas, S1 enrollment and credits, S2 school choice, transitions, absorbers, binding constraints |
 | `outputs/policy_reports/calibration_audit_summary.csv` | Hemelt–Stange, CDS diagnostics, need-grant disclosure, format assertion, weighting guardrail |
 
 ## Design notes

@@ -1,0 +1,100 @@
+metric,group_dim,group,n_pairs,current_schedule,model_a,delta,se,ci95_low,ci95_high
+H3_share_choosing_logan,ALL,ALL,1000,0.446,0.431,-0.015,0.0102,-0.0351,0.0051
+H3_share_choosing_logan,school_name,Box Elder High School,100,0.48,0.52,0.04,0.0315,-0.0218,0.1018
+H3_share_choosing_logan,school_name,Davis High School,100,0.36,0.31,-0.05,0.033,-0.1146,0.0146
+H3_share_choosing_logan,school_name,Dixie High School,100,0.61,0.55,-0.06,0.0371,-0.1328,0.0128
+H3_share_choosing_logan,school_name,Hunter High School,100,0.26,0.24,-0.02,0.0317,-0.0822,0.0422
+H3_share_choosing_logan,school_name,Logan High School,100,0.72,0.7,-0.02,0.0245,-0.0681,0.0281
+H3_share_choosing_logan,school_name,Lone Peak High School,100,0.29,0.31,0.02,0.0284,-0.0356,0.0756
+H3_share_choosing_logan,school_name,Provo High School,100,0.21,0.24,0.03,0.0264,-0.0218,0.0818
+H3_share_choosing_logan,school_name,Richfield High School,100,0.35,0.35,0.0,0.0348,-0.0682,0.0682
+H3_share_choosing_logan,school_name,Sky View High School,100,0.88,0.81,-0.07,0.0355,-0.1397,-0.0003
+H3_share_choosing_logan,school_name,Uintah High School,100,0.3,0.28,-0.02,0.0376,-0.0936,0.0536
+H3_switch_U_of_U_share,ALL,ALL,1000,0.038,0.039,0.001,0.0041,-0.0071,0.0091
+H3_switch_U_of_U_share,school_name,Box Elder High School,100,0.0,0.0,0.0,0.0,0.0,0.0
+H3_switch_U_of_U_share,school_name,Davis High School,100,0.04,0.06,0.02,0.0141,-0.0076,0.0476
+H3_switch_U_of_U_share,school_name,Dixie High School,100,0.0,0.0,0.0,0.0,0.0,0.0
+H3_switch_U_of_U_share,school_name,Hunter High School,100,0.34,0.33,-0.01,0.0389,-0.0863,0.0663
+H3_switch_U_of_U_share,school_name,Logan High School,100,0.0,0.0,0.0,0.0,0.0,0.0
+H3_switch_U_of_U_share,school_name,Lone Peak High School,100,0.0,0.0,0.0,0.0,0.0,0.0
+H3_switch_U_of_U_share,school_name,Provo High School,100,0.0,0.0,0.0,0.0,0.0,0.0
+H3_switch_U_of_U_share,school_name,Richfield High School,100,0.0,0.0,0.0,0.0,0.0,0.0
+H3_switch_U_of_U_share,school_name,Sky View High School,100,0.0,0.0,0.0,0.0,0.0,0.0
+H3_switch_U_of_U_share,school_name,Uintah High School,100,0.0,0.0,0.0,0.0,0.0,0.0
+H3_switch_UVU_share,ALL,ALL,1000,0.117,0.115,-0.002,0.0045,-0.0108,0.0068
+H3_switch_UVU_share,school_name,Box Elder High School,100,0.0,0.0,0.0,0.0,0.0,0.0
+H3_switch_UVU_share,school_name,Davis High School,100,0.0,0.0,0.0,0.0,0.0,0.0
+H3_switch_UVU_share,school_name,Dixie High School,100,0.0,0.0,0.0,0.0,0.0,0.0
+H3_switch_UVU_share,school_name,Hunter High School,100,0.0,0.0,0.0,0.0,0.0,0.0
+H3_switch_UVU_share,school_name,Logan High School,100,0.0,0.0,0.0,0.0,0.0,0.0
+H3_switch_UVU_share,school_name,Lone Peak High School,100,0.68,0.67,-0.01,0.0301,-0.0691,0.0491
+H3_switch_UVU_share,school_name,Provo High School,100,0.48,0.47,-0.01,0.0333,-0.0753,0.0553
+H3_switch_UVU_share,school_name,Richfield High School,100,0.0,0.0,0.0,0.0,0.0,0.0
+H3_switch_UVU_share,school_name,Sky View High School,100,0.0,0.0,0.0,0.0,0.0,0.0
+H3_switch_UVU_share,school_name,Uintah High School,100,0.01,0.01,0.0,0.0,0.0,0.0
+H3_switch_Weber_State_share,ALL,ALL,1000,0.125,0.126,0.001,0.0062,-0.0112,0.0132
+H3_switch_Weber_State_share,school_name,Box Elder High School,100,0.48,0.44,-0.04,0.0346,-0.1078,0.0278
+H3_switch_Weber_State_share,school_name,Davis High School,100,0.57,0.58,0.01,0.0333,-0.0553,0.0753
+H3_switch_Weber_State_share,school_name,Dixie High School,100,0.0,0.0,0.0,0.0,0.0,0.0
+H3_switch_Weber_State_share,school_name,Hunter High School,100,0.01,0.0,-0.01,0.01,-0.0296,0.0096
+H3_switch_Weber_State_share,school_name,Logan High School,100,0.14,0.13,-0.01,0.0174,-0.0441,0.0241
+H3_switch_Weber_State_share,school_name,Lone Peak High School,100,0.0,0.0,0.0,0.0,0.0,0.0
+H3_switch_Weber_State_share,school_name,Provo High School,100,0.0,0.0,0.0,0.0,0.0,0.0
+H3_switch_Weber_State_share,school_name,Richfield High School,100,0.0,0.0,0.0,0.0,0.0,0.0
+H3_switch_Weber_State_share,school_name,Sky View High School,100,0.05,0.11,0.06,0.0343,-0.0072,0.1272
+H3_switch_Weber_State_share,school_name,Uintah High School,100,0.0,0.0,0.0,0.0,0.0,0.0
+H3_switch_SLCC_share,ALL,ALL,1000,0.046,0.051,0.005,0.005,-0.0048,0.0148
+H3_switch_SLCC_share,school_name,Box Elder High School,100,0.0,0.0,0.0,0.0,0.0,0.0
+H3_switch_SLCC_share,school_name,Davis High School,100,0.0,0.0,0.0,0.0,0.0,0.0
+H3_switch_SLCC_share,school_name,Dixie High School,100,0.11,0.12,0.01,0.0333,-0.0553,0.0753
+H3_switch_SLCC_share,school_name,Hunter High School,100,0.35,0.39,0.04,0.0374,-0.0333,0.1133
+H3_switch_SLCC_share,school_name,Logan High School,100,0.0,0.0,0.0,0.0,0.0,0.0
+H3_switch_SLCC_share,school_name,Lone Peak High School,100,0.0,0.0,0.0,0.0,0.0,0.0
+H3_switch_SLCC_share,school_name,Provo High School,100,0.0,0.0,0.0,0.0,0.0,0.0
+H3_switch_SLCC_share,school_name,Richfield High School,100,0.0,0.0,0.0,0.0,0.0,0.0
+H3_switch_SLCC_share,school_name,Sky View High School,100,0.0,0.0,0.0,0.0,0.0,0.0
+H3_switch_SLCC_share,school_name,Uintah High School,100,0.0,0.0,0.0,0.0,0.0,0.0
+H3_switch_Snow_College_share,ALL,ALL,1000,0.159,0.157,-0.002,0.0057,-0.0131,0.0091
+H3_switch_Snow_College_share,school_name,Box Elder High School,100,0.0,0.0,0.0,0.0,0.0,0.0
+H3_switch_Snow_College_share,school_name,Davis High School,100,0.0,0.0,0.0,0.0,0.0,0.0
+H3_switch_Snow_College_share,school_name,Dixie High School,100,0.0,0.0,0.0,0.0,0.0,0.0
+H3_switch_Snow_College_share,school_name,Hunter High School,100,0.0,0.0,0.0,0.0,0.0,0.0
+H3_switch_Snow_College_share,school_name,Logan High School,100,0.0,0.0,0.0,0.0,0.0,0.0
+H3_switch_Snow_College_share,school_name,Lone Peak High School,100,0.0,0.0,0.0,0.0,0.0,0.0
+H3_switch_Snow_College_share,school_name,Provo High School,100,0.28,0.24,-0.04,0.0243,-0.0876,0.0076
+H3_switch_Snow_College_share,school_name,Richfield High School,100,0.65,0.65,0.0,0.0348,-0.0682,0.0682
+H3_switch_Snow_College_share,school_name,Sky View High School,100,0.0,0.0,0.0,0.0,0.0,0.0
+H3_switch_Snow_College_share,school_name,Uintah High School,100,0.66,0.68,0.02,0.0376,-0.0536,0.0936
+H3_planned_deferral_share,ALL,ALL,1000,0.016,0.022,0.006,0.0024,0.0012,0.0108
+H3_planned_deferral_share,school_name,Box Elder High School,100,0.01,0.01,0.0,0.0,0.0,0.0
+H3_planned_deferral_share,school_name,Davis High School,100,0.01,0.03,0.02,0.0141,-0.0076,0.0476
+H3_planned_deferral_share,school_name,Dixie High School,100,0.07,0.1,0.03,0.0171,-0.0036,0.0636
+H3_planned_deferral_share,school_name,Hunter High School,100,0.01,0.01,0.0,0.0,0.0,0.0
+H3_planned_deferral_share,school_name,Logan High School,100,0.02,0.02,0.0,0.0,0.0,0.0
+H3_planned_deferral_share,school_name,Lone Peak High School,100,0.0,0.0,0.0,0.0,0.0,0.0
+H3_planned_deferral_share,school_name,Provo High School,100,0.01,0.02,0.01,0.01,-0.0096,0.0296
+H3_planned_deferral_share,school_name,Richfield High School,100,0.0,0.0,0.0,0.0,0.0,0.0
+H3_planned_deferral_share,school_name,Sky View High School,100,0.02,0.02,0.0,0.0,0.0,0.0
+H3_planned_deferral_share,school_name,Uintah High School,100,0.01,0.01,0.0,0.0,0.0,0.0
+H3_no_college_share,ALL,ALL,1000,0.053,0.059,0.006,0.0035,-0.0008,0.0128
+H3_no_college_share,school_name,Box Elder High School,100,0.03,0.03,0.0,0.0142,-0.0279,0.0279
+H3_no_college_share,school_name,Davis High School,100,0.02,0.02,0.0,0.0,0.0,0.0
+H3_no_college_share,school_name,Dixie High School,100,0.21,0.23,0.02,0.02,-0.0192,0.0592
+H3_no_college_share,school_name,Hunter High School,100,0.03,0.03,0.0,0.0,0.0,0.0
+H3_no_college_share,school_name,Logan High School,100,0.12,0.15,0.03,0.0171,-0.0036,0.0636
+H3_no_college_share,school_name,Lone Peak High School,100,0.03,0.02,-0.01,0.01,-0.0296,0.0096
+H3_no_college_share,school_name,Provo High School,100,0.02,0.03,0.01,0.01,-0.0096,0.0296
+H3_no_college_share,school_name,Richfield High School,100,0.0,0.0,0.0,0.0,0.0,0.0
+H3_no_college_share,school_name,Sky View High School,100,0.05,0.06,0.01,0.01,-0.0096,0.0296
+H3_no_college_share,school_name,Uintah High School,100,0.02,0.02,0.0,0.0,0.0,0.0
+H3_logan_12_credits_share,ALL,ALL,1000,0.001,0.163,0.162,0.0117,0.1392,0.1848
+H3_logan_12_credits_share,school_name,Box Elder High School,100,0.0,0.16,0.16,0.0368,0.0878,0.2322
+H3_logan_12_credits_share,school_name,Davis High School,100,0.0,0.12,0.12,0.0327,0.056,0.184
+H3_logan_12_credits_share,school_name,Dixie High School,100,0.0,0.27,0.27,0.0446,0.1825,0.3575
+H3_logan_12_credits_share,school_name,Hunter High School,100,0.0,0.05,0.05,0.0219,0.0071,0.0929
+H3_logan_12_credits_share,school_name,Logan High School,100,0.01,0.38,0.37,0.0485,0.2749,0.4651
+H3_logan_12_credits_share,school_name,Lone Peak High School,100,0.0,0.08,0.08,0.0273,0.0266,0.1334
+H3_logan_12_credits_share,school_name,Provo High School,100,0.0,0.09,0.09,0.0288,0.0336,0.1464
+H3_logan_12_credits_share,school_name,Richfield High School,100,0.0,0.12,0.12,0.0327,0.056,0.184
+H3_logan_12_credits_share,school_name,Sky View High School,100,0.0,0.26,0.26,0.0441,0.1736,0.3464
+H3_logan_12_credits_share,school_name,Uintah High School,100,0.0,0.1,0.1,0.0302,0.0409,0.1591

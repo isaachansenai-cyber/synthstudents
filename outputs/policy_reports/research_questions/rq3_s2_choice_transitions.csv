@@ -1,0 +1,11 @@
+current_schedule_choice,Logan 12 cr,Logan 15 cr,SLCC,Snow_College,UVU,U_of_U,Weber_State,no college,planned deferral,total
+Logan 12 cr,1,0,0,0,0,0,0,0,0,1
+Logan 15 cr,143,242,10,14,5,4,19,7,1,445
+SLCC,1,3,36,0,0,4,0,0,2,46
+Snow_College,6,6,0,142,3,0,0,1,1,159
+UVU,6,4,0,1,106,0,0,0,0,117
+U_of_U,0,3,5,0,0,30,0,0,0,38
+Weber_State,6,9,0,0,0,1,106,1,2,125
+no college,0,1,0,0,1,0,1,50,0,53
+planned deferral,0,0,0,0,0,0,0,0,16,16
+total,163,268,51,157,115,39,126,59,22,1000
