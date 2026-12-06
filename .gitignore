@@ -8,3 +8,5 @@ data/weights_optional/
 logs/
 *.tmp
 data/billing/scenario_ledgers*.jsonl
+outputs/gpt4/**/prompt_log.jsonl
+outputs/gpt4/dry_run/

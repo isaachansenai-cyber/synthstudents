@@ -1,0 +1,2 @@
+timestamp,synthetic_id,scenario_id,attempt,error_type,detail
+2026-12-06T01:01:22+00:00,S1_CAS_0050,S1_CAS_0050|Model_A_Per_Credit|original_letter,1,billing_or_toggle_violation,no_change_not_applicable requires a $0 change (delta is 113.58)

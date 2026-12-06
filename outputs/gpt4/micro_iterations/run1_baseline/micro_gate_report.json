@@ -1,0 +1,50 @@
+{
+ "1_scale_bounds": {
+  "out_of_range": 0,
+  "PASS": true
+ },
+ "2_anti_circularity": {
+  "positive_item_mean": 4.05,
+  "max": 3.8,
+  "PASS": false
+ },
+ "3_reverse_polarity": {
+  "q_6": -0.622,
+  "q_7": -0.581,
+  "q_8": -0.915,
+  "q_9": -0.526,
+  "q_10": -0.899,
+  "PASS": true
+ },
+ "4_zero_leakage": {
+  "prompts_scanned": 12,
+  "prompts_with_demographic_tokens": 0,
+  "examples": [],
+  "non_full_conditioned": 0,
+  "PASS": true
+ },
+ "5_billing_toggle_fidelity": {
+  "drift_or_fixed_shift_errors": 0,
+  "pre_fall_2027_profiles": [],
+  "error_type_rows_including_recovered_retries": 11,
+  "completed_scenarios": 12,
+  "PASS": false
+ },
+ "6_substantive_reasoning": {
+  "min_len": 108,
+  "cite_delta_share": 0.3333333333333333,
+  "tradeoff_share": 1.0,
+  "failing": [
+   "S1_HSB_0002|Current_Schedule|original_letter",
+   "S1_ENGR_0006|Current_Schedule|original_letter",
+   "S2_HS02_0002|Current_Schedule|original_letter",
+   "S2_HS01_0003|Model_A_Per_Credit|original_letter",
+   "S2_HS02_0002|Model_A_Per_Credit|original_letter",
+   "S2_HS01_0003|Current_Schedule|original_letter",
+   "S2_HS03_0001|Current_Schedule|original_letter",
+   "S2_HS03_0001|Model_A_Per_Credit|original_letter"
+  ],
+  "PASS": false
+ },
+ "ALL_PASS": false
+}

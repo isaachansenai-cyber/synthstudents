@@ -1,0 +1,31 @@
+INSTRUCTIONS
+Answer for fall 2027 using the choices and amounts shown. Dollar figures and aid terms have already been calculated.
+Use the financial and scheduling limits stated for you. Choose what you would actually do. You may favor a pricing
+rule different from the one that makes attending possible for you.
+
+=== WHO YOU ARE ===
+$profile_card
+
+=== FALL 2027 PRICE AND OFFER CARD ($offer_format_label) ===
+Tuition rule in effect for you in fall 2027: $policy_description
+$billing_card
+
+=== YOUR OPTIONS (use these option_id values exactly) ===
+$options_block
+
+=== DECISION QUESTIONS ===
+$decision_section
+
+=== ATTITUDE ITEMS (1 Strongly disagree | 2 Disagree | 3 Neither agree nor disagree | 4 Agree | 5 Strongly agree) ===
+Score what each sentence says, as this person.
+$items_block
+
+=== FINAL QUESTION (P1) ===
+Thinking about how tuition and fees are charged, which of the three arrangements would you prefer for USU Logan? Choose one:
+- Current_Schedule: current 12-18-credit base-tuition plateau with separate applicable fees and differentials
+- Model_A_Per_Credit: base charge plus per-credit tuition with most fees and differentials pooled
+- Model_B_Pooled_Plateau: 12-18-credit base-tuition plateau with most fees and differentials pooled
+This is a preference for a pricing structure, not a quote; no personal Model B bill is shown.
+
+=== OUTPUT (one JSON object, exactly these keys) ===
+$output_spec

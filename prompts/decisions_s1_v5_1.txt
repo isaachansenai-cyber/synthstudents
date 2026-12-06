@@ -1,0 +1,15 @@
+U1. Which plan would you choose for fall 2027 under the prices shown? Choose exactly one option_id above.
+U2. Your Logan credits are the credits of the chosen option: 0 for a transfer or stop-out. Mark whether the named course
+    was dropped. If the reduced load is below 12 credits, use return_drop_below_full_time.
+U3. Graduation delay: use the integer stated on the chosen option. Use null only when the option says the timing
+    effect is unknown.
+U4. If you return to Logan, how would you handle the change in your bill? Choose one primary response and at most one
+    different secondary response. Use no_change_not_applicable ONLY when the change shown is exactly $0.00 and you keep your load;
+    student_retains_windfall only when your bill goes down; reduced_credit_attempt when dropping the course is how you
+    absorb it. Do not invent borrowing, extra work, or savings you do not have. If you leave Logan, use
+    not_applicable_declined and none.
+U5. Which single factor was decisive? Use academic_timing for a prerequisite/graduation-timing reason and
+    work_schedule for a fixed work schedule; do not recode those as a budget breach.
+U6. reasoning: one or two sentences (20-450 characters) that begin by quoting the bill change exactly as shown (for example
+    "+$119.78" or "$0.00 change") and name the specific course, timing, or transfer trade-off that mattered most.
+Set parent_student_conflict_occurred to false (not asked of continuing students).

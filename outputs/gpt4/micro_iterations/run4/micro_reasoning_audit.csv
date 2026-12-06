@@ -1,0 +1,13 @@
+scenario_id,len,cites_delta,names_tradeoff,delta,reasoning
+S1_HSB_0002|Current_Schedule|original_letter,147,True,True,0.0,"$0.00 change. Maintaining my course load at USU Logan ensures I stay on track for graduation without delay, which is crucial for my academic goals."
+S1_HSB_0002|Model_A_Per_Credit|original_letter,100,True,True,-2529.22,"""-$2,529.22"" change allows me to keep my course load and stay on track for graduation without delay."
+S1_CAS_0050|Model_A_Per_Credit|original_letter,116,True,True,113.58,"+$113.58 change is manageable with my current budget, and I want to stay at USU Logan to maintain my community ties."
+S1_CAS_0050|Current_Schedule|original_letter,140,True,True,0.0,$0.00 change. Staying at USU Logan with 12 credits keeps my graduation on track and fits my budget without needing additional work or loans.
+S2_HS01_0026|Current_Schedule|original_letter,134,True,True,0.0,"$0.00 change makes USU Logan at 15 credits affordable with increased work hours, while Weber State is more expensive and further away."
+S1_ENGR_0018|Current_Schedule|original_letter,163,True,True,0.0,$0.00 change. Transferring to Weber State University reduces my uncovered cost significantly and avoids the uncertainty of a one-year conditional aid at USU Logan.
+S2_HS01_0026|Model_A_Per_Credit|original_letter,135,True,True,840.83,"""+$840.83"" increase makes USU_15 too costly; USU_12 at $10,652.00 is affordable with work hours increased to cover uncovered $2,852.00."
+S2_HS03_0012|Current_Schedule|original_letter,100,True,True,0.0,"$0.00 change. USU Logan is affordable and offers my intended program, with a 4-year renewable award."
+S1_ENGR_0018|Model_A_Per_Credit|original_letter,199,True,True,119.78,"""+$119.78"" increase makes USU Logan more expensive. Transferring to Weber State University is more affordable with an uncovered amount of $1,046.39, which is manageable with work earnings or savings."
+S2_HS02_0023|Current_Schedule|original_letter,101,True,True,0.0,$0.00 change. USU Logan is my first choice due to strong personal ties and a guaranteed 4-year award.
+S2_HS02_0023|Model_A_Per_Credit|original_letter,191,True,True,843.23,"""+$843.23"" increase is manageable within budget, and USU Logan is my first choice with family ties and traditions. The total annual price of $13,174.00 is affordable with no uncovered amount."
+S2_HS03_0012|Model_A_Per_Credit|original_letter,202,True,True,843.23,"""+$843.23"" increase at USU Logan is covered by family contribution, and the total cost is within our budget. Weber State is cheaper, but USU Logan is preferred for its engineering program and proximity."

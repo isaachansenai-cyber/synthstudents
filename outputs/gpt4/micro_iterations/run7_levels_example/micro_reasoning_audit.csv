@@ -1,0 +1,13 @@
+scenario_id,len,cites_delta,names_tradeoff,delta,reasoning
+S1_HSB_0002|Current_Schedule|original_letter,117,True,True,0.0,$0.00 change. I will stay at USU Logan with 15 credits to ensure I graduate on time and maintain my program sequence.
+S1_HSB_0002|Model_A_Per_Credit|original_letter,100,True,True,-2529.22,"""-$2,529.22"" makes staying at USU Logan affordable without delaying graduation by dropping a course."
+S1_CAS_0050|Current_Schedule|original_letter,123,True,True,0.0,$0.00 change. I will continue at USU Logan with 12 credits to maintain full-time status and avoid risking my award renewal.
+S1_CAS_0050|Model_A_Per_Credit|original_letter,135,True,True,113.58,"+$113.58 is a manageable increase, and I prefer to stay at USU Logan to maintain my connection and avoid any risks to my award renewal."
+S2_HS01_0026|Current_Schedule|original_letter,109,True,True,0.0,$0.00 change. USU Logan at 15 credits is affordable with increased work hours and fits my program needs best.
+S2_HS01_0026|Model_A_Per_Credit|original_letter,177,True,True,840.83,"""+$840.83"" makes USU Logan at 15 credits too expensive, but USU Logan at 12 credits costs $10,652.00, which fits within my budget and allows me to stay on track with my program."
+S1_ENGR_0018|Current_Schedule|original_letter,160,True,True,0.0,"$0.00 change. Transferring to Weber State University significantly reduces the uncovered cost compared to USU Logan, aligning better with my budget constraints."
+S1_ENGR_0018|Model_A_Per_Credit|original_letter,109,True,True,119.78,"""+$119.78"" makes USU Logan less attractive. Transferring to Weber State saves money and avoids uncertain aid."
+S2_HS02_0023|Current_Schedule|original_letter,107,True,True,0.0,$0.00 change. USU Logan is my first choice due to strong personal connections and a 4-year renewable award.
+S2_HS02_0023|Model_A_Per_Credit|original_letter,148,True,True,843.23,"""+$843.23"" increase in the Logan bill is manageable within the budget. USU Logan remains the first choice due to strong affinity and guaranteed aid."
+S2_HS03_0012|Current_Schedule|original_letter,128,True,True,0.0,$0.00 change makes USU Logan at 15 credits affordable with no uncovered cost. It's close to home and offers my intended program.
+S2_HS03_0012|Model_A_Per_Credit|original_letter,138,True,True,843.23,"""+$843.23"" increase at USU Logan makes Weber State more appealing with its lower total annual price of $9,440.08 and similar commute time."

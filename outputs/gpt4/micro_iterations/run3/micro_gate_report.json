@@ -1,0 +1,41 @@
+{
+ "1_scale_bounds": {
+  "out_of_range": 0,
+  "PASS": true
+ },
+ "2_anti_circularity": {
+  "positive_item_mean": 3.483,
+  "max": 3.8,
+  "PASS": true
+ },
+ "3_reverse_polarity": {
+  "q_6": -0.316,
+  "q_7": -0.426,
+  "q_8": -0.507,
+  "q_9": -0.426,
+  "q_10": -0.911,
+  "PASS": true
+ },
+ "4_zero_leakage": {
+  "prompts_scanned": 12,
+  "prompts_with_demographic_tokens": 0,
+  "examples": [],
+  "non_full_conditioned": 0,
+  "PASS": true
+ },
+ "5_billing_toggle_fidelity": {
+  "drift_or_fixed_shift_errors": 0,
+  "pre_fall_2027_profiles": [],
+  "error_type_rows_including_recovered_retries": 1,
+  "completed_scenarios": 12,
+  "PASS": false
+ },
+ "6_substantive_reasoning": {
+  "min_len": 109,
+  "cite_delta_share": 1.0,
+  "tradeoff_share": 1.0,
+  "failing": [],
+  "PASS": true
+ },
+ "ALL_PASS": false
+}

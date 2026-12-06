@@ -1,0 +1,270 @@
+"""Step 7 — LLM generation: paired counterfactual runs against the deterministic scenario ledger.
+
+Reliability infrastructure
+  * crash-safe append-only JSONL (flush + fsync per record) with resume by completed scenario_id
+  * 3-tier error taxonomy logged to gpt4_errors.csv (api_error | parse_error | billing_or_toggle_violation)
+  * re-ask with validator feedback up to llm.retry_attempts; never raises out of a worker
+  * token guard (warn / hard skip), prompt log for the zero-leakage gate, run_manifest.json
+
+Usage (Linux sandbox; the network proxy injects the real key, OPENAI_API_KEY=proxy-injected is a placeholder):
+    ./venv/bin/python src/generate.py --dry-run            # render all prompts, token stats, no API calls
+    ./venv/bin/python src/generate.py --micro              # 6-profile paired micro-test (12 calls) -> outputs/gpt4/micro/
+    ./venv/bin/python src/generate.py                      # full primary paired run (3,812 calls)
+    ./venv/bin/python src/generate.py --secondary-sweeps   # Model B + gao_standardized sweeps (separate ledger)
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import datetime as dt
+import hashlib
+import json
+import os
+import random
+import subprocess
+import sys
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+
+from canonical_schema import ALL_Q_IDS, BILLING, GPT, ROOT, TRAITS, atomic_write_json, config_hash, load_config, read_jsonl
+from models import validate_response, write_tables
+from prompt_builder import build_messages
+
+PRICE_IN, PRICE_OUT = 2.50 / 1e6, 10.00 / 1e6     # gpt-4o list price per token (USD), for the manifest estimate
+MICRO_S1_COLLEGES = ["CAS", "HSB", "ENGR"]
+
+
+def now():
+    return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+
+
+def load_dotenv():
+    env = ROOT / ".env"
+    if env.exists():
+        for line in env.read_text(encoding="utf-8-sig").splitlines():
+            if "=" in line and not line.lstrip().startswith("#"):
+                k, v = line.split("=", 1)
+                os.environ.setdefault(k.strip(), v.strip())
+
+
+def est_tokens(text: str) -> int:
+    return int(len(text) / 3.9) + 1     # tiktoken's encoding download is blocked in the sandbox; calibrated vs API usage
+
+
+# ------------------------------------------------------------------------------ selection
+def select(recs, args, cfg):
+    if args.micro:
+        # 6 paired profiles: 3 S1 colleges + 3 S2 feeder schools on GPA cliffs. Within each stratum, take the profile
+        # whose trait-level mix is closest to the population's (a trait-skewed 6-profile sample would make the
+        # positive-item-mean gate measure sample composition instead of acquiescence bias).
+        by_sid = {}
+        for r in recs:
+            by_sid.setdefault(r["synthetic_id"], []).append(r)
+        lv = lambda rs: [rs[0]["latent_traits"][t] for t in TRAITS]
+        pop = {k: sum(lv(rs).count(k) for rs in by_sid.values()) / len(by_sid) for k in ("HIGH", "LOW")}
+        dist = lambda s: sum(abs(lv(by_sid[s]).count(k) - pop[k]) for k in pop)
+        moves = lambda s: any(abs(x["financial_aid_and_billing"]["billing_deterministic"]["effective_delta_baseline_usd"]) > 0
+                              for x in by_sid[s])
+        chosen = [min((s for s in by_sid if s.startswith(f"S1_{col}_") and moves(s)), key=lambda s: (dist(s), s))
+                  for col in MICRO_S1_COLLEGES]
+        cliff = [s for s in by_sid if s.startswith("S2_") and by_sid[s][0]["academic_and_school_context"].get("gpa_cliff_flag")]
+        for school in sorted({by_sid[s][0]["academic_and_school_context"]["school_id"] for s in cliff})[:3]:
+            chosen.append(min((s for s in cliff if by_sid[s][0]["academic_and_school_context"]["school_id"] == school),
+                              key=lambda s: (dist(s), s)))
+        recs = [r for s in chosen for r in by_sid[s]]
+    if args.only:
+        keep = set(args.only.split(","))
+        recs = [r for r in recs if r["synthetic_id"] in keep]
+    if args.limit:
+        sids = list(dict.fromkeys(r["synthetic_id"] for r in recs))[: args.limit]
+        recs = [r for r in recs if r["synthetic_id"] in set(sids)]
+    return recs
+
+
+# ------------------------------------------------------------------------------ runner
+class Runner:
+    def __init__(self, cfg, out_dir: Path, dry: bool):
+        self.cfg, self.llm, self.out, self.dry = cfg, cfg["llm"], out_dir, dry
+        self.raw = out_dir / "responses_raw.jsonl"
+        self.err = out_dir / "gpt4_errors.csv"
+        self.plog = out_dir / "prompt_log.jsonl"
+        self.lock = threading.Lock()
+        self.usage = {"prompt_tokens": 0, "completion_tokens": 0, "calls": 0}
+        self.counts = {"ok": 0, "failed": 0, "skipped_tokens": 0, "first_try_ok": 0}
+        self.client = None
+        if not dry:
+            from openai import OpenAI
+            load_dotenv()
+            os.environ.setdefault("OPENAI_API_KEY", "proxy-injected")
+            self.client = OpenAI(timeout=120, max_retries=0)
+
+    # -- thread-safe writers
+    def _append(self, path: Path, obj: dict):
+        with self.lock, open(path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(obj, ensure_ascii=False) + "\n")
+            f.flush()
+            os.fsync(f.fileno())
+
+    def log_error(self, sid, scen, attempt, etype, detail):
+        with self.lock:
+            new = not self.err.exists()
+            with open(self.err, "a", encoding="utf-8", newline="") as f:
+                w = csv.writer(f)
+                if new:
+                    w.writerow(["timestamp", "synthetic_id", "scenario_id", "attempt", "error_type", "detail"])
+                w.writerow([now(), sid, scen, attempt, etype, str(detail)[:1000]])
+
+    # -- API
+    def call_model_with_retry(self, messages, temperature):
+        """Returns (text, usage, error). Never raises: transient API errors get exponential backoff."""
+        last = None
+        for k in range(5):
+            try:
+                resp = self.client.chat.completions.create(
+                    model=self.llm["model_id"], messages=messages, temperature=temperature,
+                    max_tokens=self.llm["max_tokens_base"], response_format={"type": self.llm["response_format"]})
+                u = resp.usage
+                return resp.choices[0].message.content, {"prompt_tokens": u.prompt_tokens, "completion_tokens": u.completion_tokens}, None
+            except Exception as e:  # noqa: BLE001  (logged, retried, surfaced as api_error)
+                last = f"{type(e).__name__}: {e}"
+                time.sleep(min(60, 2 ** k * 2) + random.random())
+        return None, None, last
+
+    def run_one(self, rec):
+        sid, sc = rec["synthetic_id"], rec["simulation_config"]
+        scen = sc["scenario_id"]
+        messages, full = build_messages(rec)
+        ntok = est_tokens(full)
+        self._append(self.plog, {"scenario_id": scen, "est_prompt_tokens": ntok, "prompt": full})
+        if ntok > self.llm["prompt_token_hard_skip"]:
+            self.log_error(sid, scen, 0, "token_guard_skip", f"est {ntok} tokens")
+            self.counts["skipped_tokens"] += 1
+            return
+        if ntok > self.llm["prompt_token_warn"]:
+            self.log_error(sid, scen, 0, "token_guard_warn", f"est {ntok} tokens")
+        if self.dry:
+            return
+        temp = self.llm["temp_deterministic_archetypes"] if rec["conditioning_arm"] == "archetype_oracle" or \
+            sid.startswith("A") else self.llm["temp_stratified_panels"]
+        convo = list(messages)
+        for attempt in range(1, self.llm["retry_attempts"] + 1):
+            text, usage, api_err = self.call_model_with_retry(convo, temp)
+            time.sleep(self.llm["inter_call_sleep_sec"])
+            if api_err:
+                self.log_error(sid, scen, attempt, "api_error", api_err)
+                continue
+            with self.lock:
+                self.usage["calls"] += 1
+                for k in ("prompt_tokens", "completion_tokens"):
+                    self.usage[k] += usage[k]
+            obj, errs = validate_response(text, rec)
+            if not errs:
+                self._append(self.raw, {
+                    "synthetic_id": sid, "sample_id": rec["sample_id"], "scenario_id": scen,
+                    "policy_model": sc["policy_model"], "offer_format": sc["offer_format"], "toggles": sc["toggles"],
+                    "model_id": self.llm["model_id"], "temperature": temp, "attempts": attempt, "usage": usage,
+                    "prompt_sha256": hashlib.sha256(full.encode()).hexdigest()[:16], "timestamp": now(), "output": obj})
+                with self.lock:
+                    self.counts["ok"] += 1
+                    self.counts["first_try_ok"] += attempt == 1
+                return
+            for etype, detail in errs:
+                self.log_error(sid, scen, attempt, etype, detail)
+            feedback = "Your JSON failed validation:\n- " + "\n- ".join(d for _, d in errs) + \
+                       "\nReturn the complete corrected JSON object only, using the figures and option_ids exactly as given."
+            convo = list(messages) + [{"role": "assistant", "content": text or ""}, {"role": "user", "content": feedback}]
+        self.log_error(sid, scen, self.llm["retry_attempts"], "final_failure", "exhausted retries")
+        with self.lock:
+            self.counts["failed"] += 1
+
+
+def git_commit():
+    try:
+        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    except OSError:
+        return None
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--micro", action="store_true", help="6-profile paired micro-test (12 calls)")
+    ap.add_argument("--secondary-sweeps", action="store_true", help="run the secondary ledger (Model B, gao_standardized)")
+    ap.add_argument("--dry-run", action="store_true", help="render prompts and token stats only")
+    ap.add_argument("--limit", type=int, default=0, help="first N profiles (both arms each)")
+    ap.add_argument("--only", default="", help="comma-separated synthetic_ids")
+    ap.add_argument("--workers", type=int, default=0)
+    ap.add_argument("--out", default="")
+    args = ap.parse_args()
+
+    cfg = load_config()
+    ledger = BILLING / ("scenario_ledgers_secondary.jsonl" if args.secondary_sweeps else "scenario_ledgers.jsonl")
+    if not ledger.exists():
+        sys.exit(f"missing {ledger}; run billing_engine.py{' --secondary-sweeps' if args.secondary_sweeps else ''} first")
+    recs = select(read_jsonl(ledger), args, cfg)
+    tag = "micro" if args.micro else "secondary" if args.secondary_sweeps else "primary"
+    out_dir = Path(args.out) if args.out else (GPT / "micro" if args.micro else GPT if tag == "primary" else GPT / tag)
+    if args.dry_run:
+        out_dir = out_dir / "dry_run"
+        for f in ("prompt_log.jsonl", "gpt4_errors.csv"):
+            (out_dir / f).unlink(missing_ok=True)
+    (out_dir / "decisions").mkdir(parents=True, exist_ok=True)
+
+    runner = Runner(cfg, out_dir, args.dry_run)
+    if not args.dry_run:      # spec: manifest written on startup (refreshed with results at the end)
+        atomic_write_json({"schema_version": cfg["project"]["schema_version"], "run_tag": tag, "started_utc": now(),
+                           "git_commit": git_commit(), "config_sha256": config_hash(cfg), "config_snapshot": cfg,
+                           "model_id": cfg["llm"]["model_id"],
+                           "temperatures": {"archetypes": cfg["llm"]["temp_deterministic_archetypes"],
+                                            "panels": cfg["llm"]["temp_stratified_panels"]},
+                           "seeds": cfg["seeds"], "n_scenarios": len(recs), "ALL_Q_IDS": ALL_Q_IDS,
+                           "status": "running"}, out_dir / "run_manifest.json")
+    done = {r["scenario_id"] for r in read_jsonl(runner.raw)} if runner.raw.exists() else set()
+    todo = [r for r in recs if r["simulation_config"]["scenario_id"] not in done]
+    print(f"[{tag}] {len(recs)} scenarios selected, {len(done & {r['simulation_config']['scenario_id'] for r in recs})} "
+          f"already complete, {len(todo)} to run -> {out_dir}")
+    t0 = time.time()
+    workers = args.workers or cfg["llm"]["max_workers"]
+    with ThreadPoolExecutor(max_workers=1 if args.dry_run else workers) as ex:
+        futs = [ex.submit(runner.run_one, r) for r in todo]
+        for i, f in enumerate(as_completed(futs), 1):
+            f.result()
+            if i % 50 == 0 or i == len(futs):
+                print(f"  {i}/{len(futs)} ok={runner.counts['ok']} failed={runner.counts['failed']} "
+                      f"tokens={runner.usage['prompt_tokens']}+{runner.usage['completion_tokens']} {time.time() - t0:.0f}s", flush=True)
+
+    if args.dry_run:
+        toks = [r["est_prompt_tokens"] for r in read_jsonl(runner.plog)]
+        print(json.dumps({"prompts": len(toks), "est_tokens_min": min(toks), "est_tokens_mean": round(sum(toks) / len(toks)),
+                          "est_tokens_max": max(toks), "over_warn": sum(t > cfg["llm"]["prompt_token_warn"] for t in toks),
+                          "over_hard_skip": sum(t > cfg["llm"]["prompt_token_hard_skip"] for t in toks),
+                          "est_cost_usd": round(sum(toks) * PRICE_IN + len(toks) * 600 * PRICE_OUT, 2)}, indent=1))
+        return
+
+    raw = read_jsonl(runner.raw) if runner.raw.exists() else []
+    if raw:
+        write_tables(raw, tag, out_dir)
+    selected = {r["simulation_config"]["scenario_id"] for r in recs}
+    complete = {r["scenario_id"] for r in raw} & selected
+    manifest = {
+        "schema_version": cfg["project"]["schema_version"], "run_tag": tag, "created_utc": now(), "git_commit": git_commit(),
+        "config_sha256": config_hash(cfg), "ledger": str(ledger.relative_to(ROOT)), "model_id": cfg["llm"]["model_id"],
+        "scenarios_selected": len(selected), "scenarios_complete": len(complete),
+        "missing_scenario_ids": sorted(selected - complete)[:200], "this_session": {**runner.counts, **runner.usage},
+        "est_cost_usd_this_session": round(runner.usage["prompt_tokens"] * PRICE_IN + runner.usage["completion_tokens"] * PRICE_OUT, 2),
+        "elapsed_sec_this_session": round(time.time() - t0, 1),
+    }
+    manifest.update({"config_snapshot": cfg, "seeds": cfg["seeds"], "ALL_Q_IDS": ALL_Q_IDS,
+                     "status": "complete" if len(complete) == len(selected) else "incomplete"})
+    atomic_write_json(manifest, out_dir / "run_manifest.json")
+    print(json.dumps({k: v for k, v in manifest.items() if k not in ("config_snapshot", "ALL_Q_IDS")}, indent=1))
+    if args.micro and complete:
+        from gates import micro_gate
+        g = micro_gate(out_dir)
+        print("MICRO GATE:", json.dumps({k: (v["PASS"] if isinstance(v, dict) else v) for k, v in g.items()}))
+        sys.exit(0 if g["ALL_PASS"] else 1)
+
+
+if __name__ == "__main__":
+    main()
