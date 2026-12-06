@@ -75,6 +75,7 @@ Phase 3: verification, psychometrics, leakage audit and policy reports.
 ./venv/bin/python src/regression.py           # skipped unless Mode 2 benchmarks exist
 ./venv/bin/python src/aggregate_policy.py
 ./venv/bin/python src/research_questions.py     # RQ1-RQ3 tables -> outputs/policy_reports/research_questions/
+./venv/bin/python src/export_workbook.py        # raw responses + prompts -> outputs/gpt4/full_run_workbook.xlsx
 ```
 
 Every Phase 3 script accepts `--run-dir`, `--tag` and `--out-root`. For example, to dry-run the reports on the
@@ -90,6 +91,7 @@ micro-test data:
 |---|---|
 | `outputs/gpt4/run_manifest.json` | Config snapshot, git commit, seeds, model, temperatures, K item ids, completion counts, token cost |
 | `outputs/gpt4/responses_raw.jsonl` | Append-only validated responses (one JSON line per scenario; the resume source) |
+| `outputs/gpt4/full_run_workbook.xlsx` | Excel copy of the raw responses and the exact prompts (shared prompt text stored once in `Prompt_Template`; each row holds only what differs, and a `full_prompt` formula rebuilds the whole prompt), plus profiles, retries and run info |
 | `outputs/gpt4/gpt4_errors.csv` | api_error / parse_error / billing_or_toggle_violation, plus token-guard and final-failure rows |
 | `outputs/gpt4/gpt4_full_responses.csv` | V3-compatible (rows, K+4) table: synthetic_id, scenario_id, model, reasoning, q_1..q_15 |
 | `outputs/gpt4/decisions/gpt4_full_decisions.csv` | Decisions linked 1:1 to responses |

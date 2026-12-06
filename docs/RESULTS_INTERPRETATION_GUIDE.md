@@ -14,6 +14,7 @@ It is written as a walkthrough. Each section shows how to read a table before sa
 | Verification report | `outputs/gpt4/verified/verify_report_full.json` |
 | Reliability and bias audit | `outputs/metrics/`, `outputs/bias_audit/` |
 | Per-person answers (with rationales) | `outputs/gpt4/decisions/gpt4_full_decisions.csv`, `outputs/gpt4/gpt4_full_responses.csv` |
+| Every raw answer and the exact prompt behind it, in Excel | `outputs/gpt4/full_run_workbook.xlsx` |
 | Regenerate the RQ tables | `./venv/bin/python src/research_questions.py` |
 
 ---
