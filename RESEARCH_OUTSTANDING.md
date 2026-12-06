@@ -2,7 +2,10 @@
 
 **Purpose.** This file lists all research and data inputs that the V5.1 build spec assumes but does not supply. Each item gives the exact file, the fields and types, how it will be checked, where to source it, and what happens if it can't be found. The code will be built against these contracts. A deliverable that doesn't match its contract fails `data_prep.py`.
 
-**Status as of 2026-12-05:** `data/research/` is empty. None of the R-items below exist yet.
+**Status as of 2026-12-06:**
+- **R7 received:** `data/research/continuing_archetypes_a1_a6.json`. It is internally consistent. Its open flags are listed under R7.
+- **D1–D7 accepted** with their defaults. D6: build and run on the Linux sandbox. D7: an OpenAI key was provided, but `api.openai.com` is currently blocked by the sandbox network proxy (CONNECT 403).
+- **Still open:** R1–R6, R8–R10. The archetypes cite tables T1 (USU schedules), T2 (aid, incl. HH_01) and T3 (differential) that were not uploaded.
 
 ## How to read this
 
@@ -190,6 +193,15 @@ The spec mentions A1–A6 but only defines A6 (Presidential/Premier waiver). Six
 
 **Each object must contain:** every input-schema field (§3.2, demographics included) **plus** an `expected` block with hand-computed `current_net_bill_baseline`, `active_net_bill_baseline`, `effective_delta_baseline_usd`, `active_net_bill_minus_one_course`, and `savings_if_drop_one_course_usd` for each policy_model × toggle combination used. Include the arithmetic in a `calc_notes` string. These values are the unit-test oracle for the billing engine, so they must be computed independently of the code.
 **Fallback:** None. They're built from R1–R3 once those exist.
+
+**Received 2026-12-06. Open flags:**
+1. **Model A is not linear in credits.** 9→12 cr adds $906 ($302/cr), but 12→15 cr adds $761 ($253.67/cr). Confirm the T1 schedule, or explain why a step exists below 12 cr.
+2. **Spec deltas don't match the verified bills.** The resident 12-cr delta is +$113.58 here vs. the spec's −$164 (the sign flips). Resident 15 cr is +$874.58 vs. +$533. Nonresident is +$1,032/+$3,474 vs. +$808/+$3,205. The verified T1 figures will govern, and the spec's "typical paid" numbers become documentation only. Confirm.
+3. **Housing:** the archetypes use $9,746/yr, but the spec says $9,874. Confirm which is current.
+4. **Differential under Model A is "folded into base"** (A5: −$1,167.70 under Model A). This is a major policy assumption, so cite its source (T3).
+5. **Hold-harmless (HH_01, scenario_assumed):** the credit is fixed at the baseline-load gap and then applied at any load, so it grows drop savings for A1–A4. Confirm this is the intended rule.
+6. **Model A fees are $193 vs. current mandatory fees of $396.55.** Model A totals appear to replace the current fees entirely. Confirm.
+7. **College codes** `CAS` and `HSB` must match the R5 college enum.
 
 ---
 

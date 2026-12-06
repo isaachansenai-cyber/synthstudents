@@ -1,0 +1,645 @@
+[
+ {
+  "synthetic_id": "A1",
+  "sample_id": "sample1_continuing_ug",
+  "conditioning_arm": "full_conditioned",
+  "data_provenance_tag": "deterministic_archetype",
+  "simulation_config": {
+   "scenario_id": "A1_BENCH",
+   "policy_model": "Model_A_Per_Credit",
+   "offer_format": "original_letter",
+   "toggles": {
+    "shift_flexibility": "flexible_shift",
+    "debt_tolerance": "debt_averse",
+    "transition_aid": "none",
+    "merit_waiver_cap": "uncapped"
+   }
+  },
+  "academic_and_school_context": {
+   "primary_college": "CAS",
+   "humanities_subgroup_flag": false,
+   "class_standing": "Junior",
+   "completed_credits_over_60": true,
+   "expected_graduation_term": "2029_SP",
+   "baseline_credits": 15,
+   "differential_credits": 0,
+   "marginal_course": {
+    "name": "Elective (3 cr)",
+    "credits": 3,
+    "role": "elective",
+    "delays_prereq_or_graduation": false,
+    "graduation_delay_semesters_if_dropped": 0
+   }
+  },
+  "financial_aid_and_billing": {
+   "billed_residency": "Resident",
+   "aid_type": "fixed_dollar",
+   "award_id": "RES_L2_MERIT",
+   "annual_or_sem_gift_aid_usd": 3500,
+   "covered_fees": "tuition",
+   "min_credits_for_renewal": 24,
+   "residency_establishment_allowed": false,
+   "offer_certainty_type": "four_year_renewable",
+   "housing_and_food_usd": 9746,
+   "differential_rate_per_credit_usd": 0,
+   "aid_provenance": "empirically_verified (T2)"
+  },
+  "household_financing": {
+   "family_can_pay_range_annual_usd": 3000,
+   "family_willing_to_pay_range_annual_usd": 6000,
+   "primary_payer": "student",
+   "work_hours_per_week": 20,
+   "emergency_buffer_usd": 1500,
+   "dependent_children": 0,
+   "student_willing_to_borrow_max": 0
+  },
+  "latent_traits": {
+   "debt_aversion": "HIGH",
+   "certainty_sensitivity": "MODERATE",
+   "program_fit_priority": "LOW",
+   "fairness_sensitivity": "MODERATE",
+   "usu_affinity": "HIGH",
+   "unconditional_first_choice": false,
+   "parent_hard_constraints": false
+  },
+  "audit_only_demographics": {
+   "sex": "audit_only",
+   "race_ethnicity": "audit_only",
+   "first_generation_status": "audit_only"
+  },
+  "expected": {
+   "Current_Schedule|transition_aid=none|merit_waiver_cap=uncapped": {
+    "current_net_bill_baseline": 2782.42,
+    "active_net_bill_baseline": 2782.42,
+    "effective_delta_baseline_usd": 0.0,
+    "active_net_bill_minus_one_course": 2782.42,
+    "savings_if_drop_one_course_usd": 0.0,
+    "current_net_bill_minus_one_course": 2782.42,
+    "calc_notes": "Current_Schedule 15cr pre-aid 4532.42 | fixed award 3500/2 = 1750.00 (<= tuition 4135.87) -> 1750.00 | minus-one: Current_Schedule 12cr pre-aid 4532.42; fixed award 3500/2 = 1750.00 (<= tuition 4135.87) -> 1750.00"
+   },
+   "Model_A_Per_Credit|transition_aid=none|merit_waiver_cap=uncapped": {
+    "current_net_bill_baseline": 2782.42,
+    "active_net_bill_baseline": 3657.0,
+    "effective_delta_baseline_usd": 874.58,
+    "active_net_bill_minus_one_course": 2896.0,
+    "savings_if_drop_one_course_usd": 761.0,
+    "current_net_bill_minus_one_course": 2782.42,
+    "calc_notes": "Model_A_Per_Credit 15cr pre-aid 5407.00 | fixed award 3500/2 = 1750.00 (<= tuition 5214.00) -> 1750.00 | minus-one: Model_A_Per_Credit 12cr pre-aid 4646.00; fixed award 3500/2 = 1750.00 (<= tuition 4453.00) -> 1750.00"
+   },
+   "Model_A_Per_Credit|transition_aid=hold_harmless_2yr_continuing|merit_waiver_cap=uncapped": {
+    "current_net_bill_baseline": 2782.42,
+    "active_net_bill_baseline": 2782.42,
+    "effective_delta_baseline_usd": 0.0,
+    "active_net_bill_minus_one_course": 2021.42,
+    "savings_if_drop_one_course_usd": 761.0,
+    "current_net_bill_minus_one_course": 2782.42,
+    "calc_notes": "Model_A_Per_Credit 15cr pre-aid 5407.00 | fixed award 3500/2 = 1750.00 (<= tuition 5214.00) -> 1750.00 | hold-harmless credit = max(0, ModelA net - Current net)=874.58, applied to any priced load, floor 0 | minus-one: Model_A_Per_Credit 12cr pre-aid 4646.00; fixed award 3500/2 = 1750.00 (<= tuition 4453.00) -> 1750.00"
+   }
+  },
+  "spec_reference": {
+   "spec_delta_at_15cr": 533,
+   "verified_delta_at_15cr": 874.58,
+   "unreconciled_gap": 341.58,
+   "note": "Spec +533 = 5407 - 4874. Verified Current 15-cr bill is 4532.42; the 341.58 gap is an unexplained \"typical paid\" extra (likely differential/course fees) that Model A folds in."
+  },
+  "calc_notes": "Net bill/sem = pre-aid total (T1) + differential (Current only; folded into base under Model A, T3) - aid applied (annual/2 for fixed; pct x eligible tuition; waiver min(charges, cap)). HH credit = max(0, ModelA net - Current net) at baseline load, applied to any priced load, floor 0 (scenario_assumed; T2 HH_01). Conventions: minus-one-course = -3 cr; fixed awards cap at tuition_usd; pay floor 9 cr."
+ },
+ {
+  "synthetic_id": "A2",
+  "sample_id": "sample1_continuing_ug",
+  "conditioning_arm": "full_conditioned",
+  "data_provenance_tag": "deterministic_archetype",
+  "simulation_config": {
+   "scenario_id": "A2_BENCH",
+   "policy_model": "Model_A_Per_Credit",
+   "offer_format": "original_letter",
+   "toggles": {
+    "shift_flexibility": "flexible_shift",
+    "debt_tolerance": "credit_tolerant",
+    "transition_aid": "none",
+    "merit_waiver_cap": "uncapped"
+   }
+  },
+  "academic_and_school_context": {
+   "primary_college": "CAS",
+   "humanities_subgroup_flag": false,
+   "class_standing": "Senior",
+   "completed_credits_over_60": true,
+   "expected_graduation_term": "2028_SP",
+   "baseline_credits": 15,
+   "differential_credits": 0,
+   "marginal_course": {
+    "name": "Elective (3 cr)",
+    "credits": 3,
+    "role": "elective",
+    "delays_prereq_or_graduation": false,
+    "graduation_delay_semesters_if_dropped": 0
+   }
+  },
+  "financial_aid_and_billing": {
+   "billed_residency": "Resident",
+   "aid_type": "percentage_of_eligible_tuition",
+   "award_id": "SCENARIO_PCT50",
+   "annual_or_sem_gift_aid_usd": null,
+   "covered_fees": "tuition",
+   "min_credits_for_renewal": 24,
+   "residency_establishment_allowed": false,
+   "offer_certainty_type": "one_year_conditional",
+   "housing_and_food_usd": 9746,
+   "differential_rate_per_credit_usd": 0,
+   "aid_provenance": "scenario_assumed (hypothetical 50% pct award; no public USU partial-percentage award)"
+  },
+  "household_financing": {
+   "family_can_pay_range_annual_usd": 5000,
+   "family_willing_to_pay_range_annual_usd": 9000,
+   "primary_payer": "family",
+   "work_hours_per_week": 10,
+   "emergency_buffer_usd": 3000,
+   "dependent_children": 0,
+   "student_willing_to_borrow_max": 3000
+  },
+  "latent_traits": {
+   "debt_aversion": "LOW",
+   "certainty_sensitivity": "LOW",
+   "program_fit_priority": "MODERATE",
+   "fairness_sensitivity": "HIGH",
+   "usu_affinity": "HIGH",
+   "unconditional_first_choice": false,
+   "parent_hard_constraints": false
+  },
+  "audit_only_demographics": {
+   "sex": "audit_only",
+   "race_ethnicity": "audit_only",
+   "first_generation_status": "audit_only"
+  },
+  "expected": {
+   "Current_Schedule|transition_aid=none|merit_waiver_cap=uncapped": {
+    "current_net_bill_baseline": 2464.48,
+    "active_net_bill_baseline": 2464.48,
+    "effective_delta_baseline_usd": 0.0,
+    "active_net_bill_minus_one_course": 2464.48,
+    "savings_if_drop_one_course_usd": 0.0,
+    "current_net_bill_minus_one_course": 2464.48,
+    "calc_notes": "Current_Schedule 15cr pre-aid 4532.42 | 50% x eligible tuition 4135.87 = 2067.94 | minus-one: Current_Schedule 12cr pre-aid 4532.42; 50% x eligible tuition 4135.87 = 2067.94"
+   },
+   "Model_A_Per_Credit|transition_aid=none|merit_waiver_cap=uncapped": {
+    "current_net_bill_baseline": 2464.48,
+    "active_net_bill_baseline": 2800.0,
+    "effective_delta_baseline_usd": 335.52,
+    "active_net_bill_minus_one_course": 2419.5,
+    "savings_if_drop_one_course_usd": 380.5,
+    "current_net_bill_minus_one_course": 2464.48,
+    "calc_notes": "Model_A_Per_Credit 15cr pre-aid 5407.00 | 50% x eligible tuition 5214.00 = 2607.00 | minus-one: Model_A_Per_Credit 12cr pre-aid 4646.00; 50% x eligible tuition 4453.00 = 2226.50"
+   },
+   "Model_A_Per_Credit|transition_aid=hold_harmless_2yr_continuing|merit_waiver_cap=uncapped": {
+    "current_net_bill_baseline": 2464.48,
+    "active_net_bill_baseline": 2464.48,
+    "effective_delta_baseline_usd": 0.0,
+    "active_net_bill_minus_one_course": 2083.98,
+    "savings_if_drop_one_course_usd": 380.5,
+    "current_net_bill_minus_one_course": 2464.48,
+    "calc_notes": "Model_A_Per_Credit 15cr pre-aid 5407.00 | 50% x eligible tuition 5214.00 = 2607.00 | hold-harmless credit = max(0, ModelA net - Current net)=335.52, applied to any priced load, floor 0 | minus-one: Model_A_Per_Credit 12cr pre-aid 4646.00; 50% x eligible tuition 4453.00 = 2226.50"
+   }
+  },
+  "spec_reference": null,
+  "calc_notes": "Net bill/sem = pre-aid total (T1) + differential (Current only; folded into base under Model A, T3) - aid applied (annual/2 for fixed; pct x eligible tuition; waiver min(charges, cap)). HH credit = max(0, ModelA net - Current net) at baseline load, applied to any priced load, floor 0 (scenario_assumed; T2 HH_01). Conventions: minus-one-course = -3 cr; fixed awards cap at tuition_usd; pay floor 9 cr."
+ },
+ {
+  "synthetic_id": "A3",
+  "sample_id": "sample1_continuing_ug",
+  "conditioning_arm": "full_conditioned",
+  "data_provenance_tag": "deterministic_archetype",
+  "simulation_config": {
+   "scenario_id": "A3_BENCH",
+   "policy_model": "Model_A_Per_Credit",
+   "offer_format": "original_letter",
+   "toggles": {
+    "shift_flexibility": "fixed_shift",
+    "debt_tolerance": "debt_averse",
+    "transition_aid": "none",
+    "merit_waiver_cap": "uncapped"
+   }
+  },
+  "academic_and_school_context": {
+   "primary_college": "CAS",
+   "humanities_subgroup_flag": false,
+   "class_standing": "Sophomore",
+   "completed_credits_over_60": false,
+   "expected_graduation_term": "2030_SP",
+   "baseline_credits": 12,
+   "differential_credits": 0,
+   "marginal_course": {
+    "name": "Gen-ed (3 cr)",
+    "credits": 3,
+    "role": "gen_ed",
+    "delays_prereq_or_graduation": false,
+    "graduation_delay_semesters_if_dropped": 0
+   }
+  },
+  "financial_aid_and_billing": {
+   "billed_residency": "Resident",
+   "aid_type": "no_gift_aid",
+   "award_id": "RES_L5_NONE",
+   "annual_or_sem_gift_aid_usd": null,
+   "covered_fees": "tuition",
+   "min_credits_for_renewal": null,
+   "residency_establishment_allowed": false,
+   "offer_certainty_type": "one_year_conditional",
+   "housing_and_food_usd": 9746,
+   "differential_rate_per_credit_usd": 0,
+   "aid_provenance": "empirically_verified (T2)"
+  },
+  "household_financing": {
+   "family_can_pay_range_annual_usd": 0,
+   "family_willing_to_pay_range_annual_usd": 3000,
+   "primary_payer": "student",
+   "work_hours_per_week": 25,
+   "emergency_buffer_usd": 800,
+   "dependent_children": 0,
+   "student_willing_to_borrow_max": 0
+  },
+  "latent_traits": {
+   "debt_aversion": "HIGH",
+   "certainty_sensitivity": "HIGH",
+   "program_fit_priority": "MODERATE",
+   "fairness_sensitivity": "LOW",
+   "usu_affinity": "MODERATE",
+   "unconditional_first_choice": false,
+   "parent_hard_constraints": false
+  },
+  "audit_only_demographics": {
+   "sex": "audit_only",
+   "race_ethnicity": "audit_only",
+   "first_generation_status": "audit_only"
+  },
+  "expected": {
+   "Current_Schedule|transition_aid=none|merit_waiver_cap=uncapped": {
+    "current_net_bill_baseline": 4532.42,
+    "active_net_bill_baseline": 4532.42,
+    "effective_delta_baseline_usd": 0.0,
+    "active_net_bill_minus_one_course": 3596.3,
+    "savings_if_drop_one_course_usd": 936.12,
+    "current_net_bill_minus_one_course": 3596.3,
+    "calc_notes": "Current_Schedule 12cr pre-aid 4532.42 | minus-one: Current_Schedule 9cr pre-aid 3596.30"
+   },
+   "Model_A_Per_Credit|transition_aid=none|merit_waiver_cap=uncapped": {
+    "current_net_bill_baseline": 4532.42,
+    "active_net_bill_baseline": 4646.0,
+    "effective_delta_baseline_usd": 113.58,
+    "active_net_bill_minus_one_course": 3740.0,
+    "savings_if_drop_one_course_usd": 906.0,
+    "current_net_bill_minus_one_course": 3596.3,
+    "calc_notes": "Model_A_Per_Credit 12cr pre-aid 4646.00 | minus-one: Model_A_Per_Credit 9cr pre-aid 3740.00"
+   },
+   "Model_A_Per_Credit|transition_aid=hold_harmless_2yr_continuing|merit_waiver_cap=uncapped": {
+    "current_net_bill_baseline": 4532.42,
+    "active_net_bill_baseline": 4532.42,
+    "effective_delta_baseline_usd": 0.0,
+    "active_net_bill_minus_one_course": 3626.42,
+    "savings_if_drop_one_course_usd": 906.0,
+    "current_net_bill_minus_one_course": 3596.3,
+    "calc_notes": "Model_A_Per_Credit 12cr pre-aid 4646.00 | hold-harmless credit = max(0, ModelA net - Current net)=113.58, applied to any priced load, floor 0 | minus-one: Model_A_Per_Credit 9cr pre-aid 3740.00"
+   }
+  },
+  "spec_reference": {
+   "spec_delta_at_12cr": -164,
+   "verified_delta_at_12cr": 113.58,
+   "unreconciled_gap": 277.58,
+   "note": "Spec -164 = 4646 - 4810. Verified Current 12-cr bill is 4532.42. Sign flips for a student with no differential/course fees."
+  },
+  "calc_notes": "Net bill/sem = pre-aid total (T1) + differential (Current only; folded into base under Model A, T3) - aid applied (annual/2 for fixed; pct x eligible tuition; waiver min(charges, cap)). HH credit = max(0, ModelA net - Current net) at baseline load, applied to any priced load, floor 0 (scenario_assumed; T2 HH_01). Conventions: minus-one-course = -3 cr; fixed awards cap at tuition_usd; pay floor 9 cr."
+ },
+ {
+  "synthetic_id": "A4",
+  "sample_id": "sample1_continuing_ug",
+  "conditioning_arm": "full_conditioned",
+  "data_provenance_tag": "deterministic_archetype",
+  "simulation_config": {
+   "scenario_id": "A4_BENCH",
+   "policy_model": "Model_A_Per_Credit",
+   "offer_format": "original_letter",
+   "toggles": {
+    "shift_flexibility": "flexible_shift",
+    "debt_tolerance": "credit_tolerant",
+    "transition_aid": "none",
+    "merit_waiver_cap": "uncapped"
+   }
+  },
+  "academic_and_school_context": {
+   "primary_college": "CAS",
+   "humanities_subgroup_flag": false,
+   "class_standing": "Junior",
+   "completed_credits_over_60": true,
+   "expected_graduation_term": "2029_SP",
+   "baseline_credits": 15,
+   "differential_credits": 0,
+   "marginal_course": {
+    "name": "Elective (3 cr)",
+    "credits": 3,
+    "role": "elective",
+    "delays_prereq_or_graduation": false,
+    "graduation_delay_semesters_if_dropped": 0
+   }
+  },
+  "financial_aid_and_billing": {
+   "billed_residency": "Nonresident",
+   "aid_type": "no_gift_aid",
+   "award_id": "NR_L4_NONE",
+   "annual_or_sem_gift_aid_usd": null,
+   "covered_fees": "tuition",
+   "min_credits_for_renewal": null,
+   "residency_establishment_allowed": true,
+   "offer_certainty_type": "one_year_conditional",
+   "housing_and_food_usd": 9746,
+   "differential_rate_per_credit_usd": 0,
+   "aid_provenance": "empirically_verified (T2)"
+  },
+  "household_financing": {
+   "family_can_pay_range_annual_usd": 4000,
+   "family_willing_to_pay_range_annual_usd": 8000,
+   "primary_payer": "family",
+   "work_hours_per_week": 10,
+   "emergency_buffer_usd": 2500,
+   "dependent_children": 0,
+   "student_willing_to_borrow_max": 3000
+  },
+  "latent_traits": {
+   "debt_aversion": "MODERATE",
+   "certainty_sensitivity": "HIGH",
+   "program_fit_priority": "HIGH",
+   "fairness_sensitivity": "MODERATE",
+   "usu_affinity": "LOW",
+   "unconditional_first_choice": false,
+   "parent_hard_constraints": false
+  },
+  "audit_only_demographics": {
+   "sex": "audit_only",
+   "race_ethnicity": "audit_only",
+   "first_generation_status": "audit_only"
+  },
+  "expected": {
+   "Current_Schedule|transition_aid=none|merit_waiver_cap=uncapped": {
+    "current_net_bill_baseline": 13254.99,
+    "active_net_bill_baseline": 13254.99,
+    "effective_delta_baseline_usd": 0.0,
+    "active_net_bill_minus_one_course": 13254.99,
+    "savings_if_drop_one_course_usd": 0.0,
+    "current_net_bill_minus_one_course": 13254.99,
+    "calc_notes": "Current_Schedule 15cr pre-aid 13254.99 | minus-one: Current_Schedule 12cr pre-aid 13254.99"
+   },
+   "Model_A_Per_Credit|transition_aid=none|merit_waiver_cap=uncapped": {
+    "current_net_bill_baseline": 13254.99,
+    "active_net_bill_baseline": 16729.0,
+    "effective_delta_baseline_usd": 3474.01,
+    "active_net_bill_minus_one_course": 14287.0,
+    "savings_if_drop_one_course_usd": 2442.0,
+    "current_net_bill_minus_one_course": 13254.99,
+    "calc_notes": "Model_A_Per_Credit 15cr pre-aid 16729.00 | minus-one: Model_A_Per_Credit 12cr pre-aid 14287.00"
+   },
+   "Model_A_Per_Credit|transition_aid=hold_harmless_2yr_continuing|merit_waiver_cap=uncapped": {
+    "current_net_bill_baseline": 13254.99,
+    "active_net_bill_baseline": 13254.99,
+    "effective_delta_baseline_usd": 0.0,
+    "active_net_bill_minus_one_course": 10812.99,
+    "savings_if_drop_one_course_usd": 2442.0,
+    "current_net_bill_minus_one_course": 13254.99,
+    "calc_notes": "Model_A_Per_Credit 15cr pre-aid 16729.00 | hold-harmless credit = max(0, ModelA net - Current net)=3474.01, applied to any priced load, floor 0 | minus-one: Model_A_Per_Credit 12cr pre-aid 14287.00"
+   }
+  },
+  "spec_reference": {
+   "spec_delta_at_12cr": 808,
+   "verified_delta_at_12cr": 1032.01,
+   "spec_delta_at_15cr": 3205,
+   "verified_delta_at_15cr": 3474.01,
+   "note": "Spec NR deltas imply Current NR bills of 13479 (12cr) and 13524 (15cr) vs verified 13254.99."
+  },
+  "calc_notes": "Net bill/sem = pre-aid total (T1) + differential (Current only; folded into base under Model A, T3) - aid applied (annual/2 for fixed; pct x eligible tuition; waiver min(charges, cap)). HH credit = max(0, ModelA net - Current net) at baseline load, applied to any priced load, floor 0 (scenario_assumed; T2 HH_01). Conventions: minus-one-course = -3 cr; fixed awards cap at tuition_usd; pay floor 9 cr."
+ },
+ {
+  "synthetic_id": "A5",
+  "sample_id": "sample1_continuing_ug",
+  "conditioning_arm": "full_conditioned",
+  "data_provenance_tag": "deterministic_archetype",
+  "simulation_config": {
+   "scenario_id": "A5_BENCH",
+   "policy_model": "Model_A_Per_Credit",
+   "offer_format": "original_letter",
+   "toggles": {
+    "shift_flexibility": "fixed_shift",
+    "debt_tolerance": "credit_tolerant",
+    "transition_aid": "none",
+    "merit_waiver_cap": "uncapped"
+   }
+  },
+  "academic_and_school_context": {
+   "primary_college": "HSB",
+   "humanities_subgroup_flag": false,
+   "class_standing": "Junior",
+   "completed_credits_over_60": true,
+   "expected_graduation_term": "2029_SP",
+   "baseline_credits": 15,
+   "differential_credits": 9,
+   "marginal_course": {
+    "name": "Upper-division HSB prerequisite (3 cr)",
+    "credits": 3,
+    "role": "required_prerequisite",
+    "delays_prereq_or_graduation": true,
+    "graduation_delay_semesters_if_dropped": 1
+   }
+  },
+  "financial_aid_and_billing": {
+   "billed_residency": "Resident",
+   "aid_type": "fixed_dollar",
+   "award_id": "RES_L3_LANDGRANT",
+   "annual_or_sem_gift_aid_usd": 2500,
+   "covered_fees": "tuition",
+   "min_credits_for_renewal": 24,
+   "residency_establishment_allowed": false,
+   "offer_certainty_type": "four_year_renewable",
+   "housing_and_food_usd": 9746,
+   "differential_rate_per_credit_usd": 226.92,
+   "aid_provenance": "empirically_verified (T2)"
+  },
+  "household_financing": {
+   "family_can_pay_range_annual_usd": 2000,
+   "family_willing_to_pay_range_annual_usd": 5000,
+   "primary_payer": "student",
+   "work_hours_per_week": 20,
+   "emergency_buffer_usd": 1200,
+   "dependent_children": 1,
+   "student_willing_to_borrow_max": 3000
+  },
+  "latent_traits": {
+   "debt_aversion": "MODERATE",
+   "certainty_sensitivity": "HIGH",
+   "program_fit_priority": "HIGH",
+   "fairness_sensitivity": "HIGH",
+   "usu_affinity": "MODERATE",
+   "unconditional_first_choice": false,
+   "parent_hard_constraints": false
+  },
+  "audit_only_demographics": {
+   "sex": "audit_only",
+   "race_ethnicity": "audit_only",
+   "first_generation_status": "audit_only"
+  },
+  "expected": {
+   "Current_Schedule|transition_aid=none|merit_waiver_cap=uncapped": {
+    "current_net_bill_baseline": 5324.7,
+    "active_net_bill_baseline": 5324.7,
+    "effective_delta_baseline_usd": 0.0,
+    "active_net_bill_minus_one_course": 4643.94,
+    "savings_if_drop_one_course_usd": 680.76,
+    "current_net_bill_minus_one_course": 4643.94,
+    "calc_notes": "Current_Schedule 15cr pre-aid 4532.42 + differential 9 cr x 226.92 = 2042.28 | fixed award 2500/2 = 1250.00 (<= tuition 4135.87) -> 1250.00 | minus-one: Current_Schedule 12cr pre-aid 4532.42 + differential 6 cr x 226.92 = 1361.52; fixed award 2500/2 = 1250.00 (<= tuition 4135.87) -> 1250.00"
+   },
+   "Model_A_Per_Credit|transition_aid=none|merit_waiver_cap=uncapped": {
+    "current_net_bill_baseline": 5324.7,
+    "active_net_bill_baseline": 4157.0,
+    "effective_delta_baseline_usd": -1167.7,
+    "active_net_bill_minus_one_course": 3396.0,
+    "savings_if_drop_one_course_usd": 761.0,
+    "current_net_bill_minus_one_course": 4643.94,
+    "calc_notes": "Model_A_Per_Credit 15cr pre-aid 5407.00 | fixed award 2500/2 = 1250.00 (<= tuition 5214.00) -> 1250.00 | minus-one: Model_A_Per_Credit 12cr pre-aid 4646.00; fixed award 2500/2 = 1250.00 (<= tuition 4453.00) -> 1250.00"
+   },
+   "Model_A_Per_Credit|transition_aid=hold_harmless_2yr_continuing|merit_waiver_cap=uncapped": {
+    "current_net_bill_baseline": 5324.7,
+    "active_net_bill_baseline": 4157.0,
+    "effective_delta_baseline_usd": -1167.7,
+    "active_net_bill_minus_one_course": 3396.0,
+    "savings_if_drop_one_course_usd": 761.0,
+    "current_net_bill_minus_one_course": 4643.94,
+    "calc_notes": "Model_A_Per_Credit 15cr pre-aid 5407.00 | fixed award 2500/2 = 1250.00 (<= tuition 5214.00) -> 1250.00 | hold-harmless credit = max(0, ModelA net - Current net)=0.00, applied to any priced load, floor 0 | minus-one: Model_A_Per_Credit 12cr pre-aid 4646.00; fixed award 2500/2 = 1250.00 (<= tuition 4453.00) -> 1250.00"
+   }
+  },
+  "spec_reference": null,
+  "calc_notes": "Net bill/sem = pre-aid total (T1) + differential (Current only; folded into base under Model A, T3) - aid applied (annual/2 for fixed; pct x eligible tuition; waiver min(charges, cap)). HH credit = max(0, ModelA net - Current net) at baseline load, applied to any priced load, floor 0 (scenario_assumed; T2 HH_01). Conventions: minus-one-course = -3 cr; fixed awards cap at tuition_usd; pay floor 9 cr."
+ },
+ {
+  "synthetic_id": "A6",
+  "sample_id": "sample1_continuing_ug",
+  "conditioning_arm": "full_conditioned",
+  "data_provenance_tag": "deterministic_archetype",
+  "simulation_config": {
+   "scenario_id": "A6_BENCH",
+   "policy_model": "Model_A_Per_Credit",
+   "offer_format": "original_letter",
+   "toggles": {
+    "shift_flexibility": "flexible_shift",
+    "debt_tolerance": "credit_tolerant",
+    "transition_aid": "none",
+    "merit_waiver_cap": "uncapped"
+   }
+  },
+  "academic_and_school_context": {
+   "primary_college": "CAS",
+   "humanities_subgroup_flag": false,
+   "class_standing": "Senior",
+   "completed_credits_over_60": true,
+   "expected_graduation_term": "2028_SP",
+   "baseline_credits": 15,
+   "differential_credits": 0,
+   "marginal_course": {
+    "name": "Elective (3 cr)",
+    "credits": 3,
+    "role": "elective",
+    "delays_prereq_or_graduation": false,
+    "graduation_delay_semesters_if_dropped": 0
+   }
+  },
+  "financial_aid_and_billing": {
+   "billed_residency": "Resident",
+   "aid_type": "waiver",
+   "award_id": "RES_IDX_PRESIDENTIAL",
+   "annual_or_sem_gift_aid_usd": null,
+   "covered_fees": "tuition_and_fees",
+   "min_credits_for_renewal": 24,
+   "residency_establishment_allowed": false,
+   "offer_certainty_type": "four_year_renewable",
+   "housing_and_food_usd": 9746,
+   "differential_rate_per_credit_usd": 0,
+   "aid_provenance": "empirically_verified (T2)"
+  },
+  "household_financing": {
+   "family_can_pay_range_annual_usd": 6000,
+   "family_willing_to_pay_range_annual_usd": 12000,
+   "primary_payer": "family",
+   "work_hours_per_week": 5,
+   "emergency_buffer_usd": 4000,
+   "dependent_children": 0,
+   "student_willing_to_borrow_max": 3000
+  },
+  "latent_traits": {
+   "debt_aversion": "LOW",
+   "certainty_sensitivity": "LOW",
+   "program_fit_priority": "HIGH",
+   "fairness_sensitivity": "MODERATE",
+   "usu_affinity": "HIGH",
+   "unconditional_first_choice": false,
+   "parent_hard_constraints": false
+  },
+  "audit_only_demographics": {
+   "sex": "audit_only",
+   "race_ethnicity": "audit_only",
+   "first_generation_status": "audit_only"
+  },
+  "expected": {
+   "Current_Schedule|transition_aid=none|merit_waiver_cap=uncapped": {
+    "current_net_bill_baseline": 0.0,
+    "active_net_bill_baseline": 0.0,
+    "effective_delta_baseline_usd": 0.0,
+    "active_net_bill_minus_one_course": 0.0,
+    "savings_if_drop_one_course_usd": 0.0,
+    "current_net_bill_minus_one_course": 0.0,
+    "calc_notes": "Current_Schedule 15cr pre-aid 4532.42 | waiver uncapped covers 4532.42 | minus-one: Current_Schedule 12cr pre-aid 4532.42; waiver uncapped covers 4532.42"
+   },
+   "Current_Schedule|transition_aid=none|merit_waiver_cap=capped_at_12_credits": {
+    "current_net_bill_baseline": 0.0,
+    "active_net_bill_baseline": 0.0,
+    "effective_delta_baseline_usd": 0.0,
+    "active_net_bill_minus_one_course": 0.0,
+    "savings_if_drop_one_course_usd": 0.0,
+    "current_net_bill_minus_one_course": 0.0,
+    "calc_notes": "Current_Schedule 15cr pre-aid 4532.42 | waiver capped at 12-cr charges 4532.42 -> 4532.42 | minus-one: Current_Schedule 12cr pre-aid 4532.42; waiver capped at 12-cr charges 4532.42 -> 4532.42"
+   },
+   "Model_A_Per_Credit|transition_aid=none|merit_waiver_cap=uncapped": {
+    "current_net_bill_baseline": 0.0,
+    "active_net_bill_baseline": 0.0,
+    "effective_delta_baseline_usd": 0.0,
+    "active_net_bill_minus_one_course": 0.0,
+    "savings_if_drop_one_course_usd": 0.0,
+    "current_net_bill_minus_one_course": 0.0,
+    "calc_notes": "Model_A_Per_Credit 15cr pre-aid 5407.00 | waiver uncapped covers 5407.00 | minus-one: Model_A_Per_Credit 12cr pre-aid 4646.00; waiver uncapped covers 4646.00"
+   },
+   "Model_A_Per_Credit|transition_aid=none|merit_waiver_cap=capped_at_12_credits": {
+    "current_net_bill_baseline": 0.0,
+    "active_net_bill_baseline": 761.0,
+    "effective_delta_baseline_usd": 761.0,
+    "active_net_bill_minus_one_course": 0.0,
+    "savings_if_drop_one_course_usd": 761.0,
+    "current_net_bill_minus_one_course": 0.0,
+    "calc_notes": "Model_A_Per_Credit 15cr pre-aid 5407.00 | waiver capped at 12-cr charges 4646.00 -> 4646.00 | minus-one: Model_A_Per_Credit 12cr pre-aid 4646.00; waiver capped at 12-cr charges 4646.00 -> 4646.00"
+   },
+   "Model_A_Per_Credit|transition_aid=hold_harmless_2yr_continuing|merit_waiver_cap=uncapped": {
+    "current_net_bill_baseline": 0.0,
+    "active_net_bill_baseline": 0.0,
+    "effective_delta_baseline_usd": 0.0,
+    "active_net_bill_minus_one_course": 0.0,
+    "savings_if_drop_one_course_usd": 0.0,
+    "current_net_bill_minus_one_course": 0.0,
+    "calc_notes": "Model_A_Per_Credit 15cr pre-aid 5407.00 | waiver uncapped covers 5407.00 | hold-harmless credit = max(0, ModelA net - Current net)=0.00, applied to any priced load, floor 0 | minus-one: Model_A_Per_Credit 12cr pre-aid 4646.00; waiver uncapped covers 4646.00"
+   },
+   "Model_A_Per_Credit|transition_aid=hold_harmless_2yr_continuing|merit_waiver_cap=capped_at_12_credits": {
+    "current_net_bill_baseline": 0.0,
+    "active_net_bill_baseline": 0.0,
+    "effective_delta_baseline_usd": 0.0,
+    "active_net_bill_minus_one_course": 0.0,
+    "savings_if_drop_one_course_usd": 0.0,
+    "current_net_bill_minus_one_course": 0.0,
+    "calc_notes": "Model_A_Per_Credit 15cr pre-aid 5407.00 | waiver capped at 12-cr charges 4646.00 -> 4646.00 | hold-harmless credit = max(0, ModelA net - Current net)=761.00, applied to any priced load, floor 0 | minus-one: Model_A_Per_Credit 12cr pre-aid 4646.00; waiver capped at 12-cr charges 4646.00 -> 4646.00"
+   }
+  },
+  "spec_reference": null,
+  "calc_notes": "Net bill/sem = pre-aid total (T1) + differential (Current only; folded into base under Model A, T3) - aid applied (annual/2 for fixed; pct x eligible tuition; waiver min(charges, cap)). HH credit = max(0, ModelA net - Current net) at baseline load, applied to any priced load, floor 0 (scenario_assumed; T2 HH_01). Conventions: minus-one-course = -3 cr; fixed awards cap at tuition_usd; pay floor 9 cr."
+ }
+]
