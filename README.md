@@ -1,0 +1,113 @@
+# USU Logan Tuition Redesign: Unified Synthetic Student Simulation Pipeline (V5.1)
+
+This pipeline runs paired counterfactual simulations of Fall 2027 enrollment decisions under the **current USU Logan
+tuition schedule** and the **draft per-credit model (Model A)**. There are two synthetic samples:
+
+- **Sample 1:** 150 continuing undergraduates per eligible 2025 college, plus the deterministic archetypes A1–A6.
+- **Sample 2:** 100 Logan-admitted Utah seniors at each of 10 feeder high schools.
+
+All bills are computed deterministically before inference. gpt-4o only chooses among priced options and answers 15
+Likert attitude items.
+
+Spec: `USU_Logan_Tuition_Redesign_Unified_Pipeline_Plan_v5.1.docx`. Research status, decisions and gaps are in
+`RESEARCH_OUTSTANDING.md`.
+
+## Setup (Linux)
+
+```bash
+python3 -m venv venv
+```
+
+```bash
+./venv/bin/pip install -r requirements.txt
+```
+
+```bash
+cp .env.example .env
+```
+
+`.env` is gitignored. In the cloud sandbox the network proxy injects the real OpenAI key, so the placeholder value
+`proxy-injected` stays. On your own machine, put your key in `.env`. Never commit it.
+
+## Runbook
+
+Phase 1: research ingestion, traits, profiles and deterministic billing (each step takes seconds).
+
+```bash
+./venv/bin/python src/data_prep.py            # freeze data/research -> data/profiles/*_frozen_v1.csv (--force to refreeze)
+./venv/bin/python src/generate_traits.py
+./venv/bin/python src/build_profiles.py
+./venv/bin/python src/billing_engine.py --validate-schema
+./venv/bin/python -m pytest -q
+```
+
+Phase 2: the micro-test gate (12 calls, about $0.15) must pass before the full run.
+
+```bash
+./venv/bin/python src/generate.py --dry-run   # render all prompts, token and cost estimate, no API calls
+./venv/bin/python src/generate.py --micro     # exits non-zero unless all 6 gates pass
+```
+
+Full paired run: 3,812 calls, about $50 at gpt-4o list prices, about 25–40 minutes with 4 workers.
+
+```bash
+./venv/bin/python src/generate.py             # crash-safe: re-run the same command to resume
+```
+
+The optional secondary sweeps add Model B and the gao_standardized offer format.
+
+```bash
+./venv/bin/python src/billing_engine.py --secondary-sweeps && ./venv/bin/python src/generate.py --secondary-sweeps
+```
+
+Phase 3: verification, psychometrics, leakage audit and policy reports.
+
+```bash
+./venv/bin/python src/verify.py               # 10 gates; exits non-zero on failure
+./venv/bin/python src/compute_metrics.py
+./venv/bin/python src/bias_audit.py
+./venv/bin/python src/merge_master.py
+./venv/bin/python src/regression.py           # skipped unless Mode 2 benchmarks exist
+./venv/bin/python src/aggregate_policy.py
+```
+
+Every Phase 3 script accepts `--run-dir`, `--tag` and `--out-root`. For example, to dry-run the reports on the
+micro-test data:
+
+```bash
+./venv/bin/python src/aggregate_policy.py --run-dir outputs/gpt4/micro --tag micro --out-root /tmp/p3
+```
+
+## Outputs
+
+| Path | Contents |
+|---|---|
+| `outputs/gpt4/run_manifest.json` | Config snapshot, git commit, seeds, model, temperatures, K item ids, completion counts, token cost |
+| `outputs/gpt4/responses_raw.jsonl` | Append-only validated responses (one JSON line per scenario; the resume source) |
+| `outputs/gpt4/gpt4_errors.csv` | api_error / parse_error / billing_or_toggle_violation, plus token-guard and final-failure rows |
+| `outputs/gpt4/gpt4_full_responses.csv` | V3-compatible (rows, K+4) table: synthetic_id, scenario_id, model, reasoning, q_1..q_15 |
+| `outputs/gpt4/decisions/gpt4_full_decisions.csv` | Decisions linked 1:1 to responses |
+| `outputs/gpt4/verified/verify_report_full.json` | 10-gate verification |
+| `outputs/metrics/` | Cronbach's alpha, within-construct r, item stats by policy model (Mode 2 skipped: no benchmarks) |
+| `outputs/bias_audit/` | Cramér's V for demographics × items and decisions, plus `cramers_v_skipped_log.csv` |
+| `outputs/master_results.csv` | One row per item (K rows) |
+| `outputs/policy_reports/sample1_headline_deltas.csv` | Change in return rate (H1) and in credits among returners (H2), by college, load and aid_type |
+| `outputs/policy_reports/sample2_headline_deltas.csv` | Change in Logan share (H3) and switching shares, by feeder school |
+| `outputs/policy_reports/calibration_audit_summary.csv` | Hemelt–Stange, CDS diagnostics, need-grant disclosure, format assertion, weighting guardrail |
+
+## Design notes
+
+- **Zero leakage.** Sex, race/ethnicity and first-generation status never reach a prompt. The gate scans every
+  prompt; they are re-joined only in `bias_audit.py`.
+- **Validation.** Each answer passes a JSON schema, then Pydantic, then economic checks:
+  - The billing delta must be copied exactly.
+  - The option, decision code, credits and absorber must be consistent with each other.
+  - fixed_shift profiles may not use extra work hours.
+  - Borrowing must stay within the student's ceiling.
+  - Price-out is valid only if no option fits the household's financing.
+
+  A failed answer is re-asked with the validator's feedback, up to 3 attempts.
+- **Micro-test selection.** It is trait-balanced within the 3 colleges and 3 GPA-cliff schools. Trait descriptions
+  appear without bare LOW/MODERATE/HIGH labels. See `outputs/gpt4/micro_iterations/README.md` for why.
+- **Weighting.** All results are unweighted equal-group comparisons. Weighted totals stay suppressed until ODA or
+  admit-cohort weights are added to `data/weights_optional/`.

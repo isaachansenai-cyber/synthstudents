@@ -203,8 +203,8 @@ def main():
     if not ledger.exists():
         sys.exit(f"missing {ledger}; run billing_engine.py{' --secondary-sweeps' if args.secondary_sweeps else ''} first")
     recs = select(read_jsonl(ledger), args, cfg)
-    tag = "micro" if args.micro else "secondary" if args.secondary_sweeps else "primary"
-    out_dir = Path(args.out) if args.out else (GPT / "micro" if args.micro else GPT if tag == "primary" else GPT / tag)
+    tag = "micro" if args.micro else "secondary" if args.secondary_sweeps else "full"
+    out_dir = Path(args.out) if args.out else (GPT / "micro" if args.micro else GPT if tag == "full" else GPT / tag)
     if args.dry_run:
         out_dir = out_dir / "dry_run"
         for f in ("prompt_log.jsonl", "gpt4_errors.csv"):

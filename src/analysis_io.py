@@ -1,0 +1,73 @@
+"""Shared loader for the Phase 3 analysis scripts: one analysis row per completed scenario (decision + items +
+ledger context). Audit-only demographics are attached only when explicitly requested (bias_audit.py)."""
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+import pandas as pd
+
+from canonical_schema import ALL_Q_IDS, BILLING, GPT, ROOT, read_jsonl
+
+PRIMARY_LEDGER = BILLING / "scenario_ledgers.jsonl"
+SECONDARY_LEDGER = BILLING / "scenario_ledgers_secondary.jsonl"
+
+
+def cli(desc: str) -> argparse.Namespace:
+    ap = argparse.ArgumentParser(description=desc)
+    ap.add_argument("--run-dir", default=str(GPT), help="generation output dir (default outputs/gpt4)")
+    ap.add_argument("--tag", default="full", help="table tag: full | micro | secondary")
+    ap.add_argument("--out-root", default="", help="override outputs/ root (for test runs on micro data)")
+    return ap.parse_args()
+
+
+def out_root(args) -> Path:
+    return Path(args.out_root) if args.out_root else ROOT / "outputs"
+
+
+def ledger_index(paths=(PRIMARY_LEDGER, SECONDARY_LEDGER)) -> dict:
+    idx = {}
+    for p in paths:
+        if Path(p).exists():
+            for r in read_jsonl(p):
+                idx[r["simulation_config"]["scenario_id"]] = r
+    return idx
+
+
+def load_frame(run_dir: Path, with_demographics: bool = False, ledger: dict | None = None) -> pd.DataFrame:
+    run_dir = Path(run_dir)
+    raw = read_jsonl(run_dir / "responses_raw.jsonl")
+    ledger = ledger or ledger_index()
+    rows = []
+    for r in raw:
+        led = ledger[r["scenario_id"]]
+        ac, fin = led["academic_and_school_context"], led["financial_aid_and_billing"]
+        db, items = r["output"]["decision_block"], r["output"]["attitudes_and_items"]
+        s1 = led["sample_id"] == "sample1_continuing_ug"
+        row = {
+            "synthetic_id": r["synthetic_id"], "scenario_id": r["scenario_id"], "sample_id": led["sample_id"],
+            "sample": "S1" if s1 else "S2", "is_archetype": r["synthetic_id"].startswith("A"),
+            "policy_model": r["policy_model"], "offer_format": r["offer_format"],
+            "college": ac.get("primary_college") if s1 else ac.get("intended_college"),
+            "school_id": None if s1 else ac.get("school_id"), "school_name": None if s1 else ac.get("school_name"),
+            "baseline_credits": int(ac["baseline_credits"]), "aid_type": fin["aid_type"],
+            "award_id": fin.get("award_id"), "gift_aid_usd": fin.get("annual_or_sem_gift_aid_usd"),
+            "unweighted_hs_gpa": ac.get("unweighted_hs_gpa"), "gpa_cliff_flag": ac.get("gpa_cliff_flag"),
+            "expected_graduation_term": ac.get("expected_graduation_term"),
+            "ledger_delta_usd": fin["billing_deterministic"]["effective_delta_baseline_usd"],
+            **{f"toggle_{k}": v for k, v in led["simulation_config"]["toggles"].items()},
+            **{f"trait_{k}": v for k, v in led["latent_traits"].items()},
+            **db, **{q: items[q] for q in ALL_Q_IDS}, "reasoning": r["output"]["reasoning"],
+            "attempts": r.get("attempts"),
+        }
+        if with_demographics:
+            row.update({f"demo_{k}": v for k, v in led["audit_only_demographics"].items()})
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def paired(df: pd.DataFrame, value: str, a="Model_A_Per_Credit", b="Current_Schedule", fmt="original_letter") -> pd.DataFrame:
+    """Wide paired frame: one row per synthetic_id with value under each policy model (same offer format)."""
+    d = df[df.offer_format == fmt]
+    w = d.pivot_table(index="synthetic_id", columns="policy_model", values=value, aggfunc="first")
+    return w.dropna(subset=[c for c in (a, b) if c in w.columns]) if {a, b} <= set(w.columns) else w.iloc[0:0]
