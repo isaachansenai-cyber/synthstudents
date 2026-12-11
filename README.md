@@ -1,16 +1,19 @@
-# USU Logan Tuition Redesign: Unified Synthetic Student Simulation Pipeline (V5.1)
+# USU Logan Tuition Redesign: Synthetic Undergraduate Simulation Pipeline (V5.1 spec, schema 5.2)
 
 This pipeline runs paired counterfactual simulations of Fall 2027 enrollment decisions under the **current USU Logan
-tuition schedule** and the **draft per-credit model (Model A)**. There are two synthetic samples:
+tuition schedule** and the **draft per-credit model (Model A)** for **undergraduates only**:
 
-- **Sample 1:** 150 continuing undergraduates per eligible 2025 college, plus the deterministic archetypes A1–A6.
-- **Sample 2:** 100 Logan-admitted Utah seniors at each of 10 feeder high schools.
+- **Sample 1:** 150 continuing USU Logan undergraduates per eligible 2025 college (900), plus the deterministic
+  archetypes A1–A6: 906 profiles and 1,812 paired scenarios.
+
+The spec's second sample (Logan-admitted Utah high-school seniors) has been removed from the data, code, prompts and
+reports. Schema 5.2 is the v5.1.1 contract restricted to Sample 1; the pipeline refuses any other sample.
 
 All bills are computed deterministically before inference. The LLM (`llm.model_id` in `config.yaml`, currently
 `gpt-6-luna`) only chooses among priced options and answers 15 Likert attitude items.
 
 Full stage-by-stage description: [`docs/PIPELINE_OVERVIEW.md`](docs/PIPELINE_OVERVIEW.md). How to read the full-run
-results against the three research questions: [`docs/RESULTS_INTERPRETATION_GUIDE.md`](docs/RESULTS_INTERPRETATION_GUIDE.md).
+results against the two research questions: [`docs/RESULTS_INTERPRETATION_GUIDE.md`](docs/RESULTS_INTERPRETATION_GUIDE.md).
 
 Spec: `USU_Logan_Tuition_Redesign_Unified_Pipeline_Plan_v5.1.docx`. Assumptions, gap defaults and design decisions
 (the G/Q/D/R IDs cited in code) are in [`docs/ASSUMPTIONS.md`](docs/ASSUMPTIONS.md).
@@ -51,9 +54,9 @@ Phase 2: the micro-test gate (12 calls, about $0.02 on gpt-6-luna) must pass bef
 ./venv/bin/python src/generate.py --micro     # exits non-zero unless all 6 gates pass
 ```
 
-Full paired run: 3,812 calls, about $5 on gpt-6-luna (about 3.3k input and 1.8k output tokens per call, reasoning
-included, at unverified aggregator prices of $0.10/$0.50 per million). The 2026-12-06 run took about 2.8 hours with 4
-workers (about 10 s per call). If it is stopped part-way, re-run the same command: it resumes where it left off.
+Full paired run: 1,812 calls, about $2 on gpt-6-luna (about 3.1k input and 1.6k output tokens per call, reasoning
+included, at unverified aggregator prices of $0.10/$0.50 per million), roughly 1.5 hours with 4 workers. If it is
+stopped part-way, re-run the same command: it resumes where it left off.
 
 ```bash
 ./venv/bin/python src/generate.py             # crash-safe: re-run the same command to resume
@@ -74,7 +77,7 @@ Phase 3: verification, psychometrics, leakage audit and policy reports.
 ./venv/bin/python src/merge_master.py
 ./venv/bin/python src/regression.py           # skipped unless Mode 2 benchmarks exist
 ./venv/bin/python src/aggregate_policy.py
-./venv/bin/python src/research_questions.py     # RQ1-RQ3 tables -> outputs/policy_reports/research_questions/
+./venv/bin/python src/research_questions.py     # RQ1-RQ2 tables -> outputs/policy_reports/research_questions/
 ./venv/bin/python src/export_workbook.py        # raw responses + prompts -> outputs/gpt4/full_run_workbook.xlsx
 ```
 
@@ -100,9 +103,8 @@ micro-test data:
 | `outputs/bias_audit/` | Cramér's V for demographics × items and decisions, plus `cramers_v_skipped_log.csv` |
 | `outputs/master_results.csv` | One row per item (K rows) |
 | `outputs/policy_reports/sample1_headline_deltas.csv` | Change in return rate (H1) and in credits among returners (H2), by college, load and aid_type |
-| `outputs/policy_reports/sample2_headline_deltas.csv` | Change in Logan share (H3) and switching shares, by feeder school |
-| `outputs/policy_reports/research_questions/` | RQ1–RQ3 tables: attitude and structure-preference deltas, S1 enrollment and credits, S2 school choice, transitions, absorbers, binding constraints |
-| `outputs/policy_reports/calibration_audit_summary.csv` | Hemelt–Stange, CDS diagnostics, need-grant disclosure, format assertion, weighting guardrail |
+| `outputs/policy_reports/research_questions/` | RQ1–RQ2 tables: attitude and structure-preference deltas, enrollment and credits, choice transitions, absorbers, binding constraints |
+| `outputs/policy_reports/calibration_audit_summary.csv` | Hemelt–Stange targets, need-grant disclosure, 15-to-12 diagnostic, format assertion, weighting guardrail |
 
 ## Design notes
 
@@ -113,21 +115,24 @@ micro-test data:
   - The option, decision code, credits and absorber must be consistent with each other.
   - fixed_shift profiles may not use extra work hours.
   - Borrowing must stay within the student's ceiling.
-  - Price-out is valid only if no option fits the household's financing.
 
   A failed answer is re-asked with the validator's feedback, up to 3 attempts.
-- **Micro-test selection.** It is trait-balanced within the 3 colleges and 3 GPA-cliff schools. Trait descriptions
-  appear without bare LOW/MODERATE/HIGH labels. See `outputs/gpt4/micro_iterations/README.md` for why.
+- **Micro-test selection.** One trait-balanced undergraduate from each of the 6 colleges (12 calls). Trait
+  descriptions appear without bare LOW/MODERATE/HIGH labels (a bare label invites double-negative misreadings of
+  reverse items). Earlier micro attempts are kept in `outputs/gpt4/micro_iterations/`.
 - **Model.** `gpt-6-luna` is a reasoning model. It requires `max_completion_tokens` and accepts only the default
   temperature (1), so the spec's 0.2 and 0.4 temperatures are recorded but not sent. The setting actually used is
   written to `run_manifest.json`. To switch back to gpt-4o, set `model_id: gpt-4o`, `supports_temperature: true`
   and `token_param: max_tokens`.
 - **Pell (G23).** An estimated federal Pell Grant (2026-27: $7,395 max, $740 min) goes to the lowest-capacity
-  households at the CDS need-grant shares and is prorated below 12 credits. It reduces the 'uncovered' amounts but
+  households at the CDS all-full-time-undergraduate need-grant share (37.15%) and is prorated below 12 credits. It reduces the 'uncovered' amounts but
   not the institutional bill deltas.
 - **Attitude noise (G24).** Each person gets a seeded answering style (acquiescent, extreme, midpoint or none) and a
   few item drifts, stated in the prompt and saved with each answer (`attitude_noise_plan`). The plan is the same
   under both policy arms. Parameters are in `config.yaml` (`attitude_noise`). `generate.py --no-attitude-noise` gives
-  a baseline for comparison. Calibration results are in `outputs/gpt4/noise_calibration/`.
-- **Weighting.** All results are unweighted equal-group comparisons. Weighted totals stay suppressed until ODA or
-  admit-cohort weights are added to `data/weights_optional/`.
+  a baseline for comparison.
+- **Weighting.** All results are unweighted equal-group comparisons (150 per college). Weighted totals stay
+  suppressed until ODA college headcounts are added to `data/weights_optional/`.
+- **Transfer alternative.** Each undergraduate sees one transfer option: the cheapest program-available Utah 4-year
+  public (University of Utah, UVU or Weber State) at verified 2026–27 prices, with $0 grants. SLCC and Snow College
+  were removed along with the senior sample.

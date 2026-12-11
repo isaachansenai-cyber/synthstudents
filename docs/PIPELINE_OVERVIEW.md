@@ -1,7 +1,8 @@
-# USU Logan Tuition Redesign: Synthetic Student Simulation Pipeline Overview
+# USU Logan Tuition Redesign: Synthetic Undergraduate Simulation Pipeline Overview
 
 This document covers the pipeline end to end: what goes in, what each stage does, and where results are written.
-The commands are in `README.md`. Assumptions and gap defaults (G1–G24, decisions D/Q, inputs R) are in
+The pipeline simulates **continuing USU Logan undergraduates only** (Sample 1); the spec's high-school senior sample
+has been removed throughout. The commands are in `README.md`. Assumptions and gap defaults (G1–G24, decisions D/Q, inputs R) are in
 `docs/ASSUMPTIONS.md`. All settings are in `config.yaml`.
 
 1. **Processes publicly available data** (`src/data_prep.py`, reading `data/research/`)
@@ -15,24 +16,20 @@ The commands are in `README.md`. Assumptions and gap defaults (G1–G24, decisio
          12-credit cap.
       3. T3: college and program differential tuition (applies under the Current Schedule only).
    2. USU student profile details
-      1. T5/T6: priors by college for class standing, terms to graduation, baseline load, residency, aid type and
+      1. T5: priors by college for class standing, terms to graduation, baseline load, residency, aid type and
          work hours.
-      2. T7: trait correlation matrix and binary trait prevalences.
-      3. T8: calibration targets: Hemelt & Stange (2016), the USU Common Data Set (CDS) 2025–26 GPA bins and
-         need-grant shares.
+      2. T7: trait correlation matrix and the binary first-choice trait prevalence.
+      3. T8: calibration targets: Hemelt & Stange (2016), plus the USU Common Data Set (CDS) 2025–26 need-grant
+         share for all full-time undergraduates (diagnostic).
       4. T10: the 15-item attitude question bank, with 5 traits and 1 reverse-coded item per trait.
       5. Pell estimate (G23): 2026–27 federal maximum $7,395 and minimum $740 (FSA GEN-26-01).
-   3. High-schooler profile details
-      1. Ten contrasting Utah feeder high schools, with drive time to Logan, live-at-home flag, admit-volume tier,
-         historical yield tier and district-affluence tier.
-      2. Priors by school for household income tier, concurrent-enrollment credits and deferral status. The GPA
-         distribution comes from the CDS enrolled-first-year bins.
-   4. Prices and models from competing colleges
-      1. T4: verified 2026–27 resident tuition and fees for the University of Utah, UVU, Weber State, SLCC and Snow
-         College. GPA-only grant proxies and housing costs are included.
-      2. T4b: program availability by college, used to decide whether a competitor is a real alternative.
-   5. Validates every file contract, applies the approved corrections (logged to
-      `data/billing/billing_audit_log.csv`) and freezes 15 artifacts as `data/profiles/*_frozen_v1.csv`. Frozen files
+   3. Transfer alternatives
+      1. T4: verified 2026–27 resident tuition and fees, and housing costs, for the University of Utah, UVU and
+         Weber State (the Utah 4-year publics a continuing student could transfer to).
+      2. T4b: program availability by college family, used to decide whether a transfer school is a real
+         alternative for the student's program.
+   4. Validates every file contract, applies the approved corrections (logged to
+      `data/billing/billing_audit_log.csv`) and freezes 13 artifacts as `data/profiles/*_frozen_v1.csv`. Frozen files
       can only be overwritten with `--force`.
 
 2. **Constructs a database of profiles** (`src/generate_traits.py`, `src/build_profiles.py`, with seeds 42/42/123)
@@ -41,9 +38,8 @@ The commands are in `README.md`. Assumptions and gap defaults (G1–G24, decisio
          and USU affinity. They are drawn from a multivariate normal using the T7 correlation matrix and cut at the
          tertiles (z = ±0.4307) into LOW, MODERATE or HIGH.
       2. Continuing students get a shift: USU affinity +0.3 SD and certainty sensitivity −0.3 SD.
-      3. Two binary traits: "USU is the unconditional first choice" and "parent has hard cost or distance
-         conditions".
-   2. Sample A (continuing undergraduates, `sample1_continuing_ug`)
+      3. One binary trait: "USU is the unconditional first choice" (prevalence 0.60).
+   2. Sample 1 (continuing undergraduates, `sample1_continuing_ug`)
       1. 150 synthetic students for each of 6 eligible 2025 colleges: CAS, QCANR, HSB, ENGR, EEJ and EXPL. That is
          900 students.
       2. Class standing and terms to graduation are drawn jointly (Gaussian copula, ρ = 0.8) to give each student
@@ -59,34 +55,25 @@ The commands are in `README.md`. Assumptions and gap defaults (G1–G24, decisio
          - household finances
          - scenario toggles: shift flexibility, debt tolerance, hold-harmless transition aid for 50% of students,
            and the merit-waiver 12-credit cap for 50%
-      4. Six deterministic archetypes (A1–A6) from the archetype research file are appended to Sample A as fixed
+      4. Six deterministic archetypes (A1–A6) from the archetype research file are appended to Sample 1 as fixed
          oracle profiles. Each has a hand-computed expected bill. They are not randomized and are excluded from
          headline results.
-   3. Sample B (Logan-admitted Utah seniors, `sample2_utah_admit_senior`)
-      1. 100 synthetic seniors at each of the 10 Utah feeder high schools, 1,000 in total.
-      2. Randomized attributes, merged once with that profile's latent traits into one full-conditioned record:
-         - unweighted GPA, which sets the USU scholarship band on the published GPA ladder and flags students within
-           0.03 of a ladder cutoff (GPA cliff)
-         - school attributes and household income tier
-         - intended college
-         - concurrent-enrollment credits
-         - pre-existing deferral plan (for example a service mission)
-         - household finances and scenario toggles
-   4. Household finances (both samples)
+   3. Household finances
       - what the family can pay and is willing to pay
       - the student's maximum willingness to borrow (by debt tolerance)
       - emergency savings
       - work hours and shift flexibility
-      - an estimated Pell Grant: assigned to the lowest-capacity 37.15% of Sample A and 26.87% of Sample B. The
-        lowest half of recipients get the maximum and the rest taper to the minimum. Archetypes get $0.
-   5. Audit-only demographics (sex, race/ethnicity, first-generation status) are drawn for each profile but kept in
+      - an estimated Pell Grant: assigned to the lowest-capacity 37.15% of the 900 students (the CDS share of all
+        full-time undergraduates with need-based grants). The lowest half of recipients get the maximum and the
+        rest taper to the minimum. Archetypes get $0.
+   4. Audit-only demographics (sex, race/ethnicity, first-generation status) are drawn for each profile but kept in
       a separate block that never reaches a prompt.
-   6. Output: 1,906 profiles in `data/profiles/profiles.jsonl` and `profiles.csv`.
+   5. Output: 906 profiles in `data/profiles/profiles.jsonl` and `profiles.csv`.
 
 3. **Calculations** (`src/billing_engine.py`; deterministic and run before any LLM call)
    1. Compiles every rate and bill under the current and proposed tuition policies
       1. For each profile, under both Current_Schedule and Model_A_Per_Credit, it computes the net semester bill at
-         the baseline load, at one course fewer (or 12 credits), and at 12 and 15 credits. Each bill reflects:
+         the baseline load, at one course fewer, and at 12 and 15 credits. Each bill reflects:
          - the student's aid mechanic and the 9-credit pay floor
          - the hold-harmless credit: max(0, Model A − Current) at the baseline load, never increasing a bill
          - the waiver cap
@@ -95,22 +82,21 @@ The commands are in `README.md`. Assumptions and gap defaults (G1–G24, decisio
          back exactly.
       3. The A1–A6 oracle check must reproduce every hand-computed bill with zero mismatches. The input-schema gate
          is `--validate-schema`.
-   2. Calculates competitor figures for comparison
-      1. Sample A gets one transfer alternative: the cheapest 4-year competitor that offers the student's program,
-         at full time with away housing. Stop-out is always offered.
-      2. Sample B gets up to 3 school-specific competitors. Each shows tuition and fees, the GPA-proxy grant,
-         housing, and whether the student can commute (drive of 45 minutes or less, using the at-home cost of
-         $4,860/yr) or must move. Deferral (only if one was already planned) and no college are always offered.
+   2. Calculates the alternatives for comparison
+      1. Each student gets one transfer alternative: the cheapest of the University of Utah, UVU and Weber State
+         that fully offers the student's program (a "partial" offering such as a minor does not count), at full
+         time with away housing and $0 grants (competitor freshman awards do not apply to continuing transfers).
+      2. Stop-out (take Fall 2027 off) is always offered.
    3. Every option shows Pell (prorated by credits/12) and the amount **uncovered** after Pell, family
       willingness to pay and borrowing. That uncovered amount must come from work or savings.
-   4. Output: 3,812 scenario ledgers (1,906 profiles × 2 policies) in `data/billing/scenario_ledgers.jsonl`.
+   4. Output: 1,812 scenario ledgers (906 profiles × 2 policies) in `data/billing/scenario_ledgers.jsonl`.
       Optional secondary sweeps (Model B and the standardized "GAO" offer format) go to
       `scenario_ledgers_secondary.jsonl`.
 
 4. **API calling** (`src/generate.py`)
    1. Uses OpenAI **gpt-6-luna** (switched from gpt-4o on 2026-12-06) to run each profile twice, once under the
       current schedule and once under the proposed one. Everything else is held fixed: profile, household,
-      traits, toggles, competitors, answering style and prompt wording.
+      traits, toggles, transfer alternative, answering style and prompt wording.
    2. Sends each scenario's full profile, bill card, options, decision questions and all 15 attitude items in one
       call, so decisions and attitudes come from the same reasoning.
    3. Model settings
@@ -125,12 +111,12 @@ The commands are in `README.md`. Assumptions and gap defaults (G1–G24, decisio
          - the option, decision code, credits and absorber must be consistent
          - fixed-shift students cannot add work hours
          - borrowing must stay within the student's ceiling
-         - price-out is allowed only if no option is fully covered
+         - only Sample 1 records, decision codes and constraints are accepted (schema 5.2)
       2. A failed answer is re-asked with the validator's feedback, up to 3 attempts. Network errors retry with
          exponential backoff.
    5. Runs 4 concurrent workers. A token guard warns above 3,500 estimated prompt tokens and skips above 4,500.
-   6. Gate before the full run: `--micro` runs 6 trait-balanced paired profiles (12 calls) from 3 colleges and 3
-      GPA-cliff schools. It must pass 6 gates:
+   6. Gate before the full run: `--micro` runs 6 trait-balanced paired profiles (12 calls), one from each college.
+      It must pass 6 gates:
       - scale bounds
       - positive-item mean ≤ 3.80
       - reverse-item polarity
@@ -140,9 +126,9 @@ The commands are in `README.md`. Assumptions and gap defaults (G1–G24, decisio
 
 5. **Prompting strategy** (`prompts/`, `src/prompt_builder.py`, `src/question_bank.py`, `src/response_noise.py`)
    1. Uses versioned prompt templates:
-      - `system_v5_1.txt`: the persona and 7 rules
+      - `system_v5_1.txt`: the persona (a continuing USU Logan undergraduate) and 6 rules
       - `user_v5_1.txt`: the card layout
-      - `decisions_s1_v5_1.txt` (U1–U6) and `decisions_s2_v5_1.txt` (S1–S6)
+      - `decisions_s1_v5_1.txt` (decision questions U1–U6)
       - the frozen 15-item question bank, with reverse items labelled `[REVERSE SCORED]`
    2. For each scenario: strip audit variables → inject the calculated costs → apply the scenario toggles → add the
       person's answering style → send the prompt within the boundaries below.
@@ -160,12 +146,9 @@ The commands are in `README.md`. Assumptions and gap defaults (G1–G24, decisio
             the figures supplied.
          2. Hard constraints on format: one JSON object with exactly the schema's keys, typed values, and a
             20–450-character rationale that quotes the bill change and names the trade-off.
-         3. Switching is kept separate from deferral and price-out: switching to a listed Utah college is the main
-            alternative, deferral only applies to a pre-planned deferral, and "no college" only applies if every
-            option is uncovered.
-         4. Multi-year certainty: one-year conditional awards are penalized against four-year guarantees for
+         3. Multi-year certainty: one-year conditional awards are penalized against four-year guarantees for
             certainty-sensitive people. A clearer format never creates money.
-         5. Anti-circularity: attitude ratings follow the trait descriptions, not neutral or agreeable defaults.
+         4. Anti-circularity: attitude ratings follow the trait descriptions, not neutral or agreeable defaults.
             Reverse items are answered literally, and the bare LOW/HIGH labels are hidden to prevent
             double-negative errors. JSON typing rules protect the output.
 
@@ -214,13 +197,14 @@ The commands are in `README.md`. Assumptions and gap defaults (G1–G24, decisio
       1. H1: change in return rate for continuing students, by college and aid type.
       2. H2: change in planned credits among students who return under both rules, by baseline load, aid type and
          college.
-      3. H3: change in the share of seniors choosing Logan by school, with switching shares to each competitor,
-         planned deferral, no college and the 12-credit choice.
-      4. Calibration (`calibration_audit_summary.csv`):
+      3. Calibration (`calibration_audit_summary.csv`):
          - Hemelt & Stange: drop in the share planning more than 12 credits, tolerance 0.07–0.12
-         - CDS GPA bins: diagnostic only
-         - need-grant share: calibrated by construction
+         - need-grant share (all full-time undergraduates): calibrated by construction
+         - 15-to-12 drop rate among 15+ credit returners: diagnostic only
          - format-clarity assertion
          - weighting guardrail
-      5. Results are unweighted equal-group comparisons with paired standard errors. Weighted campus or statewide
-         totals are suppressed until weights are added to `data/weights_optional/`.
+      4. Results are unweighted equal-group comparisons with paired standard errors. Weighted campus totals are
+         suppressed until weights are added to `data/weights_optional/`.
+   6. `research_questions.py` → `outputs/policy_reports/research_questions/`: RQ1 (attitudes and structure
+      preference) and RQ2 (enrollment and credits), all paired within person. `export_workbook.py` writes the raw
+      responses and exact prompts to `outputs/gpt4/full_run_workbook.xlsx`.
