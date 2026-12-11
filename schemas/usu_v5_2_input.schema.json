@@ -1,6 +1,6 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "title": "USU_V5_1_Unified_Simulation_Input",
+ "title": "USU_V5_2_Simulation_Input_Sample1_Undergraduate",
  "type": "object",
  "required": [
   "synthetic_id",
@@ -18,13 +18,10 @@
  "properties": {
   "synthetic_id": {
    "type": "string",
-   "pattern": "^(S1_[A-Z0-9]+_[0-9]{4}|S2_HS[0-9]{2}_[0-9]{4}|A[1-6])$"
+   "pattern": "^(S1_[A-Z0-9]+_[0-9]{4}|A[1-6])$"
   },
   "sample_id": {
-   "enum": [
-    "sample1_continuing_ug",
-    "sample2_utah_admit_senior"
-   ]
+   "const": "sample1_continuing_ug"
   },
   "conditioning_arm": {
    "const": "full_conditioned"
@@ -187,23 +184,6 @@
     "primary_payer"
    ]
   },
-  "competing_options": {
-   "type": "array",
-   "maxItems": 3,
-   "items": {
-    "type": "object",
-    "required": [
-     "option_id",
-     "verified_tuition_fees_usd",
-     "competitor_grants_usd",
-     "competitor_housing_usd",
-     "net_price_usd",
-     "can_commute",
-     "program_available",
-     "credits_accepted"
-    ]
-   }
-  },
   "decision_options": {
    "type": "array",
    "minItems": 2,
@@ -224,8 +204,7 @@
     "program_fit_priority",
     "fairness_sensitivity",
     "usu_affinity",
-    "unconditional_first_choice",
-    "parent_hard_constraints"
+    "unconditional_first_choice"
    ],
    "properties": {
     "debt_aversion": {
@@ -273,21 +252,5 @@
     "first_generation_status"
    ]
   }
- },
- "allOf": [
-  {
-   "if": {
-    "properties": {
-     "sample_id": {
-      "const": "sample2_utah_admit_senior"
-     }
-    }
-   },
-   "then": {
-    "required": [
-     "competing_options"
-    ]
-   }
-  }
- ]
+ }
 }

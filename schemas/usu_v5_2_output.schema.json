@@ -1,6 +1,6 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "title": "USU_V5_1_1_Unified_Simulation_Output",
+ "title": "USU_V5_2_Simulation_Output_Sample1_Undergraduate",
  "description": "v5.1 hybrid output + T10 reconciliation (Q1 no_change_not_applicable absorber; Q2 nullable graduation_delay_semesters; Q3 academic_timing / work_schedule binding constraints). Additive only.",
  "type": "object",
  "additionalProperties": false,
@@ -17,10 +17,7 @@
    "type": "string"
   },
   "sample_id": {
-   "enum": [
-    "sample1_continuing_ug",
-    "sample2_utah_admit_senior"
-   ]
+   "const": "sample1_continuing_ug"
   },
   "scenario_id": {
    "type": "string"
@@ -44,7 +41,6 @@
     "primary_absorber",
     "secondary_absorber",
     "binding_constraint",
-    "parent_student_conflict_occurred",
     "preferred_model"
    ],
    "properties": {
@@ -59,10 +55,7 @@
       "return_or_enroll_baseline_credits",
       "return_or_enroll_drop_one_course_or_12cr",
       "return_drop_below_full_time",
-      "switch_to_competing_utah_college",
-      "transfer_or_stopout_continuing",
-      "planned_deferral_non_price",
-      "decline_price_out_no_college"
+      "transfer_or_stopout_continuing"
      ]
     },
     "chosen_option_id": {
@@ -111,15 +104,10 @@
       "tuition_increase_breached_budget",
       "competitor_net_price_or_commute_advantage",
       "one_year_award_certainty_risk",
-      "parent_hard_veto",
       "unconditional_preference_for_competitor",
-      "planned_non_price_deferral",
       "academic_timing",
       "work_schedule"
      ]
-    },
-    "parent_student_conflict_occurred": {
-     "type": "boolean"
     },
     "preferred_model": {
      "enum": [

@@ -43,7 +43,7 @@ def main():
     targets = ALL_Q_IDS + [f"{q}_3lvl" for q in ALL_Q_IDS] + ["primary_decision", "chosen_option_id"]
     res, skipped = [], []
     for pm, d in df.groupby("policy_model"):
-        for sample, ds in [("ALL", d)] + list(d.groupby("sample")):
+        for sample, ds in d.groupby("sample"):   # Sample 1 only
             for dem in demos:
                 for t in targets:
                     v, p, emin = cramers_v(ds[dem], ds[t])

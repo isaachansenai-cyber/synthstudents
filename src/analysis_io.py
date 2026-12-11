@@ -1,5 +1,5 @@
 """Shared loader for the Phase 3 analysis scripts: one analysis row per completed scenario (decision + items +
-ledger context). Audit-only demographics are attached only when explicitly requested (bias_audit.py)."""
+ledger context). Undergraduates (Sample 1) only. Audit-only demographics are attached only when explicitly requested (bias_audit.py)."""
 from __future__ import annotations
 
 import argparse
@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from canonical_schema import ALL_Q_IDS, BILLING, GPT, ROOT, read_jsonl
+from canonical_schema import ALL_Q_IDS, BILLING, GPT, ROOT, SAMPLE_ID, read_jsonl
 
 PRIMARY_LEDGER = BILLING / "scenario_ledgers.jsonl"
 SECONDARY_LEDGER = BILLING / "scenario_ledgers_secondary.jsonl"
@@ -43,16 +43,15 @@ def load_frame(run_dir: Path, with_demographics: bool = False, ledger: dict | No
         led = ledger[r["scenario_id"]]
         ac, fin = led["academic_and_school_context"], led["financial_aid_and_billing"]
         db, items = r["output"]["decision_block"], r["output"]["attitudes_and_items"]
-        s1 = led["sample_id"] == "sample1_continuing_ug"
+        if led["sample_id"] != SAMPLE_ID:
+            raise ValueError(f"{r['scenario_id']}: only {SAMPLE_ID} records are analysed, got {led['sample_id']!r}")
         row = {
             "synthetic_id": r["synthetic_id"], "scenario_id": r["scenario_id"], "sample_id": led["sample_id"],
-            "sample": "S1" if s1 else "S2", "is_archetype": r["synthetic_id"].startswith("A"),
+            "sample": "S1", "is_archetype": r["synthetic_id"].startswith("A"),
             "policy_model": r["policy_model"], "offer_format": r["offer_format"],
-            "college": ac.get("primary_college") if s1 else ac.get("intended_college"),
-            "school_id": None if s1 else ac.get("school_id"), "school_name": None if s1 else ac.get("school_name"),
+            "college": ac.get("primary_college"),
             "baseline_credits": int(ac["baseline_credits"]), "aid_type": fin["aid_type"],
             "award_id": fin.get("award_id"), "gift_aid_usd": fin.get("annual_or_sem_gift_aid_usd"),
-            "unweighted_hs_gpa": ac.get("unweighted_hs_gpa"), "gpa_cliff_flag": ac.get("gpa_cliff_flag"),
             "expected_graduation_term": ac.get("expected_graduation_term"),
             "pell_full_time_usd": float(led["household_financing"].get("pell_grant_annual_full_time_usd") or 0),
             "ledger_delta_usd": fin["billing_deterministic"]["effective_delta_baseline_usd"],

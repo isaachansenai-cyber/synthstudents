@@ -9,7 +9,7 @@ Reliability infrastructure
 Usage (Linux sandbox; the network proxy injects the real key, OPENAI_API_KEY=proxy-injected is a placeholder):
     ./venv/bin/python src/generate.py --dry-run            # render all prompts, token stats, no API calls
     ./venv/bin/python src/generate.py --micro              # 6-profile paired micro-test (12 calls) -> outputs/gpt4/micro/
-    ./venv/bin/python src/generate.py                      # full primary paired run (3,812 calls)
+    ./venv/bin/python src/generate.py                      # full primary paired run (1,812 calls)
     ./venv/bin/python src/generate.py --secondary-sweeps   # Model B + gao_standardized sweeps (separate ledger)
 """
 from __future__ import annotations
@@ -33,7 +33,7 @@ from models import validate_response, write_tables
 import response_noise
 from prompt_builder import build_messages
 
-MICRO_S1_COLLEGES = ["CAS", "HSB", "ENGR"]
+MICRO_S1_COLLEGES = ["CAS", "QCANR", "HSB", "ENGR", "EEJ", "EXPL"]   # one undergraduate per college
 
 
 def price(cfg):
@@ -87,7 +87,7 @@ def est_tokens(text: str) -> int:
 # ------------------------------------------------------------------------------ selection
 def select(recs, args, cfg):
     if args.micro:
-        # 6 paired profiles: 3 S1 colleges + 3 S2 feeder schools on GPA cliffs. Within each stratum, take the profile
+        # 6 paired undergraduate profiles: one per college (6 strata). Within each stratum, take the profile
         # whose trait-level mix is closest to the population's (a trait-skewed 6-profile sample would make the
         # positive-item-mean gate measure sample composition instead of acquiescence bias).
         by_sid = {}
@@ -100,10 +100,6 @@ def select(recs, args, cfg):
                               for x in by_sid[s])
         chosen = [min((s for s in by_sid if s.startswith(f"S1_{col}_") and moves(s)), key=lambda s: (dist(s), s))
                   for col in MICRO_S1_COLLEGES]
-        cliff = [s for s in by_sid if s.startswith("S2_") and by_sid[s][0]["academic_and_school_context"].get("gpa_cliff_flag")]
-        for school in sorted({by_sid[s][0]["academic_and_school_context"]["school_id"] for s in cliff})[:3]:
-            chosen.append(min((s for s in cliff if by_sid[s][0]["academic_and_school_context"]["school_id"] == school),
-                              key=lambda s: (dist(s), s)))
         recs = [r for s in chosen for r in by_sid[s]]
     if args.only:
         keep = set(args.only.split(","))

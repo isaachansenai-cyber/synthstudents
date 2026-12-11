@@ -1,6 +1,6 @@
 """Step 3 — research ingestion, validation and immutable freezing.
 
-Reads the T1-T10 deliverables in data/research/raw plus the scenario-assumed supplements in
+Reads the T1-T5 and T7-T10 deliverables (Sample 1 only) in data/research/raw plus the scenario-assumed supplements in
 data/research, applies the approved reconciliation corrections (logged), validates every
 contract, and freezes data/profiles/*_frozen_v1.csv. Frozen files are immutable: an existing
 file raises FileExistsError unless --force is given.
@@ -79,6 +79,7 @@ def prep_aid() -> tuple[pd.DataFrame, pd.DataFrame]:
                       "provenance": "scenario_assumed",
                       "source_citation": "no public USU partial-percentage award; scenario band (archetype A2)"})
     aw = pd.concat([aw, pd.DataFrame(extra)], ignore_index=True)
+    check(set(aw.sample_scope) <= {"S1", "both"}, "aid awards must be Sample 1 (undergraduate) scope")
     check(set(aw.aid_type) >= {"fixed_dollar", "percentage_of_eligible_tuition", "waiver", "no_gift_aid"},
           "all four aid types must be present")
     lad = aw[aw.award_id.str.match(r"RES_L\d")].sort_values("gpa_min")
@@ -109,25 +110,24 @@ def prep_competitors() -> tuple[pd.DataFrame, pd.DataFrame]:
     # spec Table 2.1 reproduction within $1 (per-year where the spec states per-year)
     check(abs(tf("UVU", cr=15.0) * 2 - 6873.10) <= 1, "UVU vs Table 2.1")
     check(abs(tf("Weber_State") * 2 - 6579) <= 1.5, "Weber vs Table 2.1")
-    check(abs(tf("SLCC") * 2 - 4648) <= 1, "SLCC vs Table 2.1")
-    check(abs(tf("Snow_College") - 2297.25) <= 0.01, "Snow vs Table 2.1")
     check(abs(tf("USU_Logan") - 4532.42) <= 0.01, "USU vs T1")
     log("U of U $10,480", "tuition+fees (not COA); lower-division per-semester totals used for 12/15 cr", "T4")
     log("Weber upper-division threshold", "60+ completed credits (spec said >60)", "T4")
-    log("SLCC nonresident", "verified $7,407 tuition/sem; flat-equivalent fallback not needed", "T4")
-    log("SLCC living cost", "no housing; away-from-home proxy = UVU not-with-parents $15,040", "G13/Q5")
+    check(set(c.institution_id) == {"USU_Logan", "U_of_U", "UVU", "Weber_State"},
+          "T4 must hold USU Logan and the three 4-year transfer alternatives only")
+    check(set(pa.institution_id) <= {"USU_Logan", "U_of_U", "UVU", "Weber_State"}, "T4b institutions")
     return c, pa
 
 
-# ------------------------------------------------------------------------------ T5/T6
-def prep_priors() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    x = pd.read_excel(RAW / "T5_T6_profile_priors.xlsx", sheet_name=None)
-    schools = x.pop("S2_schools")
+# ------------------------------------------------------------------------------ T5
+def prep_priors() -> tuple[pd.DataFrame, pd.DataFrame]:
+    x = pd.read_excel(RAW / "T5_profile_priors.xlsx", sheet_name=None)
+    check(all(s.startswith("S1_") for s in x), f"T5 must hold Sample 1 sheets only: {sorted(x)}")
     longs = []
     for s, d in x.items():
         d = d.copy()
-        d["key"] = d["college_id"] if "college_id" in d else d["school_id"]
-        d["sample"] = "S1" if s.startswith("S1") else "S2"
+        d["key"] = d["college_id"]
+        d["sample"] = "S1"
         longs.append(d[[c for c in ["sample", "sheet", "key", "variable", "category", "probability", "p10", "p50", "p90",
                                      "provenance", "source_citation"] if c in d]])
     pri = pd.concat(longs, ignore_index=True)
@@ -138,10 +138,8 @@ def prep_priors() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
         sums = g.groupby(["sample", "key", "variable"]).probability.sum()
         bad = sums[(sums - 1).abs() > 0.005]
         check(bad.empty, f"probability sums off: {bad.to_dict()}")
-    check(len(schools) == 10 and schools.school_id.is_unique, "need exactly 10 schools")
-    log("HS09 Dixie HS", "kept; local options (Utah Tech, SUU) outside competitor set - flagged in reports", "G14")
-    log("S2 GPA prior", "CDS enrolled first-year distribution used for admits (selection bias, flagged)", "G15")
-    return pri, sup, schools
+    check(set(sup["sample"]) <= {"S1", "ALL"}, "supplement priors must be Sample 1 or ALL")
+    return pri, sup
 
 
 # ------------------------------------------------------------------------------ T7
@@ -153,6 +151,7 @@ def prep_traits() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     ev = np.linalg.eigvalsh(m)
     check(ev.min() >= 0, "correlation not PSD")
     binary = x["binary_traits"]
+    check(set(binary["sample"]) == {"S1"} and binary["prevalence"].notna().all(), "binary traits must be Sample 1 only, with a prevalence")
     anchors = read_csv_safe(RESEARCH / "research_trait_anchors.csv")
     check(len(anchors) == 15 and set(anchors.trait) == set(TRAITS), "need 15 anchors")
     log("trait cutpoints", "tertiles at z = +/-0.4307", "G17")
@@ -163,13 +162,13 @@ def prep_traits() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
 # ------------------------------------------------------------------------------ T8, T10
 def prep_calibration() -> pd.DataFrame:
     c = read_csv_safe(RAW / "T8_calibration_targets.csv")
-    c["status"] = np.where(c.target_id == "SENIOR_RCT_2025", "dropped_design_assertion",
-                           np.where(c.target_id.str.startswith("CDS_GPA"), "diagnostic_only", "pass_fail"))
+    check(c.target_id.str.startswith("HS_").all(), "T8 must hold the Hemelt & Stange targets only")
+    c["status"] = "pass_fail"
     extra = pd.DataFrame([{"target_id": "CDS_NEED_GRANT_SHARE_ALL_FT", "metric_definition": "Need-based recipients / all full-time UG (6,025/16,218)",
                            "population": "all full-time undergraduates (S1 calibration)", "value": 0.3715, "tolerance_low": 0.3615,
                            "tolerance_high": 0.3815, "source_citation": "USU CDS 2025-26 H2 (via T8 note)", "page_or_table": "H2",
                            "status": "diagnostic_only"}])
-    log("need-grant share", "S1 uses 0.3715 (all FT UG); S2 uses 0.2687 (first-year)", "G20")
+    log("need-grant share", "S1 uses 0.3715 (all FT UG), not the first-year-only 0.2687", "G20")
     log("Hemelt & Stange", "compare paired change in P(planned credits > 12) among returners; tolerance 0.07-0.12", "G18")
     return pd.concat([c, extra], ignore_index=True)
 
@@ -186,7 +185,6 @@ def prep_question_bank() -> pd.DataFrame:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--force", action="store_true", help="overwrite frozen artifacts")
-    ap.add_argument("--pilot", action="store_true", help="accepted for CLI parity; quotas are read by build_profiles")
     args = ap.parse_args()
     load_config()
 
@@ -194,17 +192,15 @@ def main() -> None:
     awards, rules = prep_aid()
     diff = prep_differential()
     comp, avail = prep_competitors()
-    pri, sup, schools = prep_priors()
+    pri, sup = prep_priors()
     corr, binary, anchors = prep_traits()
     calib = prep_calibration()
     qb = prep_question_bank()
-    grants = read_csv_safe(RESEARCH / "research_competitor_grant_rules.csv")
-    log("competitor test/index-gated awards", "GPA-only proxies per research_competitor_grant_rules.csv", "G4")
 
     outputs = {
         "tuition_schedules": tuition, "aid_awards": awards, "aid_rules": rules, "differential_fees": diff,
-        "competitor_prices": comp, "program_availability": avail, "competitor_grant_rules": grants,
-        "profile_priors": pri, "supplement_priors": sup, "s2_schools": schools,
+        "competitor_prices": comp, "program_availability": avail,
+        "profile_priors": pri, "supplement_priors": sup,
         "trait_correlation": corr, "trait_binary": binary, "trait_anchors": anchors,
         "calibration_targets": calib, "question_bank": qb,
     }

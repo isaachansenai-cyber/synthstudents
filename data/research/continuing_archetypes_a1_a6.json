@@ -59,8 +59,7 @@
    "program_fit_priority": "LOW",
    "fairness_sensitivity": "MODERATE",
    "usu_affinity": "HIGH",
-   "unconditional_first_choice": false,
-   "parent_hard_constraints": false
+   "unconditional_first_choice": false
   },
   "audit_only_demographics": {
    "sex": "audit_only",
@@ -164,8 +163,7 @@
    "program_fit_priority": "MODERATE",
    "fairness_sensitivity": "HIGH",
    "usu_affinity": "HIGH",
-   "unconditional_first_choice": false,
-   "parent_hard_constraints": false
+   "unconditional_first_choice": false
   },
   "audit_only_demographics": {
    "sex": "audit_only",
@@ -264,8 +262,7 @@
    "program_fit_priority": "MODERATE",
    "fairness_sensitivity": "LOW",
    "usu_affinity": "MODERATE",
-   "unconditional_first_choice": false,
-   "parent_hard_constraints": false
+   "unconditional_first_choice": false
   },
   "audit_only_demographics": {
    "sex": "audit_only",
@@ -369,8 +366,7 @@
    "program_fit_priority": "HIGH",
    "fairness_sensitivity": "MODERATE",
    "usu_affinity": "LOW",
-   "unconditional_first_choice": false,
-   "parent_hard_constraints": false
+   "unconditional_first_choice": false
   },
   "audit_only_demographics": {
    "sex": "audit_only",
@@ -475,8 +471,7 @@
    "program_fit_priority": "HIGH",
    "fairness_sensitivity": "HIGH",
    "usu_affinity": "MODERATE",
-   "unconditional_first_choice": false,
-   "parent_hard_constraints": false
+   "unconditional_first_choice": false
   },
   "audit_only_demographics": {
    "sex": "audit_only",
@@ -575,8 +570,7 @@
    "program_fit_priority": "HIGH",
    "fairness_sensitivity": "MODERATE",
    "usu_affinity": "HIGH",
-   "unconditional_first_choice": false,
-   "parent_hard_constraints": false
+   "unconditional_first_choice": false
   },
   "audit_only_demographics": {
    "sex": "audit_only",

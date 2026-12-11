@@ -1,14 +1,12 @@
 """Research-question tables (run after generate.py; complements aggregate_policy.py).
 
-RQ1 How might the policy change affect attitudes toward USU among current and potential undergraduates?
-    -> paired change in each attitude construct (reverse-scored 1-5 means) and item, overall, by sample and by the
+Undergraduates (Sample 1: continuing USU Logan undergraduates) only.
+RQ1 How might the policy change affect attitudes toward USU among current undergraduates?
+    -> paired change in each attitude construct (reverse-scored 1-5 means) and item, overall and by the
        direction/size of the person's own bill change; structure preference (P1) shares by arm and bill change.
-RQ2 How might the policy change affect enrollment behaviour among current undergraduates (Sample 1)?
+RQ2 How might the policy change affect enrollment behaviour among current undergraduates?
     -> Current-to-Model-A choice transitions; return and credit changes by bill-change bin, toggle and aid
        subgroup; how bill increases are absorbed; decisive constraints by arm.
-RQ3 How might the policy change affect school selection among admitted Utah seniors (Sample 2)?
-    -> Current-to-Model-A choice transitions; Logan share and switching by GPA cliff, Pell, home distance and
-       bill-change bin; decisive constraints and parent-student conflict by arm.
 
 Every comparison is paired within person (same profile, both arms), so the difference isolates the tuition rule.
 Archetypes A1-A6 are excluded. Output: outputs/policy_reports/research_questions/ (tables + rq_summary.json).
@@ -22,7 +20,7 @@ import pandas as pd
 
 from aggregate_policy import A, C, paired_stat
 from analysis_io import cli, load_frame, out_root
-from canonical_schema import ALL_Q_IDS, COMPETITORS, atomic_write_csv, atomic_write_json
+from canonical_schema import ALL_Q_IDS, atomic_write_csv, atomic_write_json
 from question_bank import construct_map, reverse_ids
 
 DELTA_BINS = [-np.inf, -500, -0.005, 0.005, 250, 750, np.inf]
@@ -68,11 +66,6 @@ def s1_cat(o):
         o, "transfer" if str(o).startswith("XFER_") else o)
 
 
-def s2_cat(o):
-    return {"USU_15": "Logan 15 cr", "USU_12": "Logan 12 cr", "DEFER": "planned deferral", "NO_COLLEGE": "no college"}.get(
-        o, o if o in COMPETITORS else o)
-
-
 def share_by_arm(d, col, dims):
     rows = []
     for dim in ["ALL"] + dims:
@@ -88,13 +81,13 @@ def rq1(df):
     cons = [c for c in df.columns if c.startswith("construct_")]
     rows = []
     for c in cons:
-        rows += grouped(df, c, c.removeprefix("construct_"), ["sample", "bill_change_bin"])
+        rows += grouped(df, c, c.removeprefix("construct_"), ["bill_change_bin"])
     items = []
     for q in ALL_Q_IDS:
-        items += [{"item": q, **r} for r in grouped(df, q, q, ["sample"])]
+        items += [{"item": q, **r} for r in grouped(df, q, q, [])]
     pref = []
     for col, lab in [("prefers_model_a", "share preferring Model A"), ("prefers_current", "share preferring Current")]:
-        pref += grouped(df, col, lab, ["sample", "bill_change_bin"])
+        pref += grouped(df, col, lab, ["bill_change_bin"])
     return pd.DataFrame(rows), pd.DataFrame(items), pd.DataFrame(pref)
 
 
@@ -113,17 +106,6 @@ def rq2(df):
     return pd.DataFrame(ret + cred), transitions(s1, s1_cat), absorb, share_by_arm(s1, "binding_constraint", [])
 
 
-def rq3(df):
-    s2 = df[df["sample"] == "S2"].copy()
-    s2["gpa_cliff"] = np.where(s2.gpa_cliff_flag.astype(bool), "within 0.03 of a GPA cutoff", "not near a cutoff")
-    s2["home_distance"] = np.where(s2.school_id.isin(["HS01", "HS02", "HS03"]), "commutable to Logan", "would move to Logan")
-    s2["switch_competitor"] = s2.chosen_option_id.isin(COMPETITORS).astype(float)
-    dims = ["bill_change_bin", "school_name", "gpa_cliff", "pell_recipient", "home_distance", "aid_type"]
-    rows = grouped(s2, "enroll_logan", "logan_share", dims) + grouped(s2, "switch_competitor", "competitor_share", dims)
-    return (pd.DataFrame(rows), transitions(s2, s2_cat), share_by_arm(s2, "binding_constraint", []),
-            share_by_arm(s2, "parent_student_conflict_occurred", []))
-
-
 def main():
     args = cli("research-question tables")
     df = prepare(load_frame(args.run_dir))
@@ -137,23 +119,17 @@ def main():
     atomic_write_csv(b_trans.reset_index(), out / "rq2_s1_choice_transitions.csv")
     atomic_write_csv(b_abs.reset_index(names="absorber"), out / "rq2_s1_how_increases_are_absorbed.csv")
     atomic_write_csv(b_bind, out / "rq2_s1_binding_constraints_by_arm.csv")
-    c_rows, c_trans, c_bind, c_conf = rq3(df)
-    atomic_write_csv(c_rows, out / "rq3_s2_selection_paired_deltas.csv")
-    atomic_write_csv(c_trans.reset_index(), out / "rq3_s2_choice_transitions.csv")
-    atomic_write_csv(c_bind, out / "rq3_s2_binding_constraints_by_arm.csv")
-    atomic_write_csv(c_conf, out / "rq3_s2_parent_student_conflict_by_arm.csv")
     pick = lambda t, o, dim="ALL": t[(t.outcome == o) & (t.group_dim == dim)].drop(columns=["outcome"]).to_dict("records")
     summary = {
-        "n_profiles": {"S1": int(df[df["sample"] == "S1"].synthetic_id.nunique()), "S2": int(df[df["sample"] == "S2"].synthetic_id.nunique())},
-        "bill_change_distribution": df[df.policy_model == A].groupby("sample").bill_change_bin.value_counts().unstack(fill_value=0).to_dict("index"),
+        "n_profiles": {"S1": int(df.synthetic_id.nunique())},
+        "bill_change_distribution": {"S1": df[df.policy_model == A].bill_change_bin.value_counts().to_dict()},
         "RQ1_constructs_ALL": {c: pick(a_cons, c)[0] for c in a_cons.outcome.unique()},
         "RQ1_preference_ALL": {o: pick(a_pref, o)[0] for o in a_pref.outcome.unique()},
         "RQ2_return_rate": pick(b_rows, "return_rate")[0], "RQ2_credits_among_returners": pick(b_rows, "credits_among_returners")[0],
-        "RQ3_logan_share": pick(c_rows, "logan_share")[0], "RQ3_competitor_share": pick(c_rows, "competitor_share")[0],
     }
     atomic_write_json(summary, out / "rq_summary.json")
     print(json.dumps(summary, indent=1, default=str))
-    print("\nS1 transitions\n", b_trans, "\n\nS2 transitions\n", c_trans)
+    print("\nS1 transitions\n", b_trans)
 
 
 if __name__ == "__main__":

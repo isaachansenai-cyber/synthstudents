@@ -1,9 +1,9 @@
 """Export the full run's raw responses and prompt logs to one Excel workbook (outputs/gpt4/full_run_workbook.xlsx).
 
-The 3,812 logged prompts are about 53 MB of text, mostly repeated instructions. To keep the workbook small, every
+The 1,812 logged prompts (undergraduates only) are mostly repeated instructions. To keep the workbook small, every
 prompt is stored as a shared template plus the parts that differ per scenario:
 
-  * Prompt_Template: one row per piece, in order, per sample. A piece is either literal shared text or the name of
+  * Prompt_Template: one row per piece, in order. A piece is either literal shared text or the name of
     a variable column in Prompts.
   * Prompts: one row per scenario with only the varying text (one column per variable), plus a full_prompt column
     whose Excel formula rebuilds the exact prompt by joining the pieces.
@@ -38,7 +38,7 @@ from canonical_schema import ALL_Q_IDS, ROOT, read_jsonl
 from prompt_builder import tpl
 
 HEADER = re.compile(r"^=== .* ===$")
-SAMPLES = {"sample1_continuing_ug": "S1", "sample2_utah_admit_senior": "S2"}
+SAMPLES = {"sample1_continuing_ug": "S1"}   # undergraduates (Sample 1) only
 
 
 SECTION_NAMES = [("who you are", "who_you_are"), ("fall 2027 price and offer card", "price_card"), ("your options", "options"),
@@ -372,15 +372,15 @@ def main():
         ("Prompts", f"{len(order):,} rows. Only the parts of each prompt that differ between scenarios, one column per "
          "variable. full_prompt is an Excel formula that rebuilds the exact prompt sent to the model; click a cell "
          "and widen the column or copy it into a text editor to read it."),
-        ("Prompt_Template", "The shared text, stored once per sample (S1 continuing students, S2 high-school seniors). "
+        ("Prompt_Template", "The shared text, stored once (S1: continuing USU Logan undergraduates). "
          "Read top to bottom: shared-text pieces are the literal text; variable pieces name the Prompts column "
          "inserted at that point. Piece 1 is the system message, piece 2 the newline joining it to the user "
          "message; everything after is the user message."),
-        ("Profiles", "Person-level inputs for all 1,906 profiles (school, credits, aid, household finances, Pell, "
+        ("Profiles", f"Person-level inputs for all {len(profs):,} undergraduate profiles (college, credits, aid, household finances, Pell, "
          "latent traits). audit_only_demographics.* are synthetic and never appear in a prompt; they are used only "
          "by the bias audit."),
-        ("Retries", "The validator feedback that sent an answer back for a second attempt. Every scenario succeeded "
-         "by attempt 2. The retry message (prompt plus feedback) is not in Prompts, which holds the first-attempt "
+        ("Retries", f"The validator feedback that sent an answer back for another attempt ({len(retries):,} rows). Every "
+         f"scenario succeeded by attempt {int(pd.to_numeric(resp['attempts'], errors='coerce').max())}. The retry message (prompt plus feedback) is not in Prompts, which holds the first-attempt "
          "prompt."),
         ("Run_Info", "run_manifest.json: model, effective call parameters, seeds, git commit, token totals."),
         ("", None),

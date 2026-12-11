@@ -37,35 +37,6 @@ S1,percentage_of_eligible_tuition,award_id,SCENARIO_PCT25,0.3333,,,,scenario_ass
 S1,percentage_of_eligible_tuition,award_id,SCENARIO_PCT50,0.3334,,,,scenario_assumed,as archetype A2
 S1,percentage_of_eligible_tuition,award_id,SCENARIO_PCT75,0.3333,,,,scenario_assumed,
 S1,waiver,award_id,RES_IDX_PRESIDENTIAL,1.0,,,,scenario_assumed,G3: Presidential treated as waiver
-S2,ALL,intended_college,CAS,0.35,,,,scenario_assumed,intended program of admitted seniors (authored)
-S2,ALL,intended_college,HSB,0.15,,,,scenario_assumed,
-S2,ALL,intended_college,ENGR,0.15,,,,scenario_assumed,
-S2,ALL,intended_college,EEJ,0.15,,,,scenario_assumed,
-S2,ALL,intended_college,QCANR,0.1,,,,scenario_assumed,
-S2,ALL,intended_college,EXPL,0.1,,,,scenario_assumed,
-S2,CAS,differential_program,arts_caine,0.15,,,,scenario_assumed,G8
-S2,CAS,differential_program,none,0.85,,,,scenario_assumed,G8
-S2,ALL,shift_flexibility,fixed_shift,0.4,,,,scenario_assumed,G6
-S2,ALL,shift_flexibility,flexible_shift,0.6,,,,scenario_assumed,G6
-S2,<50k,family_can_pay_annual_usd,quantiles,,0.0,1500.0,5000.0,scenario_assumed,G6: budget depends on household income only (never school affluence)
-S2,50-100k,family_can_pay_annual_usd,quantiles,,1000.0,5000.0,12000.0,scenario_assumed,G6
-S2,100-150k,family_can_pay_annual_usd,quantiles,,4000.0,10000.0,20000.0,scenario_assumed,G6
-S2,150k+,family_can_pay_annual_usd,quantiles,,8000.0,18000.0,35000.0,scenario_assumed,G6
-S2,ALL,family_willing_multiplier,quantiles,,0.7,1.0,1.5,scenario_assumed,G6
-S2,debt_averse,student_willing_to_borrow_max_annual_usd,quantiles,,0.0,0.0,2000.0,scenario_assumed,G6
-S2,credit_tolerant,student_willing_to_borrow_max_annual_usd,quantiles,,2000.0,5500.0,5500.0,scenario_assumed,G6: first-year dependent federal limit
-S2,<50k,emergency_buffer_usd,quantiles,,200.0,800.0,2500.0,scenario_assumed,G6
-S2,50-100k,emergency_buffer_usd,quantiles,,500.0,2000.0,6000.0,scenario_assumed,G6
-S2,100-150k,emergency_buffer_usd,quantiles,,1500.0,5000.0,12000.0,scenario_assumed,G6
-S2,150k+,emergency_buffer_usd,quantiles,,3000.0,10000.0,25000.0,scenario_assumed,G6
-S2,ALL,work_hours_per_week,0,0.35,,,,scenario_assumed,G6 planned college-year work
-S2,ALL,work_hours_per_week,1-19,0.45,,,,scenario_assumed,G6
-S2,ALL,work_hours_per_week,20+,0.2,,,,scenario_assumed,G6
-S2,ALL,dependent_children,0,0.99,,,,scenario_assumed,G6
-S2,ALL,dependent_children,1,0.01,,,,scenario_assumed,G6
-S2,ALL,primary_payer,family,0.65,,,,scenario_assumed,G6
-S2,ALL,primary_payer,student,0.25,,,,scenario_assumed,G6
-S2,ALL,primary_payer,shared,0.1,,,,scenario_assumed,G6
 ALL,ALL,sex,female,0.5,,,,scenario_assumed,audit-only; drawn independently of all inference attributes
 ALL,ALL,sex,male,0.5,,,,scenario_assumed,audit-only
 ALL,ALL,race_ethnicity,white,0.79,,,,scenario_assumed,audit-only

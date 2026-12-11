@@ -17,7 +17,7 @@ LEAK_PATTERNS = [r"\bsex\b", r"\bgender\b", r"\bfemale\b", r"\bmale\b", r"\brace
                  r"two_or_more", r"first[_ -]gen", r"first_generation_status"]
 _LEAK = re.compile("|".join(LEAK_PATTERNS), re.I)
 TRADEOFF_WORDS = re.compile(r"credit|course|prereq|graduat|drop|transfer|stop|defer|mission|commute|program|award|"
-                            r"scholarship|waiver|grant|U of U|Utah|UVU|Weber|SLCC|Salt Lake|Snow|Logan|work|loan|borrow", re.I)
+                            r"scholarship|waiver|grant|U of U|Utah|UVU|Weber|Logan|work|loan|borrow", re.I)
 _NUM = re.compile(r"\$?\s?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?")
 
 

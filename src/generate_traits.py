@@ -1,8 +1,8 @@
-"""Step 4 — correlated latent traits (TRAIT_SEED) for the full synthetic roster.
+"""Step 4 — correlated latent traits (TRAIT_SEED) for the Sample 1 roster (continuing undergraduates).
 
 M=5 multivariate-normal z-scores using the frozen T7 correlation matrix, discretized at tertiles
 (z = +/-0.4307, G17) into LOW / MODERATE / HIGH with verbal anchors. S1 (continuing) mean shift:
-usu_affinity +0.3 SD, certainty_sensitivity -0.3 SD. Binary HSLS-derived traits from T7.
+usu_affinity +0.3 SD, certainty_sensitivity -0.3 SD. Binary trait unconditional_first_choice from T7.
 """
 from __future__ import annotations
 
@@ -16,14 +16,11 @@ S1_SHIFT = {"usu_affinity": 0.3, "certainty_sensitivity": -0.3}
 
 
 def roster(cfg: dict) -> list[tuple[str, str, str]]:
-    """(synthetic_id, sample, stratum) for every generated (non-archetype) profile."""
+    """(synthetic_id, sample, stratum) for every generated (non-archetype) Sample 1 profile."""
     s = cfg["sampling"]
     out = []
     for col in s["sample1_colleges"]:
         out += [(f"S1_{col}_{i:04d}", "S1", col) for i in range(1, s["sample1_n_per_college"] + 1)]
-    n_school = (s["pilot_seniors_total"] // s["sample2_num_schools"]) if s["pilot_mode"] else s["sample2_n_per_school"]
-    for k in range(1, s["sample2_num_schools"] + 1):
-        out += [(f"S2_HS{k:02d}_{i:04d}", "S2", f"HS{k:02d}") for i in range(1, n_school + 1)]
     return out
 
 
@@ -42,11 +39,10 @@ def main() -> None:
     for j, t in enumerate(TRAITS):
         df[f"z_{t}"] = z[:, j] + np.where(df["sample"] == "S1", S1_SHIFT.get(t, 0.0), 0.0)
         df[t] = df[f"z_{t}"].map(level)
-    prev = {(r.trait, r["sample"]): r.prevalence for _, r in binary.iterrows()}
-    for t in ["unconditional_first_choice", "parent_hard_constraints"]:
-        p = df["sample"].map(lambda s: prev.get((t, s)))
-        p = p.fillna(0.0).astype(float)
-        df[t] = rng.random(len(df)) < p
+    prev = binary.set_index("trait")["prevalence"].astype(float)
+    if set(prev.index) != {"unconditional_first_choice"}:
+        raise ValueError(f"trait_binary must hold only unconditional_first_choice for S1, got {list(prev.index)}")
+    df["unconditional_first_choice"] = rng.random(len(df)) < prev["unconditional_first_choice"]
     atomic_write_csv(df, PROFILES / "latent_traits.csv")
     print(df.groupby("sample")[TRAITS].agg(lambda x: (x == "HIGH").mean()).round(3))
     print("rows", len(df))

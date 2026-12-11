@@ -45,11 +45,11 @@ def test_pell_prorated_and_reduces_uncovered_only():
     profiles = read_jsonl(PROFILES / "profiles.jsonl")
     p = next(x for x in profiles if x["synthetic_id"].startswith("S1_") and x["household_financing"]["pell_grant_annual_full_time_usd"] > 0)
     bill = s1_billing(p, "Model_A_Per_Credit")
-    opts, _ = s1_options(p, bill)
+    opts = s1_options(p, bill)
     q = __import__("copy").deepcopy(p)
     q["household_financing"]["pell_grant_annual_full_time_usd"] = 0.0
     bill0 = s1_billing(q, "Model_A_Per_Credit")
-    opts0, _ = s1_options(q, bill0)
+    opts0 = s1_options(q, bill0)
     assert bill == bill0                                   # billing (and the delta) unchanged by Pell
     for o, o0 in zip(opts, opts0):
         if "shortfall_vs_family_plus_borrowing_sem_usd" in o:
@@ -61,7 +61,7 @@ def test_pell_shares_and_archetypes():
     ps = read_jsonl(PROFILES / "profiles.jsonl")
     share = lambda pre: sum(p["household_financing"]["pell_grant_annual_full_time_usd"] > 0 for p in ps if p["synthetic_id"].startswith(pre)) / \
         sum(p["synthetic_id"].startswith(pre) for p in ps)
-    assert abs(share("S1_") - 0.3715) < 0.002 and abs(share("S2_") - 0.2687) < 0.002
+    assert abs(share("S1_") - 0.3715) < 0.002
     assert all(p["household_financing"]["pell_grant_annual_full_time_usd"] == 0 for p in ps if p["synthetic_id"].startswith("A"))
 
 
@@ -70,3 +70,75 @@ def test_attitude_noise_plan_is_person_keyed_and_deterministic():
     a, b = rn.plan("S1_CAS_0050"), rn.plan("S1_CAS_0050")
     assert a == b and a["style"] in rn.STYLE_TEXT
     assert all(abs(v) in (1, 2) for v in a["item_shifts"].values())
+
+
+# ------------------------------------------------------------------------------ undergraduate-only edge cases
+def test_profiles_and_ledgers_are_sample1_only():
+    from canonical_schema import BILLING, PROFILES, SAMPLE_ID, read_jsonl
+    ps = read_jsonl(PROFILES / "profiles.jsonl")
+    assert len(ps) == 906 and all(p["sample_id"] == SAMPLE_ID for p in ps)
+    assert all(p["synthetic_id"].startswith(("S1_", "A")) for p in ps)
+    assert all("parent_hard_constraints" not in p["latent_traits"] for p in ps)
+    recs = read_jsonl(BILLING / "scenario_ledgers.jsonl")
+    assert len(recs) == 2 * len(ps) and all("competing_options" not in r for r in recs)
+    ids = {o["option_id"] for r in recs for o in r["decision_options"]}
+    assert ids <= {"USU_BASELINE", "USU_MINUS1", "STOPOUT", "XFER_U_of_U", "XFER_UVU", "XFER_Weber_State"}
+
+
+def test_ledger_record_refuses_other_samples():
+    import copy
+    import pytest
+    import billing_engine as be
+    from canonical_schema import PROFILES, read_jsonl
+    p = copy.deepcopy(read_jsonl(PROFILES / "profiles.jsonl")[0])
+    p["sample_id"] = "sample2_utah_admit_senior"
+    with pytest.raises(ValueError):
+        be.ledger_record(p, "Current_Schedule", "original_letter")
+
+
+def test_transfer_alternative_is_cheapest_available_four_year_with_zero_grants():
+    import billing_engine as be
+    from canonical_schema import COLLEGE_FAMILY, PROFILES, TRANSFER_INSTITUTIONS, read_jsonl
+    assert set(be.COMP.c.institution_id) == {"USU_Logan", *TRANSFER_INSTITUTIONS}
+    for p in read_jsonl(PROFILES / "profiles.jsonl")[:200]:
+        ac = p["academic_and_school_context"]
+        opts = be.s1_options(p, be.s1_billing(p, "Model_A_Per_Credit"))
+        x = [o for o in opts if o["option_id"].startswith("XFER_")]
+        avail = [i for i in TRANSFER_INSTITUTIONS if be.COMP.available(i, ac["primary_college"])]
+        assert len(x) == (1 if avail else 0)
+        if x:
+            assert x[0]["grants_sem_usd"] == 0.0 and x[0]["option_id"].removeprefix("XFER_") in avail
+        if COLLEGE_FAMILY[ac["primary_college"]] == "Agriculture_Natural_Resources":
+            assert not x                                    # UVU "partial" (minor only) does not count; U of U, Weber "no"
+
+
+def test_config_has_no_sample2_settings():
+    from canonical_schema import load_config
+    cfg = load_config()
+    flat = json.dumps(cfg)
+    for key in ["sample2", "pilot", "recipient_share_s2", "at_home_living_cost", "commute_max"]:
+        assert key not in flat, key
+
+
+def test_prompts_have_no_senior_content():
+    import re
+    from canonical_schema import BILLING, read_jsonl
+    from prompt_builder import build_messages
+    recs = read_jsonl(BILLING / "scenario_ledgers.jsonl")
+    pat = re.compile(r"senior|high school|parent|guardian|Sample 2|SLCC|Snow|no_college|deferral|GPA", re.I)
+    for r in recs[::50]:
+        _, txt = build_messages(r)
+        hits = [m.group(0) for m in pat.finditer(txt)]
+        # "Senior" survives only as a class-standing value for continuing students
+        assert all(h == "Senior" for h in hits), (r["synthetic_id"], hits)
+
+
+def test_prompt_builder_refuses_other_samples():
+    import copy
+    import pytest
+    from canonical_schema import BILLING, read_jsonl
+    from prompt_builder import build_messages
+    r = copy.deepcopy(read_jsonl(BILLING / "scenario_ledgers.jsonl")[0])
+    r["sample_id"] = "sample2_utah_admit_senior"
+    with pytest.raises(ValueError):
+        build_messages(r)
