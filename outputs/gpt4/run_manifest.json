@@ -1,0 +1,134 @@
+{
+ "schema_version": "5.2.0",
+ "run_tag": "full",
+ "started_utc": "2026-12-11T22:59:30+00:00",
+ "git_commit": "ce1f575",
+ "config_sha256": "bbc1802509b0d11c",
+ "config_snapshot": {
+  "project": {
+   "name": "usu_logan_tuition_redesign_v5_1",
+   "policy_horizon": "Fall 2027",
+   "schema_version": "5.2.0"
+  },
+  "seeds": {
+   "sample_seed": 42,
+   "trait_seed": 42,
+   "profile_seed": 123
+  },
+  "sampling": {
+   "sample1_n_per_college": 150,
+   "sample1_colleges": [
+    "CAS",
+    "QCANR",
+    "HSB",
+    "ENGR",
+    "EEJ",
+    "EXPL"
+   ],
+   "include_archetypes_a1_a6": true,
+   "include_nonresident_extension": false
+  },
+  "experiment": {
+   "default_policy_models": [
+    "Current_Schedule",
+    "Model_A_Per_Credit"
+   ],
+   "secondary_policy_models": [
+    "Model_B_Pooled_Plateau"
+   ],
+   "default_offer_format": "original_letter",
+   "secondary_offer_formats": [
+    "gao_standardized"
+   ],
+   "hold_harmless_share_s1": 0.5,
+   "waiver_cap_share": 0.5
+  },
+  "billing": {
+   "housing_usu_logan_yr": 9746,
+   "minus_one_course_credits": 3,
+   "pay_floor_credits": 9,
+   "pell": {
+    "enabled": true,
+    "max_award_2026_27": 7395,
+    "min_award_2026_27": 740,
+    "recipient_share_s1": 0.3715,
+    "max_award_share_of_recipients": 0.5,
+    "full_time_credits": 12,
+    "tiebreak_seed_offset": 7
+   }
+  },
+  "llm": {
+   "provider": "openai",
+   "model_id": "gpt-6-luna",
+   "response_format": "json_object",
+   "supports_temperature": false,
+   "token_param": "max_completion_tokens",
+   "temp_deterministic_archetypes": 0.2,
+   "temp_stratified_panels": 0.4,
+   "max_tokens_base": 1100,
+   "max_completion_tokens": 8000,
+   "reasoning_effort": "medium",
+   "seed": 42,
+   "price_input_per_mtok": 0.1,
+   "price_output_per_mtok": 0.5,
+   "inter_call_sleep_sec": 0.6,
+   "retry_attempts": 3,
+   "max_workers": 4,
+   "prompt_token_warn": 3500,
+   "prompt_token_hard_skip": 4500
+  },
+  "attitude_noise": {
+   "enabled": true,
+   "seed_offset": 11,
+   "style_probs": {
+    "none": 0.55,
+    "acquiescent": 0.15,
+    "extreme": 0.15,
+    "midpoint": 0.15
+   },
+   "item_shift_prob": 0.2,
+   "large_shift_share": 0.1
+  },
+  "io_hygiene": {
+   "csv_read_encoding": "utf-8-sig",
+   "file_write_encoding": "utf-8",
+   "atomic_writes": true
+  }
+ },
+ "model_id": "gpt-6-luna",
+ "effective_call_params": {
+  "model": "gpt-6-luna",
+  "response_format": {
+   "type": "json_object"
+  },
+  "max_completion_tokens": 8000,
+  "reasoning_effort": "medium",
+  "seed": 42,
+  "temperature": "api_default_1 (configured 0.2/0.4 not sent: unsupported by model)"
+ },
+ "attitude_noise_applied": true,
+ "seeds": {
+  "sample_seed": 42,
+  "trait_seed": 42,
+  "profile_seed": 123
+ },
+ "n_scenarios": 1812,
+ "ALL_Q_IDS": [
+  "q_1",
+  "q_2",
+  "q_3",
+  "q_4",
+  "q_5",
+  "q_6",
+  "q_7",
+  "q_8",
+  "q_9",
+  "q_10",
+  "q_11",
+  "q_12",
+  "q_13",
+  "q_14",
+  "q_15"
+ ],
+ "status": "running"
+}
