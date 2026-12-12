@@ -54,28 +54,33 @@ COLLEGE_FAMILY = {  # T4b program availability families
     "CAS": "Arts_Sciences", "QCANR": "Agriculture_Natural_Resources", "HSB": "Business",
     "ENGR": "Engineering", "EEJ": "Education_Human_Services", "EXPL": None,
 }
-COMPETITORS = ["U_of_U", "UVU", "Weber_State", "SLCC", "Snow_College"]
-FOUR_YEAR = {"U_of_U", "UVU", "Weber_State"}
+# Q6: the transfer alternative a continuing student sees is the cheapest of these 4-year Utah publics
+TRANSFER_INSTITUTIONS = ["U_of_U", "UVU", "Weber_State"]
 INSTITUTION_NAMES = {
     "USU_Logan": "USU Logan", "U_of_U": "University of Utah", "UVU": "Utah Valley University",
-    "Weber_State": "Weber State University", "SLCC": "Salt Lake Community College",
-    "Snow_College": "Snow College",
+    "Weber_State": "Weber State University",
 }
 
-TRAITS = ["debt_aversion", "certainty_sensitivity", "program_fit_priority",
-          "fairness_sensitivity", "usu_affinity"]
+# v5.3: program_fit_priority and usu_affinity were replaced by credit_efficiency and planning_stress so the attitude
+# items measure policy trade-offs (credits beyond graduation needs, minors / double majors, planning stress), not
+# attachment to USU.
+TRAITS = ["debt_aversion", "certainty_sensitivity", "fairness_sensitivity",
+          "credit_efficiency", "planning_stress"]
+PROGRAM_STRUCTURES = ["major_only", "major_plus_minor", "double_major"]
 
 # ---------------------------------------------------------------- zero-leakage partition
-AUDIT_ONLY_DEMOGRAPHICS = ["sex", "race_ethnicity", "first_generation_status"]
+AUDIT_ONLY_DEMOGRAPHICS = ["sex", "race_ethnicity", "first_generation_status", "age_band"]
 INFERENCE_ATTRIBUTES = ["simulation_config", "academic_and_school_context", "financial_aid_and_billing",
-                        "household_financing", "competing_options", "latent_traits", "decision_options"]
+                        "household_financing", "latent_traits", "decision_options"]
 
-# ---------------------------------------------------------------- output enums (v5.1.1 = v5.1 + T10 Q1-Q3)
-PRIMARY_DECISIONS_S1 = ["return_or_enroll_baseline_credits", "return_or_enroll_drop_one_course_or_12cr",
-                        "return_drop_below_full_time", "transfer_or_stopout_continuing"]
-PRIMARY_DECISIONS_S2 = ["return_or_enroll_baseline_credits", "return_or_enroll_drop_one_course_or_12cr",
-                        "switch_to_competing_utah_college", "planned_deferral_non_price",
-                        "decline_price_out_no_college"]
+# ---------------------------------------------------------------- output enums (v5.2+ = v5.1.1 for Sample 1 only)
+# Code names are kept from the v5.1 spec; "..._or_12cr" is the spec's name for the drop-one-course load.
+SAMPLE_ID = "sample1_continuing_ug"
+PRIMARY_DECISIONS = ["return_or_enroll_baseline_credits", "return_or_enroll_drop_one_course_or_12cr",
+                     "return_drop_below_full_time", "transfer_or_stopout_continuing"]
+BINDING_CONSTRAINTS = ["none_affordable_and_preferred", "tuition_increase_breached_budget",
+                       "competitor_net_price_or_commute_advantage", "one_year_award_certainty_risk",
+                       "unconditional_preference_for_competitor", "academic_timing", "work_schedule"]
 LOGAN_DECISIONS = {"return_or_enroll_baseline_credits", "return_or_enroll_drop_one_course_or_12cr",
                    "return_drop_below_full_time"}
 

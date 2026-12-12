@@ -14,10 +14,11 @@ from question_bank import construct_map, reverse_ids
 
 LEAK_PATTERNS = [r"\bsex\b", r"\bgender\b", r"\bfemale\b", r"\bmale\b", r"\brace\b", r"\bethnicity\b", r"race_ethnicity",
                  r"\bhispanic", r"\blatin[oax]\b", r"\bwhite\b", r"\bblack\b", r"\basian\b", r"\baian\b", r"\bnhpi\b",
-                 r"two_or_more", r"first[_ -]gen", r"first_generation_status"]
+                 r"two_or_more", r"first[_ -]gen", r"first_generation_status", r"age_band", r"25_plus", r"under_25",
+                 r"nonresident_international"]
 _LEAK = re.compile("|".join(LEAK_PATTERNS), re.I)
 TRADEOFF_WORDS = re.compile(r"credit|course|prereq|graduat|drop|transfer|stop|defer|mission|commute|program|award|"
-                            r"scholarship|waiver|grant|U of U|Utah|UVU|Weber|SLCC|Salt Lake|Snow|Logan|work|loan|borrow", re.I)
+                            r"scholarship|waiver|grant|U of U|Utah|UVU|Weber|Logan|work|loan|borrow", re.I)
 _NUM = re.compile(r"\$?\s?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?")
 
 

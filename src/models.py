@@ -1,4 +1,6 @@
-"""Step 7 — output validation (Pydantic + v5.1.1 JSON schema + economic/toggle fidelity) and table writers.
+"""Step 7 — output validation (Pydantic + v5.2 JSON schema + economic/toggle fidelity) and table writers.
+
+Undergraduates (Sample 1) only: any other sample_id is a parse_error (schema const) or rejected outright.
 
 validate_response() returns (parsed_or_None, [(error_type, detail), ...]) where error_type is one of
 the 3-tier taxonomy: api_error | parse_error | billing_or_toggle_violation.
@@ -12,10 +14,9 @@ import jsonschema
 import pandas as pd
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from canonical_schema import (ALL_Q_IDS, GPT, PRIMARY_DECISIONS_S1, PRIMARY_DECISIONS_S2, SCHEMAS,
-                              atomic_write_csv)
+from canonical_schema import ALL_Q_IDS, BINDING_CONSTRAINTS, GPT, PRIMARY_DECISIONS, SAMPLE_ID, SCHEMAS, atomic_write_csv
 
-OUTPUT_SCHEMA = json.load(open(SCHEMAS / "usu_v5_1_1_output.schema.json", encoding="utf-8"))
+OUTPUT_SCHEMA = json.load(open(SCHEMAS / "usu_v5_3_output.schema.json", encoding="utf-8"))
 _VALIDATOR = jsonschema.Draft202012Validator(OUTPUT_SCHEMA)
 
 
@@ -31,7 +32,6 @@ class DecisionBlock(BaseModel):
     primary_absorber: str
     secondary_absorber: str
     binding_constraint: str
-    parent_student_conflict_occurred: bool
     preferred_model: Literal["Current_Schedule", "Model_A_Per_Credit", "Model_B_Pooled_Plateau"]
 
 
@@ -45,20 +45,19 @@ class SimOutput(BaseModel):
     attitudes_and_items: dict[str, int]
 
 
-def expected_decision(sample_s1: bool, opt: dict) -> str:
+def expected_decision(opt: dict) -> str:
     oid = opt["option_id"]
-    if sample_s1:
-        if oid == "USU_BASELINE":
-            return "return_or_enroll_baseline_credits"
-        if oid == "USU_MINUS1":
-            return opt["decision_code_if_chosen"]
-        return "transfer_or_stopout_continuing"
-    return {"USU_15": "return_or_enroll_baseline_credits", "USU_12": "return_or_enroll_drop_one_course_or_12cr",
-            "DEFER": "planned_deferral_non_price", "NO_COLLEGE": "decline_price_out_no_college"}.get(oid, "switch_to_competing_utah_college")
+    if oid == "USU_BASELINE":
+        return "return_or_enroll_baseline_credits"
+    if oid == "USU_MINUS1":
+        return opt["decision_code_if_chosen"]
+    return "transfer_or_stopout_continuing"
 
 
 def validate_response(text: str, ledger: dict):
     errs: list[tuple[str, str]] = []
+    if ledger.get("sample_id") != SAMPLE_ID:
+        raise ValueError(f"{ledger.get('synthetic_id')}: only {SAMPLE_ID} ledgers are supported, got {ledger.get('sample_id')!r}")
     try:
         obj = json.loads(text)
     except (json.JSONDecodeError, TypeError) as e:
@@ -71,7 +70,6 @@ def validate_response(text: str, ledger: dict):
     except ValidationError as e:
         return None, [("parse_error", str(e)[:500])]
     db = out.decision_block
-    s1 = ledger["sample_id"] == "sample1_continuing_ug"
     for k, v in [("synthetic_id", ledger["synthetic_id"]), ("sample_id", ledger["sample_id"]),
                  ("scenario_id", ledger["simulation_config"]["scenario_id"])]:
         if getattr(out, k) != v:
@@ -87,23 +85,24 @@ def validate_response(text: str, ledger: dict):
     # --- option / decision coherence
     opts = {o["option_id"]: o for o in ledger["decision_options"]}
     opt = opts.get(db.chosen_option_id)
-    allowed = PRIMARY_DECISIONS_S1 if s1 else PRIMARY_DECISIONS_S2
-    if db.primary_decision not in allowed:
-        errs.append(("billing_or_toggle_violation", f"primary_decision {db.primary_decision} not allowed for this sample"))
+    if db.primary_decision not in PRIMARY_DECISIONS:
+        errs.append(("billing_or_toggle_violation", f"primary_decision {db.primary_decision} not allowed"))
+    if db.binding_constraint not in BINDING_CONSTRAINTS:
+        errs.append(("billing_or_toggle_violation", f"binding_constraint {db.binding_constraint} not allowed"))
     if opt is None:
         errs.append(("billing_or_toggle_violation", f"chosen_option_id {db.chosen_option_id!r} not among {list(opts)}"))
     else:
-        if db.primary_decision != expected_decision(s1, opt):
-            errs.append(("billing_or_toggle_violation", f"{db.chosen_option_id} requires primary_decision {expected_decision(s1, opt)}"))
+        if db.primary_decision != expected_decision(opt):
+            errs.append(("billing_or_toggle_violation", f"{db.chosen_option_id} requires primary_decision {expected_decision(opt)}"))
         if db.returns_or_enrolls_usu_logan != bool(opt["logan"]):
             errs.append(("billing_or_toggle_violation", "returns_or_enrolls_usu_logan inconsistent with chosen option"))
         if db.planned_registered_credits != int(opt["credits"]):
             errs.append(("billing_or_toggle_violation", f"planned_registered_credits must be {opt['credits']} for {db.chosen_option_id}"))
-        want_drop = db.chosen_option_id in ("USU_MINUS1", "USU_12")
+        want_drop = db.chosen_option_id == "USU_MINUS1"
         if db.dropped_one_course_or_15to12 != want_drop:
             errs.append(("billing_or_toggle_violation", f"dropped_one_course_or_15to12 must be {str(want_drop).lower()}"))
         gd = opt.get("graduation_delay_semesters", "absent")
-        if s1 and isinstance(gd, int) and db.graduation_delay_semesters != gd:
+        if isinstance(gd, int) and db.graduation_delay_semesters != gd:
             errs.append(("billing_or_toggle_violation", f"graduation_delay_semesters must be {gd} for {db.chosen_option_id}"))
         if opt["logan"] and db.primary_absorber == "not_applicable_declined":
             errs.append(("billing_or_toggle_violation", "Logan choice cannot use not_applicable_declined"))
@@ -113,13 +112,6 @@ def validate_response(text: str, ledger: dict):
             errs.append(("billing_or_toggle_violation", "student_retains_windfall requires a bill decrease (delta < 0)"))
         if opt["logan"] and db.primary_absorber == "no_change_not_applicable" and abs(delta) >= 0.005:
             errs.append(("billing_or_toggle_violation", f"no_change_not_applicable requires a $0 change (delta is {delta})"))
-        if db.chosen_option_id == "NO_COLLEGE":
-            feasible = [o for o in ledger["decision_options"] if o.get("total_price_annual_usd") is not None
-                        and o.get("shortfall_vs_family_plus_borrowing_annual_usd", 1) == 0]
-            if feasible:
-                errs.append(("billing_or_toggle_violation", f"price-out invalid: {feasible[0]['option_id']} fits household financing"))
-        if db.chosen_option_id == "DEFER" and db.binding_constraint != "planned_non_price_deferral":
-            errs.append(("billing_or_toggle_violation", "DEFER requires binding_constraint planned_non_price_deferral"))
 
     # --- toggles and ceilings
     tg = ledger["simulation_config"]["toggles"]
@@ -130,16 +122,13 @@ def validate_response(text: str, ledger: dict):
         errs.append(("billing_or_toggle_violation", "borrowing ceiling is $0"))
     if db.secondary_absorber != "none" and db.secondary_absorber == db.primary_absorber:
         errs.append(("billing_or_toggle_violation", "secondary absorber must differ from primary"))
-    if s1 and db.parent_student_conflict_occurred:
-        errs.append(("billing_or_toggle_violation", "parent_student_conflict_occurred is structurally false for Sample 1"))
     return (obj if not errs else None), errs
 
 
 # ------------------------------------------------------------------------------ tables
 DECISION_COLS = ["effective_delta_usd_confirmed", "returns_or_enrolls_usu_logan", "primary_decision", "chosen_option_id",
                  "planned_registered_credits", "dropped_one_course_or_15to12", "graduation_delay_semesters",
-                 "primary_absorber", "secondary_absorber", "binding_constraint", "parent_student_conflict_occurred",
-                 "preferred_model"]
+                 "primary_absorber", "secondary_absorber", "binding_constraint", "preferred_model"]
 
 
 def write_tables(raw_records: list[dict], tag: str, out_dir=GPT) -> tuple[pd.DataFrame, pd.DataFrame]:

@@ -1,9 +1,9 @@
 {
- "schema_version": "5.1.1",
+ "schema_version": "5.3.0",
  "run_tag": "micro",
- "created_utc": "2026-12-06T01:44:41+00:00",
- "git_commit": "c3ddb7a",
- "config_sha256": "ff8e4053aa3016c4",
+ "created_utc": "2026-12-12T00:00:51+00:00",
+ "git_commit": "8c0884d",
+ "config_sha256": "21b4cf9dd050cdb0",
  "ledger": "data/billing/scenario_ledgers.jsonl",
  "model_id": "gpt-6-luna",
  "scenarios_selected": 12,
@@ -14,9 +14,9 @@
   "failed": 0,
   "skipped_tokens": 0,
   "first_try_ok": 12,
-  "prompt_tokens": 41005,
-  "completion_tokens": 17695,
-  "reasoning_tokens": 12509,
+  "prompt_tokens": 39228,
+  "completion_tokens": 22215,
+  "reasoning_tokens": 17191,
   "calls": 12
  },
  "effective_call_params": {
@@ -30,14 +30,14 @@
   "temperature": "api_default_1 (configured 0.2/0.4 not sent: unsupported by model)"
  },
  "attitude_noise_applied": true,
- "est_cost_usd_this_session": 0.0129,
+ "est_cost_usd_this_session": 0.015,
  "pricing_note": "per-token prices from config.yaml (gpt-6-luna prices are unverified aggregator figures)",
- "elapsed_sec_this_session": 35.5,
+ "elapsed_sec_this_session": 41.8,
  "config_snapshot": {
   "project": {
    "name": "usu_logan_tuition_redesign_v5_1",
    "policy_horizon": "Fall 2027",
-   "schema_version": "5.1.1"
+   "schema_version": "5.3.0"
   },
   "seeds": {
    "sample_seed": 42,
@@ -45,7 +45,7 @@
    "profile_seed": 123
   },
   "sampling": {
-   "sample1_n_per_college": 150,
+   "sample1_total_n": 1000,
    "sample1_colleges": [
     "CAS",
     "QCANR",
@@ -54,10 +54,6 @@
     "EEJ",
     "EXPL"
    ],
-   "sample2_n_per_school": 100,
-   "sample2_num_schools": 10,
-   "pilot_mode": false,
-   "pilot_seniors_total": 100,
    "include_archetypes_a1_a6": true,
    "include_nonresident_extension": false
   },
@@ -78,8 +74,6 @@
   },
   "billing": {
    "housing_usu_logan_yr": 9746,
-   "at_home_living_cost_yr": 4860,
-   "commute_max_minutes": 45,
    "minus_one_course_credits": 3,
    "pay_floor_credits": 9,
    "pell": {
@@ -87,7 +81,6 @@
     "max_award_2026_27": 7395,
     "min_award_2026_27": 740,
     "recipient_share_s1": 0.3715,
-    "recipient_share_s2": 0.2687,
     "max_award_share_of_recipients": 0.5,
     "full_time_credits": 12,
     "tiebreak_seed_offset": 7

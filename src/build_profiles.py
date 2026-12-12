@@ -1,10 +1,11 @@
-"""Step 5A — stratified dual-sample profile assembly (PROFILE_SEED).
+"""Step 5A — stratified Sample 1 profile assembly (PROFILE_SEED). Undergraduates only.
 
-Sample 1: 150 eligible continuing undergraduates per 2025 college (6 strata, G11). Candidates whose
-expected graduation term precedes Fall 2027 are excluded and replaced (logged).
-Sample 2: 100 Logan-admitted Utah seniors with offers (incl. $0) per feeder school; household
-budgets depend on household income only, never on school affluence.
-A1-A6 deterministic archetypes are appended verbatim.
+Sample 1: 1,000 eligible continuing undergraduates allocated across the 6 2025 colleges (G11) by CDS 2025-26 J1
+degree shares (see generate_traits.allocation). Candidates whose expected graduation term precedes Fall 2027 are
+excluded and replaced (logged). v5.3 adds program_structure (major only / major + minor / double major; shares
+scenario_assumed), a CDS part-time credit band, and CDS time-to-degree (B4-B21) for the graduation term.
+A1-A6 deterministic archetypes are appended verbatim (program_structure = major_only).
+Also writes data/profiles/cds_conformance.csv: realized profile shares next to their CDS 2025-26 targets.
 Writes data/profiles/profiles.jsonl (canonical nested) and profiles.csv (flattened).
 """
 from __future__ import annotations
@@ -18,8 +19,13 @@ from scipy.stats import norm
 from canonical_schema import (PROFILES, RESEARCH, TRAITS, atomic_write_csv, atomic_write_jsonl, frozen,
                               load_config, read_csv_safe)
 
-TERMS = ["2027_SP", "2027_FA", "2028_SP", "2028_FA", "2029_SP", "2029_FA", "2030_SP", "2030_FA"]
-CLIFFS = [3.50, 3.60, 3.80, 3.95]
+TERMS = ["2027_SP", "2027_FA", "2028_SP", "2028_FA", "2029_SP", "2029_FA", "2030_SP", "2030_FA", "2031_SP", "2031_FA"]
+# semesters completed before Spring 2027 by class standing (scenario_assumed; +/-1 for off-cycle students)
+ELAPSED = {"Sophomore": (2, 3), "Junior": (4, 5), "Senior": (6, 7)}
+PART_TIME_EXTRA_SEMESTERS = 2   # scenario_assumed: a 9-11 credit load stretches time to degree
+COURSE_NAMES = {"required_prerequisite": "Required prerequisite in major (3 cr)", "elective": "Elective (3 cr)",
+                "gen_ed": "General education course (3 cr)", "minor_course": "Course for your minor (3 cr)",
+                "second_major_requirement": "Required course in your second major (3 cr)"}
 
 
 _DIFF = None
@@ -37,7 +43,7 @@ class Priors:
     def __init__(self):
         p = read_csv_safe(frozen("profile_priors"))
         s = read_csv_safe(frozen("supplement_priors"))
-        self.t = pd.concat([p.assign(src="T5_T6"), s.assign(src="supplement")], ignore_index=True)
+        self.t = pd.concat([p.assign(src="T5"), s.assign(src="supplement")], ignore_index=True)
         self.t["key"] = self.t["key"].astype(str)
         self.g = {k: g for k, g in self.t.groupby(["sample", "key", "variable"])}
         self._cat, self._q = {}, {}
@@ -74,23 +80,18 @@ def ordered_draw(z, cats, probs):
 
 
 # ------------------------------------------------------------------------------ shared pieces
-def household(rng, pr, sample, key_income, debt_tol):
-    if sample == "S1":
-        can = draw_quant(rng, *pr.quant("S1", "ALL", "family_can_pay_annual_usd"))
-        buf = draw_quant(rng, *pr.quant("S1", "ALL", "emergency_buffer_usd"))
-        wh_cat = None
-    else:
-        can = draw_quant(rng, *pr.quant("S2", key_income, "family_can_pay_annual_usd"))
-        buf = draw_quant(rng, *pr.quant("S2", key_income, "emergency_buffer_usd"))
-    mult = draw_quant(rng, *pr.quant(sample, "ALL", "family_willing_multiplier"), step=0)
-    borrow = draw_quant(rng, *pr.quant(sample, debt_tol, "student_willing_to_borrow_max_annual_usd"))
+def household(rng, pr, debt_tol):
+    can = draw_quant(rng, *pr.quant("S1", "ALL", "family_can_pay_annual_usd"))
+    buf = draw_quant(rng, *pr.quant("S1", "ALL", "emergency_buffer_usd"))
+    mult = draw_quant(rng, *pr.quant("S1", "ALL", "family_willing_multiplier"), step=0)
+    borrow = draw_quant(rng, *pr.quant("S1", debt_tol, "student_willing_to_borrow_max_annual_usd"))
     return {
         "family_can_pay_range_annual_usd": can,
         "family_willing_to_pay_range_annual_usd": float(round(can * mult / 100) * 100),
         "student_willing_to_borrow_max": borrow,
         "emergency_buffer_usd": buf,
-        "dependent_children": int(draw_cat(rng, *pr.cat(sample, "ALL", "dependent_children"))),
-        "primary_payer": draw_cat(rng, *pr.cat(sample, "ALL", "primary_payer")),
+        "dependent_children": int(draw_cat(rng, *pr.cat("S1", "ALL", "dependent_children"))),
+        "primary_payer": draw_cat(rng, *pr.cat("S1", "ALL", "primary_payer")),
     }
 
 
@@ -100,10 +101,7 @@ def work_hours(rng, cats, probs):
 
 
 def traits_block(row):
-    d = {t: row[t] for t in TRAITS}
-    d["unconditional_first_choice"] = bool(row["unconditional_first_choice"])
-    d["parent_hard_constraints"] = bool(row["parent_hard_constraints"])
-    return d
+    return {t: row[t] for t in TRAITS}
 
 
 def debt_tolerance(rng, lvl):
@@ -111,30 +109,34 @@ def debt_tolerance(rng, lvl):
 
 
 def demographics(rng, pr):
-    return {v: draw_cat(rng, *pr.cat("ALL", "ALL", v)) for v in ["sex", "race_ethnicity", "first_generation_status"]}
+    return {v: draw_cat(rng, *pr.cat("ALL", "ALL", v)) for v in ["sex", "race_ethnicity", "first_generation_status", "age_band"]}
+
+
+def credit_load(rng, pr, col, structure):
+    cats, probs = pr.cat("S1", col, "baseline_credits")
+    if structure != "major_only":
+        w = dict(zip(*pr.cat("S1", structure, "density_credit_load_weight")))
+        probs = np.asarray(probs) * np.array([w[c] for c in cats])
+    b = draw_cat(rng, cats, probs)
+    return {"9-11": lambda: int(rng.integers(9, 12)), "12": lambda: 12, "13-14": lambda: int(rng.integers(13, 15)),
+            "15": lambda: 15, "16+": lambda: int(rng.choice([16, 17, 18], p=[.6, .25, .15]))}[b]()
 
 
 # ------------------------------------------------------------------------------ Sample 1
 def s1_profile(rng, pr, awards, sid, col, tr, cfg):
+    structure = draw_cat(rng, *pr.cat("S1", "ALL", "program_structure"))
+    base = credit_load(rng, pr, col, structure)
     std_cats, std_p = pr.cat("S1", col, "class_standing")
-    order = ["Senior", "Junior", "Sophomore"]
-    std_p = [dict(zip(std_cats, std_p))[c] for c in order]
-    t_cats, t_p = pr.cat("S1", col, "terms_to_graduation")
-    rho = 0.8
+    ttd_cats, ttd_p = pr.cat("S1", col, "time_to_degree_semesters")
+    extra_p = 0.0 if structure == "major_only" else dict(zip(*pr.cat("S1", structure, "extra_semester_to_degree")))["yes"]
     while True:  # rejection loop: exclude pre-Fall 2027 graduates (G10)
-        z1 = rng.standard_normal()
-        z2 = rho * z1 + np.sqrt(1 - rho ** 2) * rng.standard_normal()
-        standing = ordered_draw(z1, order, std_p)
-        bucket = ordered_draw(z2, t_cats, t_p)
-        lo = {"<=2": 1, "3-4": 3, "5-6": 5, "7+": 7}[bucket]
-        terms = lo + int(rng.integers(0, 2))
+        standing = draw_cat(rng, std_cats, std_p)
+        ttd = int(draw_cat(rng, ttd_cats, ttd_p)) + int(rng.random() < extra_p) + (PART_TIME_EXTRA_SEMESTERS if base < 12 else 0)
+        terms = min(len(TERMS), ttd - int(rng.integers(ELAPSED[standing][0], ELAPSED[standing][1] + 1)))
         if terms >= 2:
             break
         s1_profile.excluded[col] = s1_profile.excluded.get(col, 0) + 1
     gt60 = standing in ("Junior", "Senior")
-    cr_bucket = draw_cat(rng, *pr.cat("S1", col, "baseline_credits"))
-    base = {"12": 12, "13-14": int(rng.integers(13, 15)), "15": 15,
-            "16+": int(rng.choice([16, 17, 18], p=[.6, .25, .15]))}[cr_bucket]
     # differential exposure (G8): all credits at the student's division rate
     prog, rate = None, 0.0
     cur = diff_table()
@@ -146,10 +148,11 @@ def s1_profile(rng, pr, awards, sid, col, tr, cfg):
     elif col == "QCANR" and draw_cat(rng, *pr.cat("S1", "QCANR", "differential_program")) == "laep" and gt60:
         prog, rate = "LAEP upper-division", float(cur[cur.college_id == "QCANR"].diff_rate_per_credit_usd.iloc[0])
     diff_credits = base if rate > 0 else 0
-    role = draw_cat(rng, *pr.cat("S1", standing, "marginal_course_role"))
-    delays = role == "required_prerequisite" and draw_cat(rng, *pr.cat("S1", "required_prerequisite", "delays_graduation")) == "yes"
-    names = {"required_prerequisite": "Required prerequisite in major (3 cr)", "elective": "Elective (3 cr)",
-             "gen_ed": "General education course (3 cr)"}
+    role = "standard" if structure == "major_only" else draw_cat(rng, *pr.cat("S1", structure, "program_course_role"))
+    if role == "standard":
+        role = draw_cat(rng, *pr.cat("S1", standing, "marginal_course_role"))
+    delays = role in ("required_prerequisite", "minor_course", "second_major_requirement") and \
+        draw_cat(rng, *pr.cat("S1", role, "delays_graduation")) == "yes"
     residency = draw_cat(rng, *pr.cat("S1", col, "residency"))
     aid_type = draw_cat(rng, *pr.cat("S1", col, "aid_type"))
     award_id = {"no_gift_aid": "RES_L5_NONE" if residency == "Resident" else "NR_NONE"}.get(aid_type)
@@ -161,7 +164,7 @@ def s1_profile(rng, pr, awards, sid, col, tr, cfg):
     debt_tol = debt_tolerance(rng, tr["debt_aversion"])
     wh = work_hours(rng, *pr.cat("S1", col, "work_hours_per_week"))
     shift = draw_cat(rng, *pr.cat("S1", "ALL", "shift_flexibility"))
-    hh = household(rng, pr, "S1", None, debt_tol)
+    hh = household(rng, pr, debt_tol)
     return {
         "synthetic_id": sid, "sample_id": "sample1_continuing_ug", "conditioning_arm": "full_conditioned",
         "data_provenance_tag": "scenario_assumed",
@@ -174,8 +177,9 @@ def s1_profile(rng, pr, awards, sid, col, tr, cfg):
             "humanities_subgroup_flag": bool(col == "CAS" and draw_cat(rng, *pr.cat("S1", "CAS", "humanities_subgroup")) == "yes"),
             "class_standing": standing, "completed_credits_over_60": gt60,
             "expected_graduation_term": TERMS[terms - 1], "terms_to_graduation_from_2027_SP": terms,
+            "program_structure": structure,
             "baseline_credits": base, "differential_program": prog, "differential_credits": diff_credits,
-            "marginal_course": {"name": names[role], "credits": 3, "role": role,
+            "marginal_course": {"name": COURSE_NAMES[role], "credits": 3, "role": role,
                                 "delays_prereq_or_graduation": bool(delays),
                                 "graduation_delay_semesters_if_dropped": 1 if delays else 0,
                                 "is_differential": diff_credits > 0}},
@@ -197,80 +201,6 @@ def s1_profile(rng, pr, awards, sid, col, tr, cfg):
 s1_profile.excluded = {}
 
 
-# ------------------------------------------------------------------------------ Sample 2
-def ladder(gpa, awards):
-    for aid in ["RES_L1_SCHOLAR", "RES_L2_MERIT", "RES_L3_LANDGRANT", "RES_L4_TRUSTEE", "RES_L5_NONE"]:
-        a = awards[aid]
-        if a["gpa_min"] - 1e-9 <= gpa <= a["gpa_max"] + 0.0099:
-            return aid
-    return "RES_L5_NONE"
-
-
-def draw_gpa(rng, pr):
-    cats, p = pr.cat("S2", "ALL", "cds_hs_gpa_bin_share_enrolled_first_year")
-    b = draw_cat(rng, cats, p)
-    if b == "4.00":
-        return 4.00
-    if b.startswith("<"):
-        return round(float(rng.uniform(0.5, 0.99)), 2)
-    lo, hi = (float(x) for x in b.split("-"))
-    return round(float(rng.uniform(lo, hi + 0.0099)) // 0.01 * 0.01, 2)
-
-
-def s2_profile(rng, pr, awards, sid, school, tr, cfg):
-    gpa = draw_gpa(rng, pr)
-    award_id = ladder(gpa, awards)
-    aw = awards[award_id]
-    ce_b = draw_cat(rng, *pr.cat("S2", school["school_id"], "concurrent_enrollment_credits"))
-    ce = {"0": 0, "1-11": int(rng.integers(1, 12)), "12-29": int(rng.integers(12, 30)), "30+": int(rng.integers(30, 46))}[ce_b]
-    income = draw_cat(rng, *pr.cat("S2", school["school_id"], "household_income_tier"))
-    college = draw_cat(rng, *pr.cat("S2", "ALL", "intended_college"))
-    cur = diff_table()
-    prog, rate = None, 0.0
-    if college in ("HSB", "EEJ", "ENGR"):
-        prog = f"{college} UG lower-division"
-        rate = float(cur[(cur.college_id == college) & cur.program.str.contains("lower")].diff_rate_per_credit_usd.iloc[0])
-    elif college == "CAS" and draw_cat(rng, *pr.cat("S2", "CAS", "differential_program")) == "arts_caine":
-        prog, rate = "Caine School of the Arts", float(cur[cur.college_id == "CAS"].diff_rate_per_credit_usd.iloc[0])
-    deferral = draw_cat(rng, *pr.cat("S2", school["school_id"], "deferral_status"))
-    debt_tol = debt_tolerance(rng, tr["debt_aversion"])
-    wh = work_hours(rng, *pr.cat("S2", "ALL", "work_hours_per_week"))
-    shift = draw_cat(rng, *pr.cat("S2", "ALL", "shift_flexibility"))
-    cap_draw = rng.random()
-    hh = household(rng, pr, "S2", income, debt_tol)
-    band = {"RES_L1_SCHOLAR": "Scholar 3.95-4.00", "RES_L2_MERIT": "Merit 3.80-3.94", "RES_L3_LANDGRANT": "Land Grant 3.60-3.79",
-            "RES_L4_TRUSTEE": "Trustee 3.50-3.59", "RES_L5_NONE": "No GPA-only award (<3.50)"}[award_id]
-    return {
-        "synthetic_id": sid, "sample_id": "sample2_utah_admit_senior", "conditioning_arm": "full_conditioned",
-        "data_provenance_tag": "scenario_assumed",
-        "simulation_config": {"toggles": {
-            "shift_flexibility": shift, "debt_tolerance": debt_tol, "transition_aid": "none",
-            "merit_waiver_cap": "capped_at_12_credits" if cap_draw < cfg["experiment"]["waiver_cap_share"] else "uncapped"}},
-        "academic_and_school_context": {
-            "school_id": school["school_id"], "school_name": school["name"], "region_stratum": school["region_stratum"],
-            "travel_time_to_logan_min": float(school["drive_time_to_logan_min"]),
-            "can_live_at_home": str(school["can_live_at_home_logan"]).lower() == "yes",
-            "school_admit_volume_tier": school["admit_volume_tier"],
-            "school_historical_yield_tier": school["historical_yield_tier"],
-            "district_affluence_tier": school["district_affluence_tier"],
-            "unweighted_hs_gpa": gpa, "gpa_scholarship_band": band,
-            "gpa_cliff_flag": any(abs(gpa - c) <= 0.03 + 1e-9 for c in CLIFFS),
-            "offer_provenance": "published_gpa_ladder", "degree_applicable_concurrent_credits": ce,
-            "intended_college": college, "differential_program": prog,
-            "baseline_credits": 15, "differential_credits": 15 if rate > 0 else 0,
-            "pre_existing_deferral_plan": deferral},
-        "financial_aid_and_billing": {
-            "billed_residency": "Resident", "aid_type": aw["aid_type"], "award_id": award_id,
-            "annual_or_sem_gift_aid_usd": float(aw["amount_usd_annual"]), "aid_pct": None,
-            "covered_fees": aw["covers"], "min_credits_for_renewal": aw.get("min_credits_for_renewal"),
-            "residency_establishment_allowed": False, "offer_certainty_type": aw["offer_certainty_type"],
-            "housing_and_food_usd": cfg["billing"]["housing_usu_logan_yr"],
-            "differential_rate_per_credit_usd": rate, "aid_provenance": aw["provenance"],
-            "household_income_tier": income},
-        "household_financing": {**hh, "work_hours_per_week": wh},
-    }
-
-
 # ------------------------------------------------------------------------------ main
 def clean(v):
     if isinstance(v, float) and np.isnan(v):
@@ -284,7 +214,7 @@ def clean(v):
 
 def assign_pell(profiles, cfg):
     """G23 post-pass (scenario_assumed). Profiles carry no SAI, so ability to pay is proxied by family_can_pay:
-    within each sample the lowest-capacity share (the CDS need-grant share) receives Pell. The lowest-capacity half of
+    within Sample 1 the lowest-capacity share (the CDS need-grant share) receives Pell. The lowest-capacity half of
     recipients receive the maximum award and the rest taper linearly to the minimum (rounded to $5). A separate seeded
     RNG breaks ties, so every pre-existing profile draw is unchanged. Archetypes A1-A6 are oracles: Pell = 0."""
     pc = cfg["billing"]["pell"]
@@ -294,20 +224,19 @@ def assign_pell(profiles, cfg):
     if not pc.get("enabled", False):
         return
     rng = np.random.default_rng(cfg["seeds"]["profile_seed"] + pc["tiebreak_seed_offset"])
-    for prefix, share in [("S1_", pc["recipient_share_s1"]), ("S2_", pc["recipient_share_s2"])]:
-        pool = [p for p in profiles if p["synthetic_id"].startswith(prefix)]
-        key = rng.random(len(pool))
-        order = sorted(range(len(pool)), key=lambda i: (pool[i]["household_financing"]["family_can_pay_range_annual_usd"], key[i]))
-        k = int(round(share * len(pool)))
-        n_max = int(round(pc["max_award_share_of_recipients"] * k))
-        hi, lo = float(pc["max_award_2026_27"]), float(pc["min_award_2026_27"])
-        for rank, i in enumerate(order[:k]):
-            if rank < n_max:
-                amt = hi
-            else:
-                frac = (rank - n_max) / max(1, k - n_max - 1)
-                amt = round((hi - frac * (hi - lo)) / 5) * 5
-            pool[i]["household_financing"]["pell_grant_annual_full_time_usd"] = float(amt)
+    pool = [p for p in profiles if p["synthetic_id"].startswith("S1_")]
+    key = rng.random(len(pool))
+    order = sorted(range(len(pool)), key=lambda i: (pool[i]["household_financing"]["family_can_pay_range_annual_usd"], key[i]))
+    k = int(round(pc["recipient_share_s1"] * len(pool)))
+    n_max = int(round(pc["max_award_share_of_recipients"] * k))
+    hi, lo = float(pc["max_award_2026_27"]), float(pc["min_award_2026_27"])
+    for rank, i in enumerate(order[:k]):
+        if rank < n_max:
+            amt = hi
+        else:
+            frac = (rank - n_max) / max(1, k - n_max - 1)
+            amt = round((hi - frac * (hi - lo)) / 5) * 5
+        pool[i]["household_financing"]["pell_grant_annual_full_time_usd"] = float(amt)
 
 
 def main() -> None:
@@ -319,14 +248,12 @@ def main() -> None:
     awards["NR_NONE"] = {"aid_type": "no_gift_aid", "covers": "tuition", "offer_certainty_type": "one_year_conditional",
                          "provenance": "empirically_verified"}
     traits = read_csv_safe(PROFILES / "latent_traits.csv").set_index("synthetic_id")
-    schools = read_csv_safe(frozen("s2_schools")).set_index("school_id", drop=False)
+    if set(traits["sample"]) != {"S1"}:
+        raise ValueError(f"latent_traits.csv must hold Sample 1 only, got {sorted(set(traits['sample']))}")
 
     profiles = []
     for sid, row in traits.iterrows():
-        if row["sample"] == "S1":
-            p = s1_profile(rng, pr, awards, sid, row["stratum"], row, cfg)
-        else:
-            p = s2_profile(rng, pr, awards, sid, schools.loc[row["stratum"]], row, cfg)
+        p = s1_profile(rng, pr, awards, sid, row["stratum"], row, cfg)
         p["latent_traits"] = traits_block(row)
         p["audit_only_demographics"] = demographics(rng, pr)
         profiles.append(p)
@@ -337,6 +264,7 @@ def main() -> None:
             a["simulation_config"] = {"toggles": a["simulation_config"]["toggles"]}
             a["academic_and_school_context"]["differential_program"] = "HSB UG upper-division" if a["academic_and_school_context"]["differential_credits"] else None
             a["academic_and_school_context"]["marginal_course"]["is_differential"] = a["academic_and_school_context"]["differential_credits"] > 0
+            a["academic_and_school_context"].setdefault("program_structure", "major_only")
             if a["financial_aid_and_billing"]["award_id"] == "SCENARIO_PCT50":
                 a["financial_aid_and_billing"]["aid_pct"] = 0.5
             profiles.append(a)
@@ -347,7 +275,35 @@ def main() -> None:
     atomic_write_csv(flat, PROFILES / "profiles.csv")
     ex = pd.DataFrame([{"college": k, "excluded_pre_fall_2027_grads": v} for k, v in s1_profile.excluded.items()])
     atomic_write_csv(ex, PROFILES / "sample1_exclusions.csv")
+    atomic_write_csv(cds_conformance(profiles, pr), PROFILES / "cds_conformance.csv")
     print("profiles", len(profiles), "| S1 excluded pre-Fall-2027 candidates:", dict(s1_profile.excluded))
+
+
+def cds_conformance(profiles, pr):
+    """Realized Sample 1 shares next to the CDS 2025-26 figure each prior was anchored on (sampling noise only)."""
+    s1 = [p for p in profiles if p["synthetic_id"].startswith("S1_")]
+    n = len(s1)
+    share = lambda f: round(sum(1 for p in s1 if f(p)) / n, 4)
+    ac = lambda p: p["academic_and_school_context"]
+    fin = lambda p: p["financial_aid_and_billing"]
+    rows = [
+        ("out_of_state_billed (Nonresident + WUE)", share(lambda p: fin(p)["billed_residency"] != "Resident"), 0.30, "F1"),
+        ("part_time (baseline < 12 credits)", share(lambda p: ac(p)["baseline_credits"] < 12), round(3375 / 20236, 4), "B1"),
+        ("any institutional / non-need gift aid", share(lambda p: fin(p)["aid_type"] != "no_gift_aid"), round(9172 / 16218, 4), "H2 G + H2A N"),
+        ("Pell (need-based grant) recipients", share(lambda p: p["household_financing"]["pell_grant_annual_full_time_usd"] > 0), 0.3715, "H2 E"),
+        ("female (audit only)", share(lambda p: p["audit_only_demographics"]["sex"] == "female"), round(10842 / 20236, 4), "B1"),
+        ("white (audit only)", share(lambda p: p["audit_only_demographics"]["race_ethnicity"] == "white"), round(16366 / 20236, 4), "B2"),
+        ("age 25+ (audit only)", share(lambda p: p["audit_only_demographics"]["age_band"] == "25_plus"), 0.14, "F1"),
+        ("humanities flag within CAS", round(sum(1 for p in s1 if ac(p)["humanities_subgroup_flag"]) /
+                                             max(1, sum(1 for p in s1 if ac(p)["primary_college"] == "CAS")), 4), round(5 / 46, 4), "J1"),
+    ]
+    for col in ["CAS", "QCANR", "HSB", "ENGR", "EEJ", "EXPL"]:
+        tgt = dict(zip(*pr.cat("S1", "ALL", "college_share")))[col]
+        rows.append((f"college {col}", share(lambda p, c=col: ac(p)["primary_college"] == c), float(tgt), "J1 (EXPL assumed)"))
+    for st in ["major_only", "major_plus_minor", "double_major"]:
+        tgt = dict(zip(*pr.cat("S1", "ALL", "program_structure")))[st]
+        rows.append((f"program {st}", share(lambda p, s=st: ac(p)["program_structure"] == s), float(tgt), "scenario_assumed (no CDS count)"))
+    return pd.DataFrame(rows, columns=["measure", "profiles_share", "target", "cds_2025_26_item"]).assign(n=n)
 
 
 if __name__ == "__main__":

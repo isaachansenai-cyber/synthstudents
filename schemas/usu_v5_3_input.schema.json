@@ -1,0 +1,265 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "USU_V5_3_Simulation_Input_Sample1_Undergraduate",
+ "type": "object",
+ "required": [
+  "synthetic_id",
+  "sample_id",
+  "conditioning_arm",
+  "data_provenance_tag",
+  "simulation_config",
+  "academic_and_school_context",
+  "financial_aid_and_billing",
+  "household_financing",
+  "latent_traits",
+  "audit_only_demographics",
+  "decision_options"
+ ],
+ "properties": {
+  "synthetic_id": {
+   "type": "string",
+   "pattern": "^(S1_[A-Z0-9]+_[0-9]{4}|A[1-6])$"
+  },
+  "sample_id": {
+   "const": "sample1_continuing_ug"
+  },
+  "conditioning_arm": {
+   "const": "full_conditioned"
+  },
+  "data_provenance_tag": {
+   "enum": [
+    "empirically_verified",
+    "scenario_assumed",
+    "deterministic_archetype"
+   ]
+  },
+  "simulation_config": {
+   "type": "object",
+   "required": [
+    "scenario_id",
+    "policy_model",
+    "offer_format",
+    "toggles"
+   ],
+   "properties": {
+    "scenario_id": {
+     "type": "string"
+    },
+    "policy_model": {
+     "enum": [
+      "Current_Schedule",
+      "Model_A_Per_Credit",
+      "Model_B_Pooled_Plateau"
+     ]
+    },
+    "offer_format": {
+     "enum": [
+      "original_letter",
+      "gao_standardized"
+     ]
+    },
+    "toggles": {
+     "type": "object",
+     "required": [
+      "shift_flexibility",
+      "debt_tolerance",
+      "transition_aid",
+      "merit_waiver_cap"
+     ],
+     "properties": {
+      "shift_flexibility": {
+       "enum": [
+        "fixed_shift",
+        "flexible_shift"
+       ]
+      },
+      "debt_tolerance": {
+       "enum": [
+        "debt_averse",
+        "credit_tolerant"
+       ]
+      },
+      "transition_aid": {
+       "enum": [
+        "none",
+        "hold_harmless_2yr_continuing"
+       ]
+      },
+      "merit_waiver_cap": {
+       "enum": [
+        "uncapped",
+        "capped_at_12_credits"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "academic_and_school_context": {
+   "type": "object",
+   "required": [
+    "baseline_credits",
+    "program_structure"
+   ],
+   "properties": {
+    "baseline_credits": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 21
+    },
+    "expected_graduation_term": {
+     "type": "string",
+     "pattern": "^(2027_FA|20(2[89]|3[0-9])_(SP|FA))$"
+    },
+    "program_structure": {
+     "enum": [
+      "major_only",
+      "major_plus_minor",
+      "double_major"
+     ]
+    }
+   }
+  },
+  "financial_aid_and_billing": {
+   "type": "object",
+   "required": [
+    "billed_residency",
+    "aid_type",
+    "billing_deterministic"
+   ],
+   "properties": {
+    "billed_residency": {
+     "enum": [
+      "Resident",
+      "Nonresident",
+      "WUE"
+     ]
+    },
+    "aid_type": {
+     "enum": [
+      "fixed_dollar",
+      "percentage_of_eligible_tuition",
+      "waiver",
+      "no_gift_aid"
+     ]
+    },
+    "billing_deterministic": {
+     "type": "object",
+     "required": [
+      "current_net_bill_baseline",
+      "active_net_bill_baseline",
+      "effective_delta_baseline_usd",
+      "active_net_bill_minus_one_course",
+      "savings_if_drop_one_course_usd",
+      "scenario_12cr_net_price",
+      "scenario_15cr_net_price"
+     ],
+     "properties": {
+      "current_net_bill_baseline": {
+       "type": "number"
+      },
+      "active_net_bill_baseline": {
+       "type": "number"
+      },
+      "effective_delta_baseline_usd": {
+       "type": "number"
+      },
+      "active_net_bill_minus_one_course": {
+       "type": "number"
+      },
+      "savings_if_drop_one_course_usd": {
+       "type": "number"
+      },
+      "scenario_12cr_net_price": {
+       "type": "number"
+      },
+      "scenario_15cr_net_price": {
+       "type": "number"
+      }
+     }
+    }
+   }
+  },
+  "household_financing": {
+   "type": "object",
+   "required": [
+    "family_can_pay_range_annual_usd",
+    "family_willing_to_pay_range_annual_usd",
+    "student_willing_to_borrow_max",
+    "work_hours_per_week",
+    "emergency_buffer_usd",
+    "dependent_children",
+    "primary_payer"
+   ]
+  },
+  "decision_options": {
+   "type": "array",
+   "minItems": 2,
+   "items": {
+    "type": "object",
+    "required": [
+     "option_id",
+     "logan",
+     "credits"
+    ]
+   }
+  },
+  "latent_traits": {
+   "type": "object",
+   "required": [
+    "debt_aversion",
+    "certainty_sensitivity",
+    "fairness_sensitivity",
+    "credit_efficiency",
+    "planning_stress"
+   ],
+   "properties": {
+    "debt_aversion": {
+     "enum": [
+      "LOW",
+      "MODERATE",
+      "HIGH"
+     ]
+    },
+    "certainty_sensitivity": {
+     "enum": [
+      "LOW",
+      "MODERATE",
+      "HIGH"
+     ]
+    },
+    "fairness_sensitivity": {
+     "enum": [
+      "LOW",
+      "MODERATE",
+      "HIGH"
+     ]
+    },
+    "credit_efficiency": {
+     "enum": [
+      "LOW",
+      "MODERATE",
+      "HIGH"
+     ]
+    },
+    "planning_stress": {
+     "enum": [
+      "LOW",
+      "MODERATE",
+      "HIGH"
+     ]
+    }
+   },
+   "additionalProperties": false
+  },
+  "audit_only_demographics": {
+   "type": "object",
+   "required": [
+    "sex",
+    "race_ethnicity",
+    "first_generation_status",
+    "age_band"
+   ]
+  }
+ }
+}

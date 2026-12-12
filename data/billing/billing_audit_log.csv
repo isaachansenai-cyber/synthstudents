@@ -1,22 +1,19 @@
 stage,item,decision,ref
 data_prep,Model_B Resident 12cr,4646.0 -> 5407.0,G1
 data_prep,Model_B WUE 12cr,6872.5 -> 8014.0,G1
+data_prep,CDS 2025-26 G1/G5,"Current_Schedule 12-credit tuition x2 = $8,272 resident / $25,717 nonresident, fees x2 = $793, housing $9,746: match",CDS
 data_prep,spec typical deltas (-164/+533),superseded by verified T1 bills (+113.58/+874.58 for no-differential student),R7 flag 2
 data_prep,Presidential aid_type,percentage_of_eligible_tuition -> waiver,G3
 data_prep,HH_01 hh_years=1 vs toggle '2yr',single Fall 2027 semester billed; years do not affect the ledger,G15
 data_prep,"U of U $10,480",tuition+fees (not COA); lower-division per-semester totals used for 12/15 cr,T4
 data_prep,Weber upper-division threshold,60+ completed credits (spec said >60),T4
-data_prep,SLCC nonresident,"verified $7,407 tuition/sem; flat-equivalent fallback not needed",T4
-data_prep,SLCC living cost,"no housing; away-from-home proxy = UVU not-with-parents $15,040",G13/Q5
-data_prep,HS09 Dixie HS,"kept; local options (Utah Tech, SUU) outside competitor set - flagged in reports",G14
-data_prep,S2 GPA prior,"CDS enrolled first-year distribution used for admits (selection bias, flagged)",G15
+data_prep,college allocation,"1,000 students by CDS 2025-26 J1 degree shares mapped to colleges; EXPL 8% assumed",CDS J1
+data_prep,CDS-anchored priors,"residency (F1), part-time share (B1), gift aid / need grant (H2, H2A), loans (H5), time to degree (B4-B21), humanities / Caine / LAEP shares (J1), sex (B1), race (B2), age (F1)",CDS
 data_prep,trait cutpoints,tertiles at z = +/-0.4307,G17
-data_prep,S1 trait mean shifts,"usu_affinity +0.3 SD, certainty_sensitivity -0.3 SD",G17
-data_prep,need-grant share,S1 uses 0.3715 (all FT UG); S2 uses 0.2687 (first-year),G20
+data_prep,S1 trait mean shifts,certainty_sensitivity -0.3 SD (usu_affinity retired in v5.3),G17
+data_prep,need-grant share,"S1 uses 0.3715 (all FT UG), not the first-year-only 0.2687",G20
 data_prep,Hemelt & Stange,compare paired change in P(planned credits > 12) among returners; tolerance 0.07-0.12,G18
-data_prep,competitor test/index-gated awards,GPA-only proxies per research_competitor_grant_rules.csv,G4
 billing_engine,Weber housing,"midpoint of $4,024-$9,572 room+board range = $6,798",T4
-billing_engine,Snow housing,"Ephraim housing midpoint $3,155 + meal plan A $1,598 = $4,753",T4
-billing_engine,SLCC/UVU away housing,"UVU not-with-parents $15,040 (SLCC has no housing)",G13/Q5
-billing_engine,at-home living cost,"$4,860/yr applied to every at-home option (Q5 consistency; supersedes G13 U of U $13,000 proxy)",Q5
-billing_engine,competitor award renewal,freshman awards only for S2; S1 transfer alternative has $0 grants,Q6
+billing_engine,UVU away housing,"UVU not-with-parents $15,040",Q5
+billing_engine,part-time transfer load,transfer alternative priced at a full-time 12-credit load even for 9-11 credit students (T4 has no part-time U of U / Weber rates),v5.3
+billing_engine,transfer grants,competitor freshman awards do not apply to continuing transfers; transfer alternative has $0 grants,Q6

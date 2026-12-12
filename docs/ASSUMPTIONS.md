@@ -7,6 +7,19 @@ It replaces the earlier `RESEARCH_OUTSTANDING.md`, which was the research reques
 pipeline. That file is still in git history (`git log --all -- RESEARCH_OUTSTANDING.md`). Every individual decision
 the data-preparation and billing steps take is also logged with its ID in `data/billing/billing_audit_log.csv`.
 
+**Scope.** The pipeline now simulates continuing USU Logan undergraduates only (Sample 1, 1,000 students plus the
+archetypes A1–A6). The spec's second sample, Logan-admitted Utah high-school seniors, was removed from the raw
+sources, frozen data, code, prompts, schemas (now version 5.2) and reports, together with the SLCC and Snow College
+data and the competitor freshman grant rules. Entries that applied only to seniors are kept below and marked
+*retired* so the IDs still resolve.
+
+**Schema 5.3 (2026-12-11).** Four changes:
+
+1. The USU Common Data Set 2025–26 (`data/research/raw/CDS2025-26.pdf`) is the primary anchor for profile priors (C1–C9 below).
+2. Profiles carry a program structure (P1–P3).
+3. The attitude constructs were replaced (Q9–Q10).
+4. The sample grew to 1,000 students, allocated by CDS degree shares (C6).
+
 **Provenance labels.** Every input row carries `empirically_verified` (a primary source: USU, USHE or institution
 pages, the Common Data Set, or a peer-reviewed paper), `scenario_assumed` (authored or estimated where no source
 exists) or `deterministic_archetype` (the hand-checked test profiles A1–A6). Results that depend on
@@ -24,15 +37,15 @@ freezes them to `data/profiles/*_frozen_v1.csv`.
 | R1 | USU tuition schedules: Current, Model A, Model B | Delivered (T1). Model B corrected (G1) | — |
 | R2 | USU aid rules and awards | Delivered (T2) | — |
 | R3 | Differential tuition and fees by college | Delivered (T3) | — |
-| R4 | Competitor prices (U of U, UVU, Weber State, SLCC, Snow) | Delivered (T4, T4b) | — |
+| R4 | Transfer-school prices (U of U, UVU, Weber State) | Delivered (T4, T4b). SLCC and Snow College removed with the senior sample | — |
 | R5 | Sample 1 frame and priors | Delivered (T5). Household priors assumed (G5, G7–G9) | Absolute levels |
-| R6 | Sample 2 feeder schools and priors | Delivered (T6). Household budgets assumed (G6) | Absolute levels |
+| R6 | Sample 2 feeder schools and priors | Retired: the senior sample (Sample 2) was removed; T6 sheets deleted from the priors workbook (now `T5_profile_priors.xlsx`) | — |
 | R7 | A1–A6 archetypes with expected bills | Delivered. Used as the billing oracle in the tests | — |
 | R8 | Latent-trait configuration | Correlations and binary traits delivered (T7). Cutpoints and anchor sentences authored (G17) | Attitude items |
 | R9 | Likert question bank | Delivered (T10): 15 items, 5 constructs, 1 reverse item each | — |
-| R10 | Calibration targets | Delivered (T8). Senior RCT dropped (G21) | Calibration report |
+| R10 | Calibration targets | Delivered (T8): the Hemelt & Stange targets. Senior-only targets (CDS GPA bins, first-year need-grant share, 2025 Senior RCT) removed | Calibration report |
 | R11 | Item-level Likert benchmarks | **Not available.** Mode 2 metrics, ACI and the regression step are skipped (Q7) | No external check on attitude distributions |
-| R12 | Weights (ODA headcounts, admit/yield) | **Not available.** Weighted campus and statewide totals are suppressed | All results are unweighted equal-group comparisons |
+| R12 | Weights (ODA college headcounts) | **Not available.** Weighted campus totals are suppressed | All results are unweighted equal-group comparisons |
 | R13 | Nonresident / WUE extension | Delivered (T9). Off by default (`include_nonresident_extension: false`) | Residents only |
 
 ## 2. Gaps and the defaults adopted (G)
@@ -42,26 +55,26 @@ freezes them to `data/profiles/*_frozen_v1.csv`.
 | G1 | Model B's published rows disagreed on where the plateau starts | Plateau 12–18 credits for every residency. Model B is only used in the optional secondary sweep and in the P1 wording | corrected |
 | G2 | USU housing: $9,746 (sourced 2025-26) vs. $9,874 (spec) | $9,746 | verified |
 | G3 | Presidential award listed as a percentage award | Treated as a waiver | corrected |
-| G4 | No ACT/SAT prior for index- or test-gated awards | Index awards excluded. Competitor test-gated tiers fall back to GPA-only proxies | scenario_assumed |
+| G4 | No ACT/SAT prior for index- or test-gated awards | Index awards excluded. (The competitor GPA-only grant proxies were senior-only and are retired) | scenario_assumed |
 | G5 | S1 household finances missing (family can/will pay, borrowing limit, savings, shift type, payer, dependants) | Authored priors in `data/research/supplement_scenario_assumed_priors.csv` | scenario_assumed |
-| G6 | S2 household budgets by income tier missing | Authored priors; budget depends on household income only, never on school affluence | scenario_assumed |
+| G6 | S2 household budgets by income tier missing | Retired: the senior sample (Sample 2) was removed | retired |
 | G7 | S1 marginal course type and whether dropping it delays graduation | Authored priors; a delay is 1 semester | scenario_assumed |
 | G8 | Differential-program exposure within a college | Authored shares (e.g. Caine Arts in CAS, LAEP in QCANR); all credits billed at the student's division rate | scenario_assumed |
 | G9 | Which merit tier a fixed-dollar holder has | Equal shares across the RES_L1–L4 tiers | scenario_assumed |
 | G10 | Reference term for excluding students who graduate before Fall 2027 | Counted from Spring 2027; such profiles are redrawn | decision |
-| G11 | Humanities as its own stratum or a flag | 6 strata (900 students); Humanities is a 25% flag inside CAS | decision |
-| G12 | Competitor program availability and credit acceptance | Availability from T4b (G22). Concurrent-enrollment credits are assumed accepted | scenario_assumed |
-| G13 | SLCC has no housing cost | Away-from-home proxy: UVU not-with-parents $15,040. At-home cost $4,860 for every at-home option (Q5) | scenario_assumed |
-| G14 | Dixie HS (St. George): nearby colleges are outside the competitor set | Kept and flagged; its competitors are 4–5 hours away | flagged |
-| G15 | S2 GPA prior is the CDS *enrolled* distribution, not admits | Used as is, flagged (selection bias) | flagged |
+| G11 | Humanities as its own stratum or a flag | 6 strata (1,000 students split by CDS J1, C6); Humanities is a flag inside CAS at 10.9% (CDS J1, C7; was an assumed 25%) | decision |
+| G12 | Transfer-school program availability and credit acceptance | Availability from T4b (G22). Transferred credits are assumed accepted; the degree-timing effect is shown as unknown | scenario_assumed |
+| G13 | Transfer-school housing | U of U $19,198; UVU not-with-parents $15,040; Weber State midpoint $6,798 (all away from home). The SLCC proxy and the at-home cost were senior-only and are retired | scenario_assumed |
+| G14 | Dixie HS (St. George): nearby colleges are outside the competitor set | Retired: the senior sample (Sample 2) was removed | retired |
+| G15 | S2 GPA prior is the CDS *enrolled* distribution, not admits | Retired: the senior sample (Sample 2) was removed. (The HH_01 audit-log entry that also cites G15 still applies) | retired |
 | G16 | Question bank missing | Resolved by T10 | resolved |
-| G17 | Trait cutpoints and anchor sentences missing | Tertiles at z = ±0.4307. Authored anchors, which must not paraphrase the items. S1 shifts: USU affinity +0.3 SD, certainty sensitivity −0.3 SD | scenario_assumed |
+| G17 | Trait cutpoints and anchor sentences missing | Tertiles at z = ±0.4307. Authored anchors, which must not paraphrase the items. S1 shift: certainty sensitivity −0.3 SD (the USU-affinity shift was retired with the trait in 5.3) | scenario_assumed |
 | G18 | Hemelt & Stange measure an institution-level change, not an individual 15→12 drop | Compared with the paired change in P(planned credits > 12) among returners; tolerance 0.07–0.12 | decision |
-| G19 | The CDS GPA calibration is circular (the prior is the CDS distribution) | Reported as diagnostic only | decision |
-| G20 | Need-grant share differs for first-years vs. all full-time | S1 uses 0.3715 (all full-time); S2 uses 0.2687 (first-year) | verified |
-| G21 | "2025 Senior RCT" could not be found | Dropped as a target; kept only as the rule that bill formatting creates no money | decision |
-| G22 | Program availability marked "partial" | 2-year college = available (transfer pathway); 4-year = not available; EXPL available everywhere | decision |
-| G23 | No need-based grants in household budgets | Estimated federal Pell (2026-27 max $7,395, min $740) for the lowest-capacity share of each sample, at the CDS need-grant shares. Prorated below 12 credits. Reduces "uncovered" amounts only, not bill changes. Archetypes get $0. Ignores lifetime limits and SAI detail | scenario_assumed |
+| G19 | The CDS GPA calibration is circular (the prior is the CDS distribution) | Retired: the senior sample (Sample 2) was removed; the GPA-bin targets are deleted | retired |
+| G20 | Need-grant share differs for first-years vs. all full-time | Undergraduates use 0.3715 (all full-time); the first-year 0.2687 share is no longer used | verified |
+| G21 | "2025 Senior RCT" could not be found | Retired: the senior sample (Sample 2) was removed; the target is deleted. The rule that bill formatting creates no money remains (FORMAT_CLARITY_NO_LIFT) | retired |
+| G22 | Program availability marked "partial" | Not available (all remaining transfer schools are 4-year; a minor is not a program). EXPL is available everywhere | decision |
+| G23 | No need-based grants in household budgets | Estimated federal Pell (2026-27 max $7,395, min $740) for the lowest-capacity 37.15% of undergraduates (CDS all-full-time need-grant share). Prorated below 12 credits. Reduces "uncovered" amounts only, not bill changes. Archetypes get $0. Ignores lifetime limits and SAI detail | scenario_assumed |
 | G24 | Attitude answers too clean (α 0.95–1.00) | Seeded answering style (none 55% / acquiescent 15% / extreme 15% / midpoint 15%) plus item drifts (20% of items, 10% of those ±2), identical under both rules. Style types from the response-style literature; prevalences and sizes assumed. Causes the 17-row ceiling-gate failure in the full run | scenario_assumed |
 
 ## 3. Instrument decisions (Q, from the T10 question bank)
@@ -71,28 +84,50 @@ freezes them to `data/profiles/*_frozen_v1.csv`.
 | Q1 | No absorber code for a $0 change | Added `no_change_not_applicable` |
 | Q2 | Graduation delay required even when unknown | `null` allowed when the option says the timing effect is unknown; nulls are excluded from delay estimates |
 | Q3 | No constraint code for a prerequisite or fixed work shift | Added `academic_timing` and `work_schedule` |
-| Q4 | Unknown family preferences | S2 profiles always carry the parent-constraint trait, so the field stays required |
+| Q4 | Unknown family preferences | Retired: the senior sample (Sample 2) was removed, along with the parent-constraint trait and `parent_student_conflict_occurred` |
 | Q5 | Costs must be comparable across options | The billing engine supplies every option's bill and total price for the same period and housing treatment; the model never does arithmetic |
-| Q6 | Which transfer option a continuing student sees | One: the lowest-cost 4-year competitor that offers the student's program, with $0 competitor grants |
+| Q6 | Which transfer option a continuing student sees | One: the lowest-cost of U of U, UVU and Weber State that offers the student's program, with $0 grants |
 | Q7 | No item-level target distributions | Mode 2 metrics are skipped; the verify gates (positive-item mean, variance, coherence) are the distribution checks |
 | Q8 | Anchors and cutpoints still missing after T10 | See G17 |
+
+| Q9 | Items must not measure attachment to USU (user request 2026-12-11) | USU affinity, program-fit priority and the "unconditional first choice" flag were retired. `data_prep.py` refuses any item mentioning USU, Logan, attachment, belonging or community. System rule 3 now cites switching costs, not reluctance to leave USU |
+| Q10 | Items should cover the policy's trade-offs, K = 15 | 5 constructs × 3 items, 1 reverse each, framed "Under this tuition rule, …" so the paired arms measure attitude change. New constructs: **credit efficiency** (register only for the credits needed to graduate; still take classes outside requirements [reverse]; less likely to add or keep a minor or second major) and **planning stress** (planning feels stressful; plan without worrying about each class's cost [reverse]; worry whether each class is worth its cost). Correlations with the other traits are assumed (T7). Micro gate u4: positive-item mean 3.39, all reverse items negative |
 
 ## 4. Design decisions (D)
 
 | ID | Decision | As built |
 |---|---|---|
 | D1 | Include Pell and Utah state aid in bills? | Pell is now estimated outside the bill (G23). Utah state aid is not modelled. Bills include institutional gift aid only |
-| D2 | How the four toggles are assigned | Drawn per profile and held fixed across both rules. S1: hold-harmless and the waiver cap 50/50 (S2 seniors get no hold-harmless). Shift flexibility from the priors; debt tolerance follows the person's debt-aversion trait |
-| D3 | Do the attitude constructs equal the five latent traits? | Yes |
-| D4 | Layout of the user prompt | Shared card plus a sample-specific decision section (from T10) |
-| D5 | Sex-dependent deferral priors? | No. A sex-independent deferral prior keeps demographics out of the decisions |
+| D2 | How the four toggles are assigned | Drawn per profile and held fixed across both rules. Hold-harmless and the waiver cap 50/50. Shift flexibility from the priors; debt tolerance follows the person's debt-aversion trait |
+| D3 | Do the attitude constructs equal the five latent traits? | Yes. Since 5.3: debt aversion, certainty sensitivity, fairness sensitivity, credit efficiency, planning stress |
+| D4 | Layout of the user prompt | Shared card plus the undergraduate decision section U1–U6 (from T10) |
+| D5 | Sex-dependent deferral priors? | Retired: the senior sample (Sample 2) was removed (deferral applied only to seniors) |
 | D6 | Where to run | Linux, cross-platform Python, 4 concurrent API calls |
 | D7 | OpenAI access | Resolved. The key is injected by the sandbox proxy (never stored in the repo); the model is gpt-6-luna |
 
+## 4b. CDS 2025-26 anchoring (C) and program structure (P), schema 5.3
+
+| ID | Prior | CDS item | Value | Status |
+|---|---|---|---|---|
+| C1 | Residency | F1: 30% of undergraduates from out of state | Resident 0.70; Nonresident 0.2333 / WUE 0.0667 (14:4 split kept from the old placeholder) | total verified, split assumed. F1 counts origin, so students who later became Utah residents still count as out-of-state; billed nonresident share may be overstated |
+| C2 | Part-time load | B1: 3,375 / 20,236 degree-seeking part-time | New 9–11 credit band at 0.1668; full-time buckets rescaled. Part-time adds 2 semesters to time to degree (assumed); its baseline option is flagged for award-renewal risk when 2 × load < 24 | verified share, band and extra semesters assumed |
+| C3 | Gift aid / need grant | H2 G + H2A N: (3,931 + 5,241) / 16,218; H2 E: 6,025 / 16,218 | Any gift aid 0.5655 (fixed : percentage : waiver kept at 36:3:3); need grant 0.3715 (Pell share, unchanged) | total verified, split assumed |
+| C4 | Borrowing | H5: 35% of the 2025 bachelor's class borrowed; H2 M: average need-based loan $4,338 | has_student_loan 0.35 (descriptive); credit-tolerant borrowing ceiling median $4,300 (p10/p90 assumed) | verified |
+| C5 | Time to degree | B4–B21, fall 2019 cohort: 995 / 535 / 337 graduated in 4 / 5 / 6 years | 8 / 10 / 12 semesters at 0.533 / 0.287 / 0.180. Replaces the placeholder terms-to-graduation buckets and the class-standing copula | verified; elapsed semesters by standing assumed |
+| C6 | College mix (1,000 students) | J1 bachelor's degrees by CIP (majors incl. 2nd majors; rounded) | CAS 46, EEJ 25, HSB 13, ENGR 10, QCANR 4 (of 98 rounded points) × 0.92, EXPL 0.08 → 432 / 235 / 122 / 94 / 37 / 80 | shares verified; CIP-to-college mapping and EXPL share assumed. QCANR is small (37) |
+| C7 | Humanities, Caine arts, LAEP | J1 | Humanities 5/46 = 0.109 and arts 3/46 = 0.065 within CAS; LAEP 1/4 = 0.25 within QCANR | verified, coarse (1% rounding) |
+| C8 | Audit-only demographics | B1, B2, F1 | Female 0.5358; B2 race/ethnicity incl. nonresident international 0.53%; age 25+ 0.14 (new age_band field). First-generation status stays assumed (no CDS item) | verified |
+| C9 | Costs | G1 / G5 (2026-27) | Resident tuition $8,272, nonresident $25,717, fees $793, housing $9,746 already equal T1 × 2; `data_prep.py` now checks this | verified, no bill change |
+| P1 | Program structure shares | E1 lists double majors; J1 counts 2nd majors; no counts published | One major 0.65, major + minor 0.27, double major 0.08 | scenario_assumed |
+| P2 | What it changes | none | Marginal course is a minor course (35% of minors; delays graduation 30%) or a second-major requirement (40% of double majors; delays 60%); credit-load weights tilt heavier; +1 semester to degree for 20% of minors / 50% of double majors. Shown in the prompt as "program: …" | scenario_assumed |
+| P3 | Transfer pricing for part-time students | T4 lacks part-time U of U / Weber rates | The transfer option stays priced at a full-time 12-credit load | decision |
+
+Realized profile shares against each target are in `data/profiles/cds_conformance.csv` (all within ±0.03).
+
 ## 5. Open items that would most strengthen the results
 
-1. **Weights (R12).** ODA headcounts and admit/yield data would allow campus and statewide totals.
-2. **Household finances (G5, G6).** These drive absolute return and enrollment rates more than anything else. Survey or FAFSA-based distributions would make levels interpretable, not just differences.
+1. **Enrollment by college, class standing, minors and double majors (R12).** The CDS publishes degree shares only. ODA headcounts by college, standing and program structure would replace C6, the class-standing placeholder and P1.
+2. **Household finances (G5).** These drive absolute return and enrollment rates more than anything else. Survey or FAFSA-based distributions would make levels interpretable, not just differences.
 3. **Item benchmarks (R11).** A real distribution of answers to the 15 attitude items would enable the Mode 2 checks and a test of the answering-style assumptions (G24).
 4. **Model B pricing.** P1 asks about Model B without a bill. Running `--secondary-sweeps` prices it.
 5. **Multi-semester effects.** Hold-harmless expiry, credits earned and time to degree are not simulated.

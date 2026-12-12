@@ -4,9 +4,7 @@ Headline 1 (S1): change in return rate, Model_A_Per_Credit minus Current_Schedul
             graduates are excluded upstream; re-asserted here).
 Headline 2 (S1): change in planned credits among students who return under both rules, by baseline load, all four
             aid_type mechanics and college.
-Headline 3 (S2): change in the share choosing Logan by feeder school (overall only in pilot mode), with switching
-            shares to each Utah competitor, planned deferral and no college.
-All estimates are unweighted equal-group comparisons (150/college, 100/school). Archetypes A1-A6 are oracles and are
+Undergraduates (Sample 1) only. All estimates are unweighted equal-group comparisons (150/college). Archetypes A1-A6 are oracles and are
 excluded from the headlines. Paired standard errors: sd(within-profile difference)/sqrt(n).
 """
 from __future__ import annotations
@@ -17,7 +15,7 @@ import numpy as np
 import pandas as pd
 
 from analysis_io import cli, ledger_index, load_frame, out_root
-from canonical_schema import COMPETITORS, WEIGHTS, atomic_write_csv, atomic_write_json, frozen, load_config, read_csv_safe
+from canonical_schema import WEIGHTS, atomic_write_csv, atomic_write_json, frozen, read_csv_safe
 from gates import pre_fall_2027
 
 A, C = "Model_A_Per_Credit", "Current_Schedule"
@@ -43,33 +41,17 @@ def by_groups(d, value, metric, dims):
 
 
 def load_bin(c):
-    return "12_or_less" if c <= 12 else "13_14" if c < 15 else "15_plus"
+    return "9_11_part_time" if c < 12 else "12" if c == 12 else "13_14" if c < 15 else "15_plus"
 
 
 def sample1(df):
     s1 = df[(df["sample"] == "S1") & ~df.is_archetype & (df.offer_format == "original_letter")].copy()
     s1["returns"] = s1.returns_or_enrolls_usu_logan.astype(float)
     s1["baseline_load"] = s1.baseline_credits.map(load_bin)
-    rows = by_groups(s1, "returns", "H1_return_rate", ["college", "aid_type"])
+    rows = by_groups(s1, "returns", "H1_return_rate", ["college", "program_structure", "aid_type"])
     both = s1.groupby("synthetic_id").returns.transform("min") == 1          # returns under both rules
-    rows += by_groups(s1[both], "planned_registered_credits", "H2_credits_among_returners", ["baseline_load", "aid_type", "college"])
+    rows += by_groups(s1[both], "planned_registered_credits", "H2_credits_among_returners", ["baseline_load", "program_structure", "aid_type", "college"])
     return pd.DataFrame(rows), s1
-
-
-def sample2(df, pilot):
-    s2 = df[(df["sample"] == "S2") & (df.offer_format == "original_letter")].copy()
-    s2["logan"] = s2.returns_or_enrolls_usu_logan.astype(float)
-    outcomes = {f"switch_{c}": s2.chosen_option_id.eq(c).astype(float) for c in COMPETITORS}
-    outcomes.update({"planned_deferral": s2.chosen_option_id.eq("DEFER").astype(float),
-                     "no_college": s2.chosen_option_id.eq("NO_COLLEGE").astype(float),
-                     "logan_12_credits": s2.chosen_option_id.eq("USU_12").astype(float)})
-    for k, v in outcomes.items():
-        s2[k] = v
-    dims = [] if pilot else ["school_name"]
-    rows = by_groups(s2, "logan", "H3_share_choosing_logan", dims)
-    for k in outcomes:
-        rows += by_groups(s2, k, f"H3_{k}_share", dims)
-    return pd.DataFrame(rows), s2
 
 
 def weighting_guardrail():
@@ -78,12 +60,11 @@ def weighting_guardrail():
         return {"status": "weights_found", "files": files,
                 "note": "weights present but weighted totals are not yet wired: report unweighted results until reviewed"}
     return {"status": "suppressed", "files": [],
-            "disclosure": "No ODA headcounts or 3-cohort school admit/yield weights in data/weights_optional/. Campus-wide and "
-                          "statewide weighted totals are suppressed; results are unweighted equal-group comparisons "
-                          "(150 per college, 100 per feeder school)."}
+            "disclosure": "No ODA college headcounts in data/weights_optional/. Campus-wide weighted totals are suppressed; "
+                          "results are unweighted equal-group comparisons (150 per college)."}
 
 
-def calibration(s1, s2, df, targets):
+def calibration(s1, df, targets):
     t = targets.set_index("target_id")
     rows = []
 
@@ -113,18 +94,9 @@ def calibration(s1, s2, df, targets):
     rows.append({"target_id": "DIAG_15_TO_12_DROP_RATE", "observed": d15.get("delta"), "status": "diagnostic_only",
                  "note": "Model A minus Current share of baseline >=15-credit returners planning <=12 credits (spec's ~7-12% framing)"})
 
-    logan_cur = s2[(s2.policy_model == C) & (s2.logan == 1)]
-    gpa = logan_cur.unweighted_hs_gpa.astype(float)
-    for tid, lo, hi in [("CDS_GPA_400", 4.0, 4.01), ("CDS_GPA_375_399", 3.75, 3.995), ("CDS_GPA_350_374", 3.50, 3.745),
-                        ("CDS_GPA_325_349", 3.25, 3.495)]:
-        add(tid, float(((gpa >= lo) & (gpa < hi)).mean()) if len(gpa) else None,
-            "G19: S2 seniors choosing Logan under Current_Schedule; circular (the GPA prior is the CDS distribution), diagnostic only")
-    pell_s2 = float((s2[s2.policy_model == C].pell_full_time_usd > 0).mean()) if len(s2) else None
     pell_s1 = float((s1[s1.policy_model == C].pell_full_time_usd > 0).mean()) if len(s1) else None
-    add("CDS_NEED_GRANT_SHARE", pell_s2, "G23: S2 share with an estimated Pell Grant. Calibrated BY CONSTRUCTION (Pell is "
+    add("CDS_NEED_GRANT_SHARE_ALL_FT", pell_s1, "G23: S1 share with an estimated Pell Grant. Calibrated BY CONSTRUCTION (Pell is "
         "assigned to this share of lowest-capacity households), so this is a diagnostic, not evidence of fit",
-        status="calibrated_by_construction")
-    add("CDS_NEED_GRANT_SHARE_ALL_FT", pell_s1, "G23: S1 share with an estimated Pell Grant; calibrated by construction",
         status="calibrated_by_construction")
 
     fmt = df[~df.is_archetype].copy()
@@ -138,35 +110,28 @@ def calibration(s1, s2, df, targets):
                      "note": f"paired gao minus letter enrollment, n={len(diff)}, se={se:.4f}; deterministic bills are identical across formats"})
     else:
         rows.append({"target_id": "FORMAT_CLARITY_NO_LIFT", "status": "not_run",
-                     "note": "secondary gao_standardized sweep not run; billing is format-invariant by construction (G21: 2025 Senior RCT dropped)"})
-    rows.append({"target_id": "SENIOR_RCT_2025", "status": "dropped_design_assertion",
-                 "note": "G21: source not identifiable; kept only as the assertion that formatting creates no money"})
+                     "note": "secondary gao_standardized sweep not run; billing is format-invariant by construction (formatting creates no money)"})
     return pd.DataFrame(rows)
 
 
 def main():
     args = cli("headline policy deltas and calibration")
-    cfg = load_config()
     df = load_frame(args.run_dir)
     pre = pre_fall_2027([r for sc, r in ledger_index().items() if sc in set(df.scenario_id)])
     assert not pre, f"pre-Fall-2027 graduates present: {pre[:5]}"
-    pilot = bool(cfg["sampling"].get("pilot_mode"))
     h1, s1 = sample1(df)
-    h3, s2 = sample2(df, pilot)
-    cal = calibration(s1, s2, df, read_csv_safe(frozen("calibration_targets")))
+    cal = calibration(s1, df, read_csv_safe(frozen("calibration_targets")))
     guard = weighting_guardrail()
     out = out_root(args) / "policy_reports"
     suffix = "" if args.tag == "full" else f"_{args.tag}"
     atomic_write_csv(h1, out / f"sample1_headline_deltas{suffix}.csv")
-    atomic_write_csv(h3, out / f"sample2_headline_deltas{suffix}.csv")
     cal = pd.concat([cal, pd.DataFrame([{"target_id": "WEIGHTING_GUARDRAIL", "status": guard["status"],
                                          "note": guard.get("disclosure", guard.get("note"))}])], ignore_index=True)
     atomic_write_csv(cal, out / f"calibration_audit_summary{suffix}.csv")
     head = {
         "H1_return_rate_delta": h1.query("metric=='H1_return_rate' and group_dim=='ALL'").iloc[0].to_dict(),
         "H2_credits_delta_among_returners": h1.query("metric=='H2_credits_among_returners' and group_dim=='ALL'").iloc[0].to_dict(),
-        "H3_logan_share_delta": h3.query("metric=='H3_share_choosing_logan' and group_dim=='ALL'").iloc[0].to_dict(),
-        "weighting": guard, "pilot_mode": pilot,
+        "weighting": guard,
         "calibration": cal[["target_id", "observed", "within_tolerance", "status"]].to_dict("records"),
     }
     atomic_write_json(head, out / f"headline_summary{suffix}.json")
