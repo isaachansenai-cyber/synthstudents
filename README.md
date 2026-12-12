@@ -1,16 +1,28 @@
-# USU Logan Tuition Redesign: Synthetic Undergraduate Simulation Pipeline (V5.1 spec, schema 5.2)
+# USU Logan Tuition Redesign: Synthetic Undergraduate Simulation Pipeline (V5.1 spec, schema 5.3)
 
 This pipeline runs paired counterfactual simulations of Fall 2027 enrollment decisions under the **current USU Logan
 tuition schedule** and the **draft per-credit model (Model A)** for **undergraduates only**:
 
-- **Sample 1:** 150 continuing USU Logan undergraduates per eligible 2025 college (900), plus the deterministic
-  archetypes A1–A6: 906 profiles and 1,812 paired scenarios.
+- **Sample 1:** 1,000 continuing USU Logan undergraduates across the 6 eligible 2025 colleges, allocated by the
+  USU Common Data Set 2025–26 degree shares (CAS 432, EEJ 235, HSB 122, ENGR 94, EXPL 80, QCANR 37), plus the
+  deterministic archetypes A1–A6: 1,006 profiles and 2,012 paired scenarios.
+
+**Primary data anchor (schema 5.3):** the USU Common Data Set 2025–26 (`data/research/raw/CDS2025-26.pdf`). It sets
+residency (30% out of state), the part-time share (16.7%), gift-aid and need-grant shares, the borrowing rate, time to
+degree, college mix and the humanities / arts / LAEP shares, plus audit-only sex, race/ethnicity and age. Tuition,
+fees and housing are checked against it in `data_prep.py`. `data/profiles/cds_conformance.csv` lists each realized
+profile share next to its CDS target. Each profile also has a **program structure** (one major / major + minor /
+double major; shares assumed because the CDS publishes no counts). It changes the course the student could drop, the
+time to degree and the credit load.
 
 The spec's second sample (Logan-admitted Utah high-school seniors) has been removed from the data, code, prompts and
 reports. Schema 5.2 is the v5.1.1 contract restricted to Sample 1; the pipeline refuses any other sample.
 
 All bills are computed deterministically before inference. The LLM (`llm.model_id` in `config.yaml`, currently
-`gpt-6-luna`) only chooses among priced options and answers 15 Likert attitude items.
+`gpt-6-luna`) only chooses among priced options and answers 15 Likert attitude items. The items measure the
+trade-offs the tuition rule creates (5 constructs × 3 items, 1 reverse each): debt aversion, cost certainty, fairness,
+**credit efficiency** (taking only the credits needed to graduate; adding or keeping a minor or second major) and
+**planning stress**. None asks about attachment to USU.
 
 Full stage-by-stage description: [`docs/PIPELINE_OVERVIEW.md`](docs/PIPELINE_OVERVIEW.md). How to read the full-run
 results against the two research questions: [`docs/RESULTS_INTERPRETATION_GUIDE.md`](docs/RESULTS_INTERPRETATION_GUIDE.md).
@@ -54,8 +66,8 @@ Phase 2: the micro-test gate (12 calls, about $0.02 on gpt-6-luna) must pass bef
 ./venv/bin/python src/generate.py --micro     # exits non-zero unless all 6 gates pass
 ```
 
-Full paired run: 1,812 calls, about $2 on gpt-6-luna (about 3.1k input and 1.6k output tokens per call, reasoning
-included, at unverified aggregator prices of $0.10/$0.50 per million), roughly 1.5 hours with 4 workers. If it is
+Full paired run: 2,012 calls, about $2.50 on gpt-6-luna (about 3.3k input and 1.8k output tokens per call, reasoning
+included, at unverified aggregator prices of $0.10/$0.50 per million), roughly 1.75–2 hours with 4 workers. If it is
 stopped part-way, re-run the same command: it resumes where it left off.
 
 ```bash
@@ -108,7 +120,7 @@ micro-test data:
 
 ## Design notes
 
-- **Zero leakage.** Sex, race/ethnicity and first-generation status never reach a prompt. The gate scans every
+- **Zero leakage.** Sex, race/ethnicity, first-generation status and age band never reach a prompt. The gate scans every
   prompt; they are re-joined only in `bias_audit.py`.
 - **Validation.** Each answer passes a JSON schema, then Pydantic, then economic checks:
   - The billing delta must be copied exactly.
@@ -131,8 +143,9 @@ micro-test data:
   few item drifts, stated in the prompt and saved with each answer (`attitude_noise_plan`). The plan is the same
   under both policy arms. Parameters are in `config.yaml` (`attitude_noise`). `generate.py --no-attitude-noise` gives
   a baseline for comparison.
-- **Weighting.** All results are unweighted equal-group comparisons (150 per college). Weighted totals stay
-  suppressed until ODA college headcounts are added to `data/weights_optional/`.
+- **Weighting.** The college mix follows CDS 2025–26 J1 degree shares, so pooled results are roughly
+  population-shaped by college. QCANR has only 37 profiles, so its subgroup results are imprecise. No further
+  weighting is applied.
 - **Transfer alternative.** Each undergraduate sees one transfer option: the cheapest program-available Utah 4-year
   public (University of Utah, UVU or Weber State) at verified 2026–27 prices, with $0 grants. SLCC and Snow College
   were removed along with the senior sample.

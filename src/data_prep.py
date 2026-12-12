@@ -1,7 +1,8 @@
 """Step 3 — research ingestion, validation and immutable freezing.
 
 Reads the T1-T5 and T7-T10 deliverables (Sample 1 only) in data/research/raw plus the scenario-assumed supplements in
-data/research, applies the approved reconciliation corrections (logged), validates every
+data/research. The USU Common Data Set 2025-26 (data/research/raw/CDS2025-26.pdf) is the primary anchor for the
+profile priors (v5.3): tuition/fees/housing are cross-checked against it here, applies the approved reconciliation corrections (logged), validates every
 contract, and freezes data/profiles/*_frozen_v1.csv. Frozen files are immutable: an existing
 file raises FileExistsError unless --force is given.
 """
@@ -13,7 +14,7 @@ import json
 import numpy as np
 import pandas as pd
 
-from canonical_schema import (BILLING, FROZEN, RAW, RESEARCH, ALL_Q_IDS, TRAITS, atomic_write_csv,
+from canonical_schema import (BILLING, FROZEN, RAW, RESEARCH, ALL_Q_IDS, PROGRAM_STRUCTURES, TRAITS, atomic_write_csv,
                               frozen, load_config, read_csv_safe)
 
 AUDIT: list[dict] = []
@@ -60,6 +61,14 @@ def prep_tuition() -> pd.DataFrame:
     r = t.set_index(["policy_model", "residency", "credits"]).total_pre_aid_usd
     check(abs(r[("Model_A_Per_Credit", "Resident", 12)] - 4646) < 0.01 and
           abs(r[("Model_A_Per_Credit", "Resident", 15)] - 5407) < 0.01, "Model A published anchors")
+    # CDS 2025-26 G1/G5 (2026-27 academic year) cross-check: annual = 2 x the 12-credit semester charge
+    check(abs(2 * float(t[(t.policy_model == "Current_Schedule") & (t.residency == "Resident") & (t.credits == 12)].tuition_usd.iloc[0]) - 8272) <= 1,
+          "resident tuition must match CDS 2025-26 G1 ($8,272)")
+    check(abs(2 * float(t[(t.policy_model == "Current_Schedule") & (t.residency == "Nonresident") & (t.credits == 12)].tuition_usd.iloc[0]) - 25717) <= 1,
+          "nonresident tuition must match CDS 2025-26 G1 ($25,717)")
+    check(abs(2 * float(t[(t.policy_model == "Current_Schedule") & (t.residency == "Resident") & (t.credits == 12)].mandatory_fees_usd.iloc[0]) - 793) <= 1,
+          "required fees must match CDS 2025-26 G1 ($793)")
+    log("CDS 2025-26 G1/G5", "Current_Schedule 12-credit tuition x2 = $8,272 resident / $25,717 nonresident, fees x2 = $793, housing $9,746: match", "CDS")
     log("spec typical deltas (-164/+533)", "superseded by verified T1 bills (+113.58/+874.58 for no-differential student)", "R7 flag 2")
     return t
 
@@ -139,6 +148,15 @@ def prep_priors() -> tuple[pd.DataFrame, pd.DataFrame]:
         bad = sums[(sums - 1).abs() > 0.005]
         check(bad.empty, f"probability sums off: {bad.to_dict()}")
     check(set(sup["sample"]) <= {"S1", "ALL"}, "supplement priors must be Sample 1 or ALL")
+    cfg = load_config()
+    cs = pri[pri.variable == "college_share"]
+    check(sorted(cs.category) == sorted(cfg["sampling"]["sample1_colleges"]) and abs(cs.probability.sum() - 1) < 1e-6,
+          "college_share must cover the configured colleges and sum to 1")
+    check(set(pri[pri.variable == "time_to_degree_semesters"].category.astype(str)) == {"8", "10", "12"}, "time_to_degree categories")
+    check(set(sup[sup.variable == "program_structure"].category) == set(PROGRAM_STRUCTURES), "program_structure categories")
+    log("college allocation", "1,000 students by CDS 2025-26 J1 degree shares mapped to colleges; EXPL 8% assumed", "CDS J1")
+    log("CDS-anchored priors", "residency (F1), part-time share (B1), gift aid / need grant (H2, H2A), loans (H5), time to degree "
+        "(B4-B21), humanities / Caine / LAEP shares (J1), sex (B1), race (B2), age (F1)", "CDS")
     return pri, sup
 
 
@@ -150,13 +168,12 @@ def prep_traits() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     check(np.allclose(m, m.T) and np.allclose(np.diag(m), 1), "correlation must be symmetric, unit diagonal")
     ev = np.linalg.eigvalsh(m)
     check(ev.min() >= 0, "correlation not PSD")
-    binary = x["binary_traits"]
-    check(set(binary["sample"]) == {"S1"} and binary["prevalence"].notna().all(), "binary traits must be Sample 1 only, with a prevalence")
+    check("binary_traits" not in x, "v5.3 retired the unconditional_first_choice binary trait")
     anchors = read_csv_safe(RESEARCH / "research_trait_anchors.csv")
     check(len(anchors) == 15 and set(anchors.trait) == set(TRAITS), "need 15 anchors")
     log("trait cutpoints", "tertiles at z = +/-0.4307", "G17")
-    log("S1 trait mean shifts", "usu_affinity +0.3 SD, certainty_sensitivity -0.3 SD", "G17")
-    return corr.reset_index(), binary, anchors
+    log("S1 trait mean shifts", "certainty_sensitivity -0.3 SD (usu_affinity retired in v5.3)", "G17")
+    return corr.reset_index(), anchors
 
 
 # ------------------------------------------------------------------------------ T8, T10
@@ -178,6 +195,8 @@ def prep_question_bank() -> pd.DataFrame:
     check(list(q.q_id) == ALL_Q_IDS, "q_ids must be q_1..q_15 contiguous")
     g = q.groupby("construct").agg(n=("q_id", "size"), rev=("is_reverse_coded", "sum"))
     check((g.n >= 3).all() and (g.rev >= 1).all() and set(g.index) == set(TRAITS), "construct coverage")
+    bad = q[q.item_text.str.contains(r"USU|Logan|attach|affinit|loyal|Aggie|belong|community|connection", case=False, regex=True)]
+    check(bad.empty, f"attitude items must not measure attachment to USU: {list(bad.q_id)}")
     return q
 
 
@@ -193,7 +212,7 @@ def main() -> None:
     diff = prep_differential()
     comp, avail = prep_competitors()
     pri, sup = prep_priors()
-    corr, binary, anchors = prep_traits()
+    corr, anchors = prep_traits()
     calib = prep_calibration()
     qb = prep_question_bank()
 
@@ -201,7 +220,7 @@ def main() -> None:
         "tuition_schedules": tuition, "aid_awards": awards, "aid_rules": rules, "differential_fees": diff,
         "competitor_prices": comp, "program_availability": avail,
         "profile_priors": pri, "supplement_priors": sup,
-        "trait_correlation": corr, "trait_binary": binary, "trait_anchors": anchors,
+        "trait_correlation": corr, "trait_anchors": anchors,
         "calibration_targets": calib, "question_bank": qb,
     }
     for name, df in outputs.items():

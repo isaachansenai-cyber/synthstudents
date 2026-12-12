@@ -1,9 +1,10 @@
 """Research-question tables (run after generate.py; complements aggregate_policy.py).
 
 Undergraduates (Sample 1: continuing USU Logan undergraduates) only.
-RQ1 How might the policy change affect attitudes toward USU among current undergraduates?
-    -> paired change in each attitude construct (reverse-scored 1-5 means) and item, overall and by the
-       direction/size of the person's own bill change; structure preference (P1) shares by arm and bill change.
+RQ1 How might the policy change affect students' attitudes toward the trade-offs it creates?
+    -> paired change in each attitude construct (reverse-scored 1-5 means: debt aversion, cost certainty, fairness,
+       credit efficiency = taking only the credits needed / fewer minors and second majors, planning stress) and item,
+       overall and by the person's own bill change, program structure and load; structure preference (P1) shares.
 RQ2 How might the policy change affect enrollment behaviour among current undergraduates?
     -> Current-to-Model-A choice transitions; return and credit changes by bill-change bin, toggle and aid
        subgroup; how bill increases are absorbed; decisive constraints by arm.
@@ -40,6 +41,8 @@ def prepare(df: pd.DataFrame) -> pd.DataFrame:
     df["person_bill_change_usd"] = df.synthetic_id.map(d)
     df["bill_change_bin"] = pd.cut(df.person_bill_change_usd, DELTA_BINS, labels=DELTA_LABELS).astype(str)
     df["pell_recipient"] = np.where(df.pell_full_time_usd > 0, "Pell", "no Pell")
+    df["baseline_load"] = np.select([df.baseline_credits < 12, df.baseline_credits == 12, df.baseline_credits < 15],
+                                    ["9-11 (part time)", "12", "13-14"], "15+")
     df["enroll_logan"] = df.returns_or_enrolls_usu_logan.astype(float)
     df["prefers_model_a"] = (df.preferred_model == A).astype(float)
     df["prefers_current"] = (df.preferred_model == C).astype(float)
@@ -81,10 +84,10 @@ def rq1(df):
     cons = [c for c in df.columns if c.startswith("construct_")]
     rows = []
     for c in cons:
-        rows += grouped(df, c, c.removeprefix("construct_"), ["bill_change_bin"])
+        rows += grouped(df, c, c.removeprefix("construct_"), ["bill_change_bin", "program_structure", "baseline_load"])
     items = []
     for q in ALL_Q_IDS:
-        items += [{"item": q, **r} for r in grouped(df, q, q, [])]
+        items += [{"item": q, **r} for r in grouped(df, q, q, ["program_structure"])]
     pref = []
     for col, lab in [("prefers_model_a", "share preferring Model A"), ("prefers_current", "share preferring Current")]:
         pref += grouped(df, col, lab, ["bill_change_bin"])
@@ -93,8 +96,7 @@ def rq1(df):
 
 def rq2(df):
     s1 = df[df["sample"] == "S1"].copy()
-    s1["baseline_load"] = np.where(s1.baseline_credits <= 12, "12", np.where(s1.baseline_credits < 15, "13-14", "15+"))
-    dims = ["bill_change_bin", "college", "aid_type", "baseline_load", "toggle_transition_aid", "toggle_merit_waiver_cap",
+    dims = ["bill_change_bin", "college", "program_structure", "aid_type", "baseline_load", "toggle_transition_aid", "toggle_merit_waiver_cap",
             "toggle_shift_flexibility", "toggle_debt_tolerance", "pell_recipient"]
     ret = grouped(s1, "enroll_logan", "return_rate", dims)
     both = s1[s1.groupby("synthetic_id").enroll_logan.transform("min") == 1]

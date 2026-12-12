@@ -1,6 +1,6 @@
 """Export the full run's raw responses and prompt logs to one Excel workbook (outputs/gpt4/full_run_workbook.xlsx).
 
-The 1,812 logged prompts (undergraduates only) are mostly repeated instructions. To keep the workbook small, every
+The 2,012 logged prompts (undergraduates only) are mostly repeated instructions. To keep the workbook small, every
 prompt is stored as a shared template plus the parts that differ per scenario:
 
   * Prompt_Template: one row per piece, in order. A piece is either literal shared text or the name of
@@ -348,7 +348,8 @@ def main():
     write_df(wb.create_sheet("Profiles"), profs, widths={"synthetic_id": 16})
 
     # ---- Retries (validator feedback that triggered a second attempt; token-guard warnings excluded)
-    err = pd.read_csv(os.path.join(run, "gpt4_errors.csv"))
+    ep = os.path.join(run, "gpt4_errors.csv")   # absent when every call passed on the first attempt
+    err = pd.read_csv(ep) if os.path.exists(ep) else pd.DataFrame(columns=["scenario_id", "attempt", "error_type", "detail"])
     retries = err[~err.error_type.str.startswith("token_guard")].reset_index(drop=True)
     write_df(wb.create_sheet("Retries"), retries, widths={"scenario_id": 44, "detail": 100})
 

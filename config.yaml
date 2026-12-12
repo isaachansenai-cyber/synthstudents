@@ -2,13 +2,13 @@
 project:
   name: "usu_logan_tuition_redesign_v5_1"
   policy_horizon: "Fall 2027"
-  schema_version: "5.2.0"          # v5.1.1 restricted to Sample 1 (continuing undergraduates); Sample 2 removed
+  schema_version: "5.3.0"          # 5.2: Sample 1 only. 5.3: CDS 2025-26 anchors, program_structure, policy-tradeoff constructs, 1,000 students
 seeds:
   sample_seed: 42
   trait_seed: 42
   profile_seed: 123
 sampling:
-  sample1_n_per_college: 150
+  sample1_total_n: 1000            # allocated across colleges by the T5 college_share prior (CDS 2025-26 J1), largest remainder
   sample1_colleges: ["CAS", "QCANR", "HSB", "ENGR", "EEJ", "EXPL"]   # G11: 6 strata, Humanities = flag inside CAS
   include_archetypes_a1_a6: true
   include_nonresident_extension: false   # T9 / R13
@@ -20,14 +20,14 @@ experiment:
   hold_harmless_share_s1: 0.5        # D2: transition_aid randomized 50/50 across S1 profiles
   waiver_cap_share: 0.5              # D2: merit_waiver_cap randomized 50/50
 billing:
-  housing_usu_logan_yr: 9746         # G2
+  housing_usu_logan_yr: 9746         # G2; equals CDS 2025-26 G5 food & housing (on campus) $9,746
   minus_one_course_credits: 3
   pay_floor_credits: 9               # RENEW_01
   pell:                              # G23 (scenario_assumed): federal Pell estimate; FSA GEN-26-01 (2026-01-30)
     enabled: true
     max_award_2026_27: 7395
     min_award_2026_27: 740
-    recipient_share_s1: 0.3715       # CDS 2025-26 H2, need-based recipients / all full-time UG (calibration target)
+    recipient_share_s1: 0.3715       # CDS 2025-26 H2 line E / line A (6,025 / 16,218), need-based grant recipients / all full-time UG
     max_award_share_of_recipients: 0.5   # lowest-capacity half of recipients get the maximum; rest taper to the minimum
     full_time_credits: 12            # enrollment intensity = min(1, credits / 12) (FAFSA Simplification proration)
     tiebreak_seed_offset: 7          # tiebreak RNG = profile_seed + offset (keeps every other profile draw unchanged)

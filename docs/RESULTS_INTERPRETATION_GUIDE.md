@@ -1,5 +1,11 @@
 # Interpreting the Full-Run Results: A Mentoring Guide to RQ1–RQ3
 
+> **Out of date (schema 5.3, 2026-12-11).** This guide describes the retired two-sample run of 2026-12-06. Since then
+> the high-school sample was removed, the profiles were re-anchored on the CDS 2025–26 with 1,000 undergraduates and
+> a program structure, and the attitude items were replaced with policy trade-off constructs (credit efficiency,
+> planning stress). None of the numbers below apply to the current pipeline. The guide will be rewritten after the
+> next full run.
+
 This guide uses the real numbers from the full paired run of 2026-12-06:
 
 - 3,812 scenarios, 1,906 profiles × 2 tuition rules, gpt-6-luna

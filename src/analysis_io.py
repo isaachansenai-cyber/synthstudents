@@ -49,7 +49,7 @@ def load_frame(run_dir: Path, with_demographics: bool = False, ledger: dict | No
             "synthetic_id": r["synthetic_id"], "scenario_id": r["scenario_id"], "sample_id": led["sample_id"],
             "sample": "S1", "is_archetype": r["synthetic_id"].startswith("A"),
             "policy_model": r["policy_model"], "offer_format": r["offer_format"],
-            "college": ac.get("primary_college"),
+            "college": ac.get("primary_college"), "program_structure": ac.get("program_structure", "major_only"),
             "baseline_credits": int(ac["baseline_credits"]), "aid_type": fin["aid_type"],
             "award_id": fin.get("award_id"), "gift_aid_usd": fin.get("annual_or_sem_gift_aid_usd"),
             "expected_graduation_term": ac.get("expected_graduation_term"),

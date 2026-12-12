@@ -37,7 +37,7 @@ def main():
     df = load_frame(args.run_dir, with_demographics=True)
     df = df[~df.is_archetype].copy()
     df["demo_race_white_vs_other"] = np.where(df.demo_race_ethnicity == "white", "white", "not_white")
-    demos = ["demo_sex", "demo_race_ethnicity", "demo_race_white_vs_other", "demo_first_generation_status"]
+    demos = ["demo_sex", "demo_race_ethnicity", "demo_race_white_vs_other", "demo_first_generation_status", "demo_age_band"]
     for q in ALL_Q_IDS:      # 3-level collapse keeps sparse 5-point tables testable
         df[f"{q}_3lvl"] = pd.cut(df[q], [0, 2, 3, 5], labels=["disagree", "neutral", "agree"]).astype(str)
     targets = ALL_Q_IDS + [f"{q}_3lvl" for q in ALL_Q_IDS] + ["primary_decision", "chosen_option_id"]

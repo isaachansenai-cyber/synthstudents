@@ -9,7 +9,7 @@ Reliability infrastructure
 Usage (Linux sandbox; the network proxy injects the real key, OPENAI_API_KEY=proxy-injected is a placeholder):
     ./venv/bin/python src/generate.py --dry-run            # render all prompts, token stats, no API calls
     ./venv/bin/python src/generate.py --micro              # 6-profile paired micro-test (12 calls) -> outputs/gpt4/micro/
-    ./venv/bin/python src/generate.py                      # full primary paired run (1,812 calls)
+    ./venv/bin/python src/generate.py                      # full primary paired run (2,012 calls)
     ./venv/bin/python src/generate.py --secondary-sweeps   # Model B + gao_standardized sweeps (separate ledger)
 """
 from __future__ import annotations

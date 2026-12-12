@@ -1,9 +1,9 @@
 {
- "schema_version": "5.2.0",
+ "schema_version": "5.3.0",
  "run_tag": "micro",
- "created_utc": "2026-12-11T22:59:17+00:00",
- "git_commit": "ce1f575",
- "config_sha256": "bbc1802509b0d11c",
+ "created_utc": "2026-12-12T00:00:51+00:00",
+ "git_commit": "8c0884d",
+ "config_sha256": "21b4cf9dd050cdb0",
  "ledger": "data/billing/scenario_ledgers.jsonl",
  "model_id": "gpt-6-luna",
  "scenarios_selected": 12,
@@ -14,9 +14,9 @@
   "failed": 0,
   "skipped_tokens": 0,
   "first_try_ok": 12,
-  "prompt_tokens": 37492,
-  "completion_tokens": 19678,
-  "reasoning_tokens": 14713,
+  "prompt_tokens": 39228,
+  "completion_tokens": 22215,
+  "reasoning_tokens": 17191,
   "calls": 12
  },
  "effective_call_params": {
@@ -30,14 +30,14 @@
   "temperature": "api_default_1 (configured 0.2/0.4 not sent: unsupported by model)"
  },
  "attitude_noise_applied": true,
- "est_cost_usd_this_session": 0.0136,
+ "est_cost_usd_this_session": 0.015,
  "pricing_note": "per-token prices from config.yaml (gpt-6-luna prices are unverified aggregator figures)",
- "elapsed_sec_this_session": 41.2,
+ "elapsed_sec_this_session": 41.8,
  "config_snapshot": {
   "project": {
    "name": "usu_logan_tuition_redesign_v5_1",
    "policy_horizon": "Fall 2027",
-   "schema_version": "5.2.0"
+   "schema_version": "5.3.0"
   },
   "seeds": {
    "sample_seed": 42,
@@ -45,7 +45,7 @@
    "profile_seed": 123
   },
   "sampling": {
-   "sample1_n_per_college": 150,
+   "sample1_total_n": 1000,
    "sample1_colleges": [
     "CAS",
     "QCANR",

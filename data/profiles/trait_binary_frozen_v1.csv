@@ -1,2 +1,0 @@
-trait,sample,prevalence,hsls_variables,provenance,source_citation
-unconditional_first_choice,S1,0.6,S3CHOICEACC / S4CHOICEACC (first choice among schools accepted to) as post-enrollment analogue,scenario_assumed,"same file; S1 students are already enrolled, so rate is retrospective; assumed; no data"

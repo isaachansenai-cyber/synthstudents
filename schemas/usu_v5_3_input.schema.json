@@ -1,6 +1,6 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "title": "USU_V5_2_Simulation_Input_Sample1_Undergraduate",
+ "title": "USU_V5_3_Simulation_Input_Sample1_Undergraduate",
  "type": "object",
  "required": [
   "synthetic_id",
@@ -98,7 +98,8 @@
   "academic_and_school_context": {
    "type": "object",
    "required": [
-    "baseline_credits"
+    "baseline_credits",
+    "program_structure"
    ],
    "properties": {
     "baseline_credits": {
@@ -109,6 +110,13 @@
     "expected_graduation_term": {
      "type": "string",
      "pattern": "^(2027_FA|20(2[89]|3[0-9])_(SP|FA))$"
+    },
+    "program_structure": {
+     "enum": [
+      "major_only",
+      "major_plus_minor",
+      "double_major"
+     ]
     }
    }
   },
@@ -201,10 +209,9 @@
    "required": [
     "debt_aversion",
     "certainty_sensitivity",
-    "program_fit_priority",
     "fairness_sensitivity",
-    "usu_affinity",
-    "unconditional_first_choice"
+    "credit_efficiency",
+    "planning_stress"
    ],
    "properties": {
     "debt_aversion": {
@@ -221,13 +228,6 @@
       "HIGH"
      ]
     },
-    "program_fit_priority": {
-     "enum": [
-      "LOW",
-      "MODERATE",
-      "HIGH"
-     ]
-    },
     "fairness_sensitivity": {
      "enum": [
       "LOW",
@@ -235,21 +235,30 @@
       "HIGH"
      ]
     },
-    "usu_affinity": {
+    "credit_efficiency": {
+     "enum": [
+      "LOW",
+      "MODERATE",
+      "HIGH"
+     ]
+    },
+    "planning_stress": {
      "enum": [
       "LOW",
       "MODERATE",
       "HIGH"
      ]
     }
-   }
+   },
+   "additionalProperties": false
   },
   "audit_only_demographics": {
    "type": "object",
    "required": [
     "sex",
     "race_ethnicity",
-    "first_generation_status"
+    "first_generation_status",
+    "age_band"
    ]
   }
  }

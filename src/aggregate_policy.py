@@ -41,16 +41,16 @@ def by_groups(d, value, metric, dims):
 
 
 def load_bin(c):
-    return "12_or_less" if c <= 12 else "13_14" if c < 15 else "15_plus"
+    return "9_11_part_time" if c < 12 else "12" if c == 12 else "13_14" if c < 15 else "15_plus"
 
 
 def sample1(df):
     s1 = df[(df["sample"] == "S1") & ~df.is_archetype & (df.offer_format == "original_letter")].copy()
     s1["returns"] = s1.returns_or_enrolls_usu_logan.astype(float)
     s1["baseline_load"] = s1.baseline_credits.map(load_bin)
-    rows = by_groups(s1, "returns", "H1_return_rate", ["college", "aid_type"])
+    rows = by_groups(s1, "returns", "H1_return_rate", ["college", "program_structure", "aid_type"])
     both = s1.groupby("synthetic_id").returns.transform("min") == 1          # returns under both rules
-    rows += by_groups(s1[both], "planned_registered_credits", "H2_credits_among_returners", ["baseline_load", "aid_type", "college"])
+    rows += by_groups(s1[both], "planned_registered_credits", "H2_credits_among_returners", ["baseline_load", "program_structure", "aid_type", "college"])
     return pd.DataFrame(rows), s1
 
 

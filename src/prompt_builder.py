@@ -59,8 +59,11 @@ def usd(x, signed=False):
 def trait_lines(lt):
     # descriptions only: a bare "debt aversion: LOW" label invites double-negative misreadings of reverse-worded items
     out = [f"- {t.replace('_', ' ')}: {anchors()[(t, lt[t])]}" for t in TRAITS]
-    out.append(f"- USU Logan is your unconditional first choice: {'yes' if lt['unconditional_first_choice'] else 'no'}")
     return "\n".join(out)
+
+
+PROGRAM_TEXT = {"major_only": "one major, no minor", "major_plus_minor": "one major plus a minor",
+                "double_major": "a double major (two majors)"}
 
 
 def pell_line(hh):
@@ -105,8 +108,9 @@ def s1_card(r):
     prof = [
         f"- continuing USU Logan undergraduate, {COLLEGES[ac['primary_college']]}" +
         (" (humanities major)" if ac.get("humanities_subgroup_flag") else ""),
+        f"- program: {PROGRAM_TEXT[ac.get('program_structure', 'major_only')]}",
         f"- class standing: {ac['class_standing']}; expected graduation: {ac['expected_graduation_term'].replace('_', ' ')}",
-        f"- usual load: {ac['baseline_credits']} credits" +
+        f"- usual load: {ac['baseline_credits']} credits" + (" (part time)" if ac["baseline_credits"] < 12 else "") +
         (f"; differential program: {ac['differential_program']}" if ac.get("differential_program") else ""),
         f"- course you could drop: {mc['name']}" +
         (f" - dropping it delays graduation by {mc['graduation_delay_semesters_if_dropped']} semester(s)" if mc["delays_prereq_or_graduation"] else " - dropping it does not delay graduation"),
@@ -136,6 +140,8 @@ def s1_options(r, gao):
         oid = o["option_id"]
         if oid == "USU_BASELINE":
             d = f"Return to Logan at {o['credits']} credits: net bill {usd(o['net_bill_sem_usd'])}/sem (change {usd(o['change_vs_current_schedule_sem_usd'], True)}); housing & food {usd(o['housing_food_sem_usd'])}/sem; graduation on time"
+            if o.get("award_renewal_risk"):
+                d += "; part time, so award renewal is already at risk (24 credits/yr rule)"
         elif oid == "USU_MINUS1":
             d = (f"Return to Logan without '{o['course_dropped']}' at {o['credits']} credits: net bill {usd(o['net_bill_sem_usd'])}/sem "
                  f"(saves {usd(o['savings_vs_baseline_sem_usd'])}); {'below full time; ' if o['below_full_time'] else ''}"
@@ -155,6 +161,11 @@ def s1_options(r, gao):
 
 
 # ------------------------------------------------------------------------------ output spec
+def delta_quote(delta: float) -> str:
+    """The exact bill-change string the reasoning must open with (gate 6), e.g. "+$1,817.76" or "$0.00 change"."""
+    return "'$0.00 change'" if abs(delta) < 0.005 else f"'{usd(delta, True)}'"
+
+
 def output_spec(r):
     """Typed skeleton: string fields quoted, numeric/boolean placeholders unquoted, the exact delta pre-filled."""
     delta = r["financial_aid_and_billing"]["billing_deterministic"]["effective_delta_baseline_usd"]
@@ -169,7 +180,7 @@ def output_spec(r):
   "synthetic_id": "{r['synthetic_id']}",
   "sample_id": "{r['sample_id']}",
   "scenario_id": "{r['simulation_config']['scenario_id']}",
-  "reasoning": "<20-450 characters>",
+  "reasoning": "<20-450 characters; begin with {delta_quote(delta)} (your bill change, not a net bill or uncovered amount)>",
   "decision_block": {{
     "effective_delta_usd_confirmed": {json.dumps(round(float(delta), 2))},
     "returns_or_enrolls_usu_logan": <true or false>,

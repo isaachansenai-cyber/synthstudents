@@ -16,7 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from canonical_schema import ALL_Q_IDS, BINDING_CONSTRAINTS, GPT, PRIMARY_DECISIONS, SAMPLE_ID, SCHEMAS, atomic_write_csv
 
-OUTPUT_SCHEMA = json.load(open(SCHEMAS / "usu_v5_2_output.schema.json", encoding="utf-8"))
+OUTPUT_SCHEMA = json.load(open(SCHEMAS / "usu_v5_3_output.schema.json", encoding="utf-8"))
 _VALIDATOR = jsonschema.Draft202012Validator(OUTPUT_SCHEMA)
 
 

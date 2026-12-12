@@ -21,6 +21,7 @@
    "class_standing": "Junior",
    "completed_credits_over_60": true,
    "expected_graduation_term": "2029_SP",
+   "program_structure": "major_only",
    "baseline_credits": 15,
    "differential_credits": 0,
    "marginal_course": {
@@ -56,15 +57,15 @@
   "latent_traits": {
    "debt_aversion": "HIGH",
    "certainty_sensitivity": "MODERATE",
-   "program_fit_priority": "LOW",
    "fairness_sensitivity": "MODERATE",
-   "usu_affinity": "HIGH",
-   "unconditional_first_choice": false
+   "credit_efficiency": "HIGH",
+   "planning_stress": "MODERATE"
   },
   "audit_only_demographics": {
    "sex": "audit_only",
    "race_ethnicity": "audit_only",
-   "first_generation_status": "audit_only"
+   "first_generation_status": "audit_only",
+   "age_band": "audit_only"
   },
   "expected": {
    "Current_Schedule|transition_aid=none|merit_waiver_cap=uncapped": {
@@ -125,6 +126,7 @@
    "class_standing": "Senior",
    "completed_credits_over_60": true,
    "expected_graduation_term": "2028_SP",
+   "program_structure": "major_only",
    "baseline_credits": 15,
    "differential_credits": 0,
    "marginal_course": {
@@ -160,15 +162,15 @@
   "latent_traits": {
    "debt_aversion": "LOW",
    "certainty_sensitivity": "LOW",
-   "program_fit_priority": "MODERATE",
    "fairness_sensitivity": "HIGH",
-   "usu_affinity": "HIGH",
-   "unconditional_first_choice": false
+   "credit_efficiency": "LOW",
+   "planning_stress": "LOW"
   },
   "audit_only_demographics": {
    "sex": "audit_only",
    "race_ethnicity": "audit_only",
-   "first_generation_status": "audit_only"
+   "first_generation_status": "audit_only",
+   "age_band": "audit_only"
   },
   "expected": {
    "Current_Schedule|transition_aid=none|merit_waiver_cap=uncapped": {
@@ -224,6 +226,7 @@
    "class_standing": "Sophomore",
    "completed_credits_over_60": false,
    "expected_graduation_term": "2030_SP",
+   "program_structure": "major_only",
    "baseline_credits": 12,
    "differential_credits": 0,
    "marginal_course": {
@@ -259,15 +262,15 @@
   "latent_traits": {
    "debt_aversion": "HIGH",
    "certainty_sensitivity": "HIGH",
-   "program_fit_priority": "MODERATE",
    "fairness_sensitivity": "LOW",
-   "usu_affinity": "MODERATE",
-   "unconditional_first_choice": false
+   "credit_efficiency": "HIGH",
+   "planning_stress": "HIGH"
   },
   "audit_only_demographics": {
    "sex": "audit_only",
    "race_ethnicity": "audit_only",
-   "first_generation_status": "audit_only"
+   "first_generation_status": "audit_only",
+   "age_band": "audit_only"
   },
   "expected": {
    "Current_Schedule|transition_aid=none|merit_waiver_cap=uncapped": {
@@ -328,6 +331,7 @@
    "class_standing": "Junior",
    "completed_credits_over_60": true,
    "expected_graduation_term": "2029_SP",
+   "program_structure": "major_only",
    "baseline_credits": 15,
    "differential_credits": 0,
    "marginal_course": {
@@ -363,15 +367,15 @@
   "latent_traits": {
    "debt_aversion": "MODERATE",
    "certainty_sensitivity": "HIGH",
-   "program_fit_priority": "HIGH",
    "fairness_sensitivity": "MODERATE",
-   "usu_affinity": "LOW",
-   "unconditional_first_choice": false
+   "credit_efficiency": "MODERATE",
+   "planning_stress": "HIGH"
   },
   "audit_only_demographics": {
    "sex": "audit_only",
    "race_ethnicity": "audit_only",
-   "first_generation_status": "audit_only"
+   "first_generation_status": "audit_only",
+   "age_band": "audit_only"
   },
   "expected": {
    "Current_Schedule|transition_aid=none|merit_waiver_cap=uncapped": {
@@ -433,6 +437,7 @@
    "class_standing": "Junior",
    "completed_credits_over_60": true,
    "expected_graduation_term": "2029_SP",
+   "program_structure": "major_only",
    "baseline_credits": 15,
    "differential_credits": 9,
    "marginal_course": {
@@ -468,15 +473,15 @@
   "latent_traits": {
    "debt_aversion": "MODERATE",
    "certainty_sensitivity": "HIGH",
-   "program_fit_priority": "HIGH",
    "fairness_sensitivity": "HIGH",
-   "usu_affinity": "MODERATE",
-   "unconditional_first_choice": false
+   "credit_efficiency": "MODERATE",
+   "planning_stress": "HIGH"
   },
   "audit_only_demographics": {
    "sex": "audit_only",
    "race_ethnicity": "audit_only",
-   "first_generation_status": "audit_only"
+   "first_generation_status": "audit_only",
+   "age_band": "audit_only"
   },
   "expected": {
    "Current_Schedule|transition_aid=none|merit_waiver_cap=uncapped": {
@@ -532,6 +537,7 @@
    "class_standing": "Senior",
    "completed_credits_over_60": true,
    "expected_graduation_term": "2028_SP",
+   "program_structure": "major_only",
    "baseline_credits": 15,
    "differential_credits": 0,
    "marginal_course": {
@@ -567,15 +573,15 @@
   "latent_traits": {
    "debt_aversion": "LOW",
    "certainty_sensitivity": "LOW",
-   "program_fit_priority": "HIGH",
    "fairness_sensitivity": "MODERATE",
-   "usu_affinity": "HIGH",
-   "unconditional_first_choice": false
+   "credit_efficiency": "LOW",
+   "planning_stress": "LOW"
   },
   "audit_only_demographics": {
    "sex": "audit_only",
    "race_ethnicity": "audit_only",
-   "first_generation_status": "audit_only"
+   "first_generation_status": "audit_only",
+   "age_band": "audit_only"
   },
   "expected": {
    "Current_Schedule|transition_aid=none|merit_waiver_cap=uncapped": {

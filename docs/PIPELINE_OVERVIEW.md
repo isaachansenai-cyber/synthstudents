@@ -16,12 +16,26 @@ has been removed throughout. The commands are in `README.md`. Assumptions and ga
          12-credit cap.
       3. T3: college and program differential tuition (applies under the Current Schedule only).
    2. USU student profile details
-      1. T5: priors by college for class standing, terms to graduation, baseline load, residency, aid type and
-         work hours.
-      2. T7: trait correlation matrix and the binary first-choice trait prevalence.
+      1. T5: priors by college for class standing, time to degree, baseline load, residency, aid type and work
+         hours, plus the college shares used to split the 1,000 students. Since schema 5.3 the USU Common Data Set
+         2025–26 (`data/research/raw/CDS2025-26.pdf`) is the primary anchor:
+         - residency: 30% out of state (F1); the Nonresident/WUE split within that is assumed
+         - part-time (9–11 credit) share: 3,375 / 20,236 = 16.7% (B1)
+         - any gift aid: (3,931 + 5,241) / 16,218 = 56.6% (H2 line G + H2A line N); need-based grant 37.15% (H2 E)
+         - borrowing: 35% of the 2025 bachelor's class (H5); credit-tolerant borrowing median $4,300 (H2 M)
+         - time to degree: 8 / 10 / 12 semesters = 53.3% / 28.7% / 18.0% of six-year graduates (B4–B21, 2019 cohort)
+         - college shares: J1 bachelor's-degree fields mapped to colleges (mapping assumed); EXPL 8% assumed
+         - humanities flag 10.9%, Caine arts 6.5% (in CAS) and LAEP 25% (in QCANR), all from J1
+         - audit-only sex (B1), race/ethnicity (B2) and age 25+ (F1)
+         - tuition $8,272 / $25,717, fees $793 and housing $9,746 (G1/G5) are checked against T1
+      2. Program structure (supplement priors, assumed: the CDS confirms double majors exist but gives no counts):
+         one major 65%, major + minor 27%, double major 8%.
+      3. T7: correlation matrix for the 5 traits (no binary traits since schema 5.3).
       3. T8: calibration targets: Hemelt & Stange (2016), plus the USU Common Data Set (CDS) 2025–26 need-grant
          share for all full-time undergraduates (diagnostic).
-      4. T10: the 15-item attitude question bank, with 5 traits and 1 reverse-coded item per trait.
+      4. T10: the 15-item attitude question bank, with 5 traits and 1 reverse-coded item per trait. Since schema
+         5.3 the items are about the trade-offs the tuition rule creates ("Under this tuition rule, …"); none asks
+         about attachment to USU, and `data_prep.py` refuses any item that does.
       5. Pell estimate (G23): 2026–27 federal maximum $7,395 and minimum $740 (FSA GEN-26-01).
    3. Transfer alternatives
       1. T4: verified 2026–27 resident tuition and fees, and housing costs, for the University of Utah, UVU and
@@ -29,33 +43,36 @@ has been removed throughout. The commands are in `README.md`. Assumptions and ga
       2. T4b: program availability by college family, used to decide whether a transfer school is a real
          alternative for the student's program.
    4. Validates every file contract, applies the approved corrections (logged to
-      `data/billing/billing_audit_log.csv`) and freezes 13 artifacts as `data/profiles/*_frozen_v1.csv`. Frozen files
+      `data/billing/billing_audit_log.csv`) and freezes 12 artifacts as `data/profiles/*_frozen_v1.csv`. Frozen files
       can only be overwritten with `--force`.
 
 2. **Constructs a database of profiles** (`src/generate_traits.py`, `src/build_profiles.py`, with seeds 42/42/123)
    1. Latent traits for every profile
-      1. Five correlated traits: debt aversion, certainty sensitivity, program-fit priority, fairness sensitivity
-         and USU affinity. They are drawn from a multivariate normal using the T7 correlation matrix and cut at the
-         tertiles (z = ±0.4307) into LOW, MODERATE or HIGH.
-      2. Continuing students get a shift: USU affinity +0.3 SD and certainty sensitivity −0.3 SD.
-      3. One binary trait: "USU is the unconditional first choice" (prevalence 0.60).
+      1. Five correlated traits: debt aversion, certainty sensitivity, fairness sensitivity, credit efficiency
+         (prefers taking only the credits needed to graduate) and planning stress. They are drawn from a multivariate
+         normal using the T7 correlation matrix and cut at the tertiles (z = ±0.4307) into LOW, MODERATE or HIGH.
+      2. Continuing students get a shift: certainty sensitivity −0.3 SD.
+      3. Schema 5.3 retired USU affinity, program-fit priority and the "USU is the unconditional first choice" flag.
    2. Sample 1 (continuing undergraduates, `sample1_continuing_ug`)
-      1. 150 synthetic students for each of 6 eligible 2025 colleges: CAS, QCANR, HSB, ENGR, EEJ and EXPL. That is
-         900 students.
-      2. Class standing and terms to graduation are drawn jointly (Gaussian copula, ρ = 0.8) to give each student
-         a randomized expected graduation term. Anyone graduating before Fall 2027 is rejected and redrawn. The
-         per-college counts of rejections are in `data/profiles/sample1_exclusions.csv`.
-      3. Each student also gets:
-         - a baseline credit load (12–18)
+      1. 1,000 synthetic students across the 6 eligible 2025 colleges, split by the CDS college shares with
+         largest-remainder rounding: CAS 432, EEJ 235, HSB 122, ENGR 94, EXPL 80, QCANR 37.
+      2. Program structure (one major / major + minor / double major) is drawn first. It tilts the credit load
+         upward and can add a semester to time to degree.
+      3. The expected graduation term comes from the CDS time to degree, plus the extra program semester, plus 2
+         semesters for part-time loads, minus the semesters already completed for the student's class standing
+         (assumed: sophomore 2–3, junior 4–5, senior 6–7). Anyone graduating before Fall 2027 is rejected and
+         redrawn. The per-college counts of rejections are in `data/profiles/sample1_exclusions.csv`.
+      4. Each student also gets:
+         - a baseline credit load (9–18; 9–11 is the CDS part-time band)
          - differential-program exposure
-         - one marginal 3-credit course (required prerequisite, elective or gen-ed), which may delay graduation
-           if dropped
+         - one marginal 3-credit course, which may delay graduation if dropped: a required prerequisite, elective
+           or gen-ed course, or (for minors and double majors) a course for the minor or a second-major requirement
          - residency
          - an aid award
          - household finances
          - scenario toggles: shift flexibility, debt tolerance, hold-harmless transition aid for 50% of students,
            and the merit-waiver 12-credit cap for 50%
-      4. Six deterministic archetypes (A1–A6) from the archetype research file are appended to Sample 1 as fixed
+      5. Six deterministic archetypes (A1–A6, program structure "one major") from the archetype research file are appended to Sample 1 as fixed
          oracle profiles. Each has a hand-computed expected bill. They are not randomized and are excluded from
          headline results.
    3. Household finances
@@ -63,12 +80,13 @@ has been removed throughout. The commands are in `README.md`. Assumptions and ga
       - the student's maximum willingness to borrow (by debt tolerance)
       - emergency savings
       - work hours and shift flexibility
-      - an estimated Pell Grant: assigned to the lowest-capacity 37.15% of the 900 students (the CDS share of all
+      - an estimated Pell Grant: assigned to the lowest-capacity 37.15% of the 1,000 students (the CDS share of all
         full-time undergraduates with need-based grants). The lowest half of recipients get the maximum and the
         rest taper to the minimum. Archetypes get $0.
-   4. Audit-only demographics (sex, race/ethnicity, first-generation status) are drawn for each profile but kept in
-      a separate block that never reaches a prompt.
-   5. Output: 906 profiles in `data/profiles/profiles.jsonl` and `profiles.csv`.
+   4. Audit-only demographics (sex, race/ethnicity, first-generation status, age band) are drawn for each profile but
+      kept in a separate block that never reaches a prompt.
+   5. Output: 1,006 profiles in `data/profiles/profiles.jsonl` and `profiles.csv`, plus
+      `data/profiles/cds_conformance.csv` (each realized share next to its CDS target).
 
 3. **Calculations** (`src/billing_engine.py`; deterministic and run before any LLM call)
    1. Compiles every rate and bill under the current and proposed tuition policies
@@ -89,7 +107,7 @@ has been removed throughout. The commands are in `README.md`. Assumptions and ga
       2. Stop-out (take Fall 2027 off) is always offered.
    3. Every option shows Pell (prorated by credits/12) and the amount **uncovered** after Pell, family
       willingness to pay and borrowing. That uncovered amount must come from work or savings.
-   4. Output: 1,812 scenario ledgers (906 profiles × 2 policies) in `data/billing/scenario_ledgers.jsonl`.
+   4. Output: 2,012 scenario ledgers (1,006 profiles × 2 policies) in `data/billing/scenario_ledgers.jsonl`.
       Optional secondary sweeps (Model B and the standardized "GAO" offer format) go to
       `scenario_ledgers_secondary.jsonl`.
 

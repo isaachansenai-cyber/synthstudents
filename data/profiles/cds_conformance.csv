@@ -1,0 +1,18 @@
+measure,profiles_share,target,cds_2025_26_item,n
+out_of_state_billed (Nonresident + WUE),0.313,0.3,F1,1000
+part_time (baseline < 12 credits),0.164,0.1668,B1,1000
+any institutional / non-need gift aid,0.572,0.5655,H2 G + H2A N,1000
+Pell (need-based grant) recipients,0.372,0.3715,H2 E,1000
+female (audit only),0.522,0.5358,B1,1000
+white (audit only),0.804,0.8088,B2,1000
+age 25+ (audit only),0.134,0.14,F1,1000
+humanities flag within CAS,0.1227,0.1087,J1,1000
+college CAS,0.432,0.4318,J1 (EXPL assumed),1000
+college QCANR,0.037,0.0376,J1 (EXPL assumed),1000
+college HSB,0.122,0.122,J1 (EXPL assumed),1000
+college ENGR,0.094,0.0939,J1 (EXPL assumed),1000
+college EEJ,0.235,0.2347,J1 (EXPL assumed),1000
+college EXPL,0.08,0.08,J1 (EXPL assumed),1000
+program major_only,0.674,0.65,scenario_assumed (no CDS count),1000
+program major_plus_minor,0.258,0.27,scenario_assumed (no CDS count),1000
+program double_major,0.068,0.08,scenario_assumed (no CDS count),1000

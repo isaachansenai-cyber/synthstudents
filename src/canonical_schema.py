@@ -61,15 +61,19 @@ INSTITUTION_NAMES = {
     "Weber_State": "Weber State University",
 }
 
-TRAITS = ["debt_aversion", "certainty_sensitivity", "program_fit_priority",
-          "fairness_sensitivity", "usu_affinity"]
+# v5.3: program_fit_priority and usu_affinity were replaced by credit_efficiency and planning_stress so the attitude
+# items measure policy trade-offs (credits beyond graduation needs, minors / double majors, planning stress), not
+# attachment to USU.
+TRAITS = ["debt_aversion", "certainty_sensitivity", "fairness_sensitivity",
+          "credit_efficiency", "planning_stress"]
+PROGRAM_STRUCTURES = ["major_only", "major_plus_minor", "double_major"]
 
 # ---------------------------------------------------------------- zero-leakage partition
-AUDIT_ONLY_DEMOGRAPHICS = ["sex", "race_ethnicity", "first_generation_status"]
+AUDIT_ONLY_DEMOGRAPHICS = ["sex", "race_ethnicity", "first_generation_status", "age_band"]
 INFERENCE_ATTRIBUTES = ["simulation_config", "academic_and_school_context", "financial_aid_and_billing",
                         "household_financing", "latent_traits", "decision_options"]
 
-# ---------------------------------------------------------------- output enums (v5.2 = v5.1.1 for Sample 1 only)
+# ---------------------------------------------------------------- output enums (v5.2+ = v5.1.1 for Sample 1 only)
 # Code names are kept from the v5.1 spec; "..._or_12cr" is the spec's name for the drop-one-course load.
 SAMPLE_ID = "sample1_continuing_ug"
 PRIMARY_DECISIONS = ["return_or_enroll_baseline_credits", "return_or_enroll_drop_one_course_or_12cr",

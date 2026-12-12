@@ -17,7 +17,7 @@ $options_block
 $decision_section
 
 === ATTITUDE ITEMS (1 Strongly disagree | 2 Disagree | 3 Neither agree nor disagree | 4 Agree | 5 Strongly agree) ===
-Score what each sentence says, as this person.
+Score what each sentence says, as this person. "This tuition rule" means the fall 2027 rule in effect for you, shown above.
 $items_block
 
 === FINAL QUESTION (P1) ===

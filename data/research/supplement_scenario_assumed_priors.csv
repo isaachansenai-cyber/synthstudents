@@ -1,34 +1,34 @@
 sample,key,variable,category,probability,p10,p50,p90,provenance,note
-S1,CAS,humanities_subgroup,yes,0.25,,,,scenario_assumed,G11: Humanities share inside CAS (authored)
-S1,CAS,humanities_subgroup,no,0.75,,,,scenario_assumed,G11
-S1,CAS,differential_program,arts_caine,0.15,,,,scenario_assumed,G8: Caine School of the Arts share of CAS (authored)
-S1,CAS,differential_program,none,0.85,,,,scenario_assumed,G8
-S1,QCANR,differential_program,laep,0.05,,,,scenario_assumed,G8: LAEP share of QCANR (authored)
-S1,QCANR,differential_program,none,0.95,,,,scenario_assumed,G8
-S1,ALL,shift_flexibility,fixed_shift,0.40,,,,scenario_assumed,G5
-S1,ALL,shift_flexibility,flexible_shift,0.60,,,,scenario_assumed,G5
-S1,ALL,family_can_pay_annual_usd,quantiles,,0,2000,10000,scenario_assumed,G5
+S1,CAS,humanities_subgroup,yes,0.1087,,,,empirically_verified,CDS 2025-26 J1: humanities CIPs (05 area 1 + 16 languages 0 + 23 English 2 + 24 liberal arts 1 + 38 philosophy 0 + 54 history 1 = 5) / CAS total 46 = 0.1087
+S1,CAS,humanities_subgroup,no,0.8913,,,,empirically_verified,CDS 2025-26 J1 (complement)
+S1,CAS,differential_program,arts_caine,0.0652,,,,empirically_verified,CDS 2025-26 J1: CIP 50 visual & performing arts 3 / CAS total 46 = 0.0652
+S1,CAS,differential_program,none,0.9348,,,,empirically_verified,CDS 2025-26 J1 (complement)
+S1,QCANR,differential_program,laep,0.25,,,,empirically_verified,CDS 2025-26 J1: CIP 04 architecture (LAEP) 1 / QCANR total 4 = 0.25 (1% rounding; coarse)
+S1,QCANR,differential_program,none,0.75,,,,empirically_verified,CDS 2025-26 J1 (complement)
+S1,ALL,shift_flexibility,fixed_shift,0.4,,,,scenario_assumed,G5
+S1,ALL,shift_flexibility,flexible_shift,0.6,,,,scenario_assumed,G5
+S1,ALL,family_can_pay_annual_usd,quantiles,,0.0,2000.0,10000.0,scenario_assumed,G5
 S1,ALL,family_willing_multiplier,quantiles,,0.7,1.0,1.5,scenario_assumed,G5: willing_to_pay = can_pay x multiplier
-S1,debt_averse,student_willing_to_borrow_max_annual_usd,quantiles,,0,0,2000,scenario_assumed,G5
-S1,credit_tolerant,student_willing_to_borrow_max_annual_usd,quantiles,,2000,5500,7500,scenario_assumed,G5
-S1,ALL,emergency_buffer_usd,quantiles,,300,1500,5000,scenario_assumed,G5
+S1,debt_averse,student_willing_to_borrow_max_annual_usd,quantiles,,0.0,0.0,2000.0,scenario_assumed,G5
+S1,credit_tolerant,student_willing_to_borrow_max_annual_usd,quantiles,,2000.0,4300.0,7500.0,empirically_verified (p50); p10/p90 scenario_assumed,"CDS 2025-26 H2 line M: average need-based loan of full-time UG $4,338 -> p50 4,300; p10 2,000 and p90 7,500 (federal dependent limit) assumed"
+S1,ALL,emergency_buffer_usd,quantiles,,300.0,1500.0,5000.0,scenario_assumed,G5
 S1,ALL,dependent_children,0,0.94,,,,scenario_assumed,G5
 S1,ALL,dependent_children,1,0.04,,,,scenario_assumed,G5
 S1,ALL,dependent_children,2,0.02,,,,scenario_assumed,G5
 S1,ALL,primary_payer,student,0.55,,,,scenario_assumed,G5
 S1,ALL,primary_payer,family,0.35,,,,scenario_assumed,G5
-S1,ALL,primary_payer,shared,0.10,,,,scenario_assumed,G5
+S1,ALL,primary_payer,shared,0.1,,,,scenario_assumed,G5
 S1,Sophomore,marginal_course_role,gen_ed,0.45,,,,scenario_assumed,G7
 S1,Sophomore,marginal_course_role,elective,0.25,,,,scenario_assumed,G7
-S1,Sophomore,marginal_course_role,required_prerequisite,0.30,,,,scenario_assumed,G7
+S1,Sophomore,marginal_course_role,required_prerequisite,0.3,,,,scenario_assumed,G7
 S1,Junior,marginal_course_role,gen_ed,0.25,,,,scenario_assumed,G7
 S1,Junior,marginal_course_role,elective,0.35,,,,scenario_assumed,G7
-S1,Junior,marginal_course_role,required_prerequisite,0.40,,,,scenario_assumed,G7
-S1,Senior,marginal_course_role,gen_ed,0.10,,,,scenario_assumed,G7
+S1,Junior,marginal_course_role,required_prerequisite,0.4,,,,scenario_assumed,G7
+S1,Senior,marginal_course_role,gen_ed,0.1,,,,scenario_assumed,G7
 S1,Senior,marginal_course_role,elective,0.45,,,,scenario_assumed,G7
 S1,Senior,marginal_course_role,required_prerequisite,0.45,,,,scenario_assumed,G7
-S1,required_prerequisite,delays_graduation,yes,0.60,,,,scenario_assumed,G7: delay = 1 semester when yes
-S1,required_prerequisite,delays_graduation,no,0.40,,,,scenario_assumed,G7
+S1,required_prerequisite,delays_graduation,yes,0.6,,,,scenario_assumed,G7: delay = 1 semester when yes
+S1,required_prerequisite,delays_graduation,no,0.4,,,,scenario_assumed,G7
 S1,fixed_dollar,award_id,RES_L1_SCHOLAR,0.25,,,,scenario_assumed,G9: equal shares across ladder
 S1,fixed_dollar,award_id,RES_L2_MERIT,0.25,,,,scenario_assumed,G9
 S1,fixed_dollar,award_id,RES_L3_LANDGRANT,0.25,,,,scenario_assumed,G9
@@ -37,14 +37,42 @@ S1,percentage_of_eligible_tuition,award_id,SCENARIO_PCT25,0.3333,,,,scenario_ass
 S1,percentage_of_eligible_tuition,award_id,SCENARIO_PCT50,0.3334,,,,scenario_assumed,as archetype A2
 S1,percentage_of_eligible_tuition,award_id,SCENARIO_PCT75,0.3333,,,,scenario_assumed,
 S1,waiver,award_id,RES_IDX_PRESIDENTIAL,1.0,,,,scenario_assumed,G3: Presidential treated as waiver
-ALL,ALL,sex,female,0.50,,,,scenario_assumed,audit-only; drawn independently of all inference attributes
-ALL,ALL,sex,male,0.50,,,,scenario_assumed,audit-only
-ALL,ALL,race_ethnicity,white,0.79,,,,scenario_assumed,audit-only
-ALL,ALL,race_ethnicity,hispanic_latino,0.10,,,,scenario_assumed,audit-only
-ALL,ALL,race_ethnicity,two_or_more,0.04,,,,scenario_assumed,audit-only
-ALL,ALL,race_ethnicity,asian,0.02,,,,scenario_assumed,audit-only
-ALL,ALL,race_ethnicity,black,0.01,,,,scenario_assumed,audit-only
-ALL,ALL,race_ethnicity,aian_nhpi,0.01,,,,scenario_assumed,audit-only
-ALL,ALL,race_ethnicity,unknown,0.03,,,,scenario_assumed,audit-only
-ALL,ALL,first_generation_status,yes,0.30,,,,scenario_assumed,audit-only
-ALL,ALL,first_generation_status,no,0.70,,,,scenario_assumed,audit-only
+ALL,ALL,sex,female,0.5358,,,,empirically_verified,"CDS 2025-26 B1 degree-seeking UG: women 8,956 FT + 1,886 PT = 10,842 / 20,236 = 0.5358"
+ALL,ALL,sex,male,0.4642,,,,empirically_verified,"CDS 2025-26 B1 degree-seeking UG: men 7,905 FT + 1,489 PT = 9,394 / 20,236"
+ALL,ALL,first_generation_status,yes,0.3,,,,scenario_assumed,audit-only
+ALL,ALL,first_generation_status,no,0.7,,,,scenario_assumed,audit-only
+ALL,ALL,race_ethnicity,white,0.8087,,,,empirically_verified,"CDS 2025-26 B2 degree-seeking UG: 16,366 / 20,236"
+ALL,ALL,race_ethnicity,hispanic_latino,0.0764,,,,empirically_verified,"CDS 2025-26 B2 degree-seeking UG: 1,546 / 20,236"
+ALL,ALL,race_ethnicity,two_or_more,0.0294,,,,empirically_verified,"CDS 2025-26 B2 degree-seeking UG: 595 / 20,236"
+ALL,ALL,race_ethnicity,asian,0.0083,,,,empirically_verified,"CDS 2025-26 B2 degree-seeking UG: 168 / 20,236"
+ALL,ALL,race_ethnicity,black,0.0071,,,,empirically_verified,"CDS 2025-26 B2 degree-seeking UG: 144 / 20,236"
+ALL,ALL,race_ethnicity,aian_nhpi,0.0203,,,,empirically_verified,"CDS 2025-26 B2 degree-seeking UG: 410 / 20,236"
+ALL,ALL,race_ethnicity,unknown,0.0445,,,,empirically_verified,"CDS 2025-26 B2 degree-seeking UG: 900 / 20,236"
+ALL,ALL,race_ethnicity,nonresident_international,0.0053,,,,empirically_verified,"CDS 2025-26 B2 degree-seeking UG: 107 / 20,236"
+ALL,ALL,age_band,25_plus,0.14,,,,empirically_verified,CDS 2025-26 F1: 14% of undergraduates are age 25 or older (audit-only)
+ALL,ALL,age_band,under_25,0.86,,,,empirically_verified,CDS 2025-26 F1 (complement); average age 21
+S1,ALL,program_structure,major_only,0.65,,,,scenario_assumed,"scenario_assumed: CDS 2025-26 E1 lists double majors as offered and J1 counts 2nd majors, but no count of minors or double majors is published"
+S1,ALL,program_structure,major_plus_minor,0.27,,,,scenario_assumed,"scenario_assumed: CDS 2025-26 E1 lists double majors as offered and J1 counts 2nd majors, but no count of minors or double majors is published"
+S1,ALL,program_structure,double_major,0.08,,,,scenario_assumed,"scenario_assumed: CDS 2025-26 E1 lists double majors as offered and J1 counts 2nd majors, but no count of minors or double majors is published"
+S1,major_plus_minor,program_course_role,minor_course,0.35,,,,scenario_assumed,chance the course the student could drop is a course for the minor
+S1,major_plus_minor,program_course_role,standard,0.65,,,,scenario_assumed,otherwise the standing-based marginal_course_role draw applies
+S1,double_major,program_course_role,second_major_requirement,0.4,,,,scenario_assumed,chance the course the student could drop is a requirement of the second major
+S1,double_major,program_course_role,standard,0.6,,,,scenario_assumed,otherwise the standing-based marginal_course_role draw applies
+S1,minor_course,delays_graduation,yes,0.3,,,,scenario_assumed,dropping a minor course delays graduation (minor must finish with the degree)
+S1,minor_course,delays_graduation,no,0.7,,,,scenario_assumed,otherwise only the minor is postponed or dropped
+S1,second_major_requirement,delays_graduation,yes,0.6,,,,scenario_assumed,same rate as a required prerequisite in the major
+S1,second_major_requirement,delays_graduation,no,0.4,,,,scenario_assumed,same rate as a required prerequisite in the major
+S1,major_plus_minor,extra_semester_to_degree,yes,0.2,,,,scenario_assumed,a minor adds one semester to time-to-degree
+S1,major_plus_minor,extra_semester_to_degree,no,0.8,,,,scenario_assumed,
+S1,double_major,extra_semester_to_degree,yes,0.5,,,,scenario_assumed,a second major adds one semester to time-to-degree
+S1,double_major,extra_semester_to_degree,no,0.5,,,,scenario_assumed,
+S1,major_plus_minor,density_credit_load_weight,9-11,0.8,,,,scenario_assumed,relative weight on the college baseline_credits prior (heavier loads for minors / double majors); renormalized
+S1,major_plus_minor,density_credit_load_weight,12,0.9,,,,scenario_assumed,relative weight on the college baseline_credits prior (heavier loads for minors / double majors); renormalized
+S1,major_plus_minor,density_credit_load_weight,13-14,1.0,,,,scenario_assumed,relative weight on the college baseline_credits prior (heavier loads for minors / double majors); renormalized
+S1,major_plus_minor,density_credit_load_weight,15,1.05,,,,scenario_assumed,relative weight on the college baseline_credits prior (heavier loads for minors / double majors); renormalized
+S1,major_plus_minor,density_credit_load_weight,16+,1.3,,,,scenario_assumed,relative weight on the college baseline_credits prior (heavier loads for minors / double majors); renormalized
+S1,double_major,density_credit_load_weight,9-11,0.5,,,,scenario_assumed,relative weight on the college baseline_credits prior (heavier loads for minors / double majors); renormalized
+S1,double_major,density_credit_load_weight,12,0.6,,,,scenario_assumed,relative weight on the college baseline_credits prior (heavier loads for minors / double majors); renormalized
+S1,double_major,density_credit_load_weight,13-14,1.0,,,,scenario_assumed,relative weight on the college baseline_credits prior (heavier loads for minors / double majors); renormalized
+S1,double_major,density_credit_load_weight,15,1.2,,,,scenario_assumed,relative weight on the college baseline_credits prior (heavier loads for minors / double majors); renormalized
+S1,double_major,density_credit_load_weight,16+,1.8,,,,scenario_assumed,relative weight on the college baseline_credits prior (heavier loads for minors / double majors); renormalized

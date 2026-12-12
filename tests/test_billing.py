@@ -76,7 +76,7 @@ def test_attitude_noise_plan_is_person_keyed_and_deterministic():
 def test_profiles_and_ledgers_are_sample1_only():
     from canonical_schema import BILLING, PROFILES, SAMPLE_ID, read_jsonl
     ps = read_jsonl(PROFILES / "profiles.jsonl")
-    assert len(ps) == 906 and all(p["sample_id"] == SAMPLE_ID for p in ps)
+    assert len(ps) == 1006 and all(p["sample_id"] == SAMPLE_ID for p in ps)   # 1,000 sampled + A1-A6
     assert all(p["synthetic_id"].startswith(("S1_", "A")) for p in ps)
     assert all("parent_hard_constraints" not in p["latent_traits"] for p in ps)
     recs = read_jsonl(BILLING / "scenario_ledgers.jsonl")

@@ -166,6 +166,7 @@ COMP = Competitors()
 AUDIT += [
     {"stage": "billing_engine", "item": "Weber housing", "decision": "midpoint of $4,024-$9,572 room+board range = $6,798", "ref": "T4"},
     {"stage": "billing_engine", "item": "UVU away housing", "decision": "UVU not-with-parents $15,040", "ref": "Q5"},
+    {"stage": "billing_engine", "item": "part-time transfer load", "decision": "transfer alternative priced at a full-time 12-credit load even for 9-11 credit students (T4 has no part-time U of U / Weber rates)", "ref": "v5.3"},
     {"stage": "billing_engine", "item": "transfer grants", "decision": "competitor freshman awards do not apply to continuing transfers; transfer alternative has $0 grants", "ref": "Q6"},
 ]
 
@@ -193,7 +194,9 @@ def s1_options(p, bill):
     opts = [
         {"option_id": "USU_BASELINE", "logan": True, "credits": base, "net_bill_sem_usd": bill["active_net_bill_baseline"],
          "change_vs_current_schedule_sem_usd": bill["effective_delta_baseline_usd"],
-         "housing_food_sem_usd": usu_housing, "graduation_delay_semesters": 0},
+         "housing_food_sem_usd": usu_housing, "graduation_delay_semesters": 0,
+         "below_full_time": base < 12,   # v5.3: CDS B1 part-time band (9-11 credits)
+         "award_renewal_risk": bool(renew and fin["aid_type"] != "no_gift_aid" and base * 2 < float(renew))},
         {"option_id": "USU_MINUS1", "logan": True, "credits": m1, "course_dropped": mc["name"],
          "net_bill_sem_usd": bill["active_net_bill_minus_one_course"],
          "savings_vs_baseline_sem_usd": bill["savings_if_drop_one_course_usd"],
@@ -292,7 +295,7 @@ def archetype_oracle() -> list[str]:
 
 
 def validate(recs) -> dict:
-    schema = json.load(open(SCHEMAS / "usu_v5_2_input.schema.json", encoding="utf-8"))
+    schema = json.load(open(SCHEMAS / "usu_v5_3_input.schema.json", encoding="utf-8"))
     v = jsonschema.Draft202012Validator(schema)
     schema_errs = sum(1 for r in recs for _ in v.iter_errors(r))
     oracle = archetype_oracle()
