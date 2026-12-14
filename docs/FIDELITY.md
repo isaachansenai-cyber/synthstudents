@@ -34,6 +34,25 @@ sycophancy, prompt/order sensitivity and drift, within-study contamination). It 
 | Holdout for tuning | The format bake-off uses 60 holdout profiles (`S1_<college>_H001…`) drawn with offset seeds, never the main sample. The 6 micro profiles that tuned earlier prompts are flagged `tuning_set`. | `holdout.py`, `fidelity.tuning_set_ids` |
 | Retry flag | Answers that needed validator feedback carry `retried = true` for sensitivity analysis. | `responses_raw.jsonl`, `continuity_ready.csv` |
 
+## Holdout checks after the bake-off (2026-12-14)
+
+All runs below use the card format on the 60 holdout profiles, 120 calls each. Tables:
+- `outputs/gpt4/format_bakeoff/variants/variant_comparison.csv`
+- `outputs/gpt4/format_bakeoff/variants/combined_check_comparison.csv`
+
+| Run | Debt alpha | Certainty alpha | Fairness alpha | Credit-eff. alpha | Planning alpha |
+|---|---|---|---|---|---|
+| Card, noise off (bake-off) | 0.974 | 0.755 | 0.968 | 0.843 | 0.893 |
+| (a) noise on | 0.898 | 0.616 | 0.854 | 0.720 | 0.838 |
+| (b) softened debt + fairness anchors, noise off | 0.964 | 0.668 | 0.674 | 0.804 | 0.844 |
+| (c) no P1 tag, noise off | 0.981 | 0.755 | 0.970 | 0.831 | 0.861 |
+| (d) combined: soft fairness, no debt label, no tag, noise on | 0.895 | **0.464** | **0.453** | 0.683 | 0.776 |
+
+What these runs showed:
+- **Debt answers followed the debt_tolerance label, not the anchor wording.** Moderate-trait students labelled debt_averse scored 4.92, against 3.33 for credit_tolerant. Removing the label cut that gap from 1.6 to 0.6 points.
+- **The softened low-fairness anchor erased the low end.** Low-fairness students moved from 1.47 to 3.32, and with noise on, fairness alpha fell below the 0.60 floor.
+- **Cost certainty is the most fragile construct.** In the combined run the q_2–q_12 correlation was 0.10 and q_7 reverse polarity was −0.17.
+
 ## What is deliberately not here
 
 The research team runs the forward and backward continuity checks after the full run. So the pipeline has:

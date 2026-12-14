@@ -7,7 +7,7 @@ STRICT RULES:
    effective_delta_usd_confirmed.
 2. APPLY HARD CONSTRAINTS & TOGGLES LITERALLY:
    - shift_flexibility == "fixed_shift": you CANNOT add work hours to cover a bill increase.
-   - debt_tolerance == "debt_averse": strongly resist new loans unless dropping a course delays graduation.
+   - Borrowing: never plan to borrow more than the most you will borrow per year; a $$0 ceiling means no new loans.
    - transition_aid and merit_waiver_cap are already reflected in effective_delta_baseline_usd; honor them literally.
    - Never exceed combined household willingness-to-pay, work, and borrowing ceilings.
 3. DECIDING AS THIS PERSON: Within the hard limits, decide as this particular person would. People differ, and the

@@ -8,6 +8,8 @@ v5.4 (Argyle et al. 2023 + pitfall audit):
   * three persona formats (fidelity.prompt_format): "card" (second-person bullets), "backstory" (first-person
     narrative) and "interview" (first-person interview transcript); all three carry exactly the same facts
   * personality is described as behavior and history (no trait labels; see data_prep's word-overlap guard)
+  * borrowing appears only as the dollar ceiling: the debt_tolerance toggle label is not shown, because it restated the
+    debt-aversion trait as a hard rule and made the debt items near-deterministic (holdout check, 2026-12-14)
   * demographic_conditioned profiles add sex, race/ethnicity, first-generation status and age band to the persona;
     full_conditioned profiles never see them (zero-leakage gate, per arm)
   * neutral rule labels in P1, per-person item / option / block order (design.py), no example dollar figure
@@ -56,7 +58,7 @@ def system_static() -> str:
 
 _ANCH = None
 _ANCH_PATH = None      # v5.4 variant runs: an alternative anchor file (the frozen file stays untouched)
-RULE_TAG = True        # v5.4 variant runs: tag the rule in effect in P1
+RULE_TAG = False       # v5.4: P1 does not tag the rule in effect (holdout variant c: the tag did not drive P1; one less cue)
 
 
 def use_anchor_file(path) -> None:
@@ -186,7 +188,7 @@ def persona_card(r):
     lines += [
         "HOUSEHOLD AND LIMITS:",
         f"- family can pay: {usd(hh['family_can_pay_range_annual_usd'])}/yr; family willing to pay: {usd(hh['family_willing_to_pay_range_annual_usd'])}/yr",
-        f"- most you will borrow: {usd(hh['student_willing_to_borrow_max'])}/yr (debt_tolerance: {tg['debt_tolerance']})",
+        f"- most you will borrow: {usd(hh['student_willing_to_borrow_max'])}/yr",
         f"- work: {hh['work_hours_per_week']} hrs/week; shift_flexibility: {tg['shift_flexibility']}" +
         (" (cannot add hours)" if tg["shift_flexibility"] == "fixed_shift" else " (could add hours)"),
         f"- emergency savings: {usd(hh['emergency_buffer_usd'])}; dependent children: {hh['dependent_children']}; primary payer: {hh['primary_payer']}",
@@ -224,7 +226,7 @@ def fp_money(r):
              else "my shifts are flexible (shift_flexibility: flexible_shift), so I could add hours")
     return (f"My family can pay about {usd(hh['family_can_pay_range_annual_usd'])} a year and is willing to pay "
             f"{usd(hh['family_willing_to_pay_range_annual_usd'])} a year. The most I'll borrow is "
-            f"{usd(hh['student_willing_to_borrow_max'])} a year (debt_tolerance: {tg['debt_tolerance']}). I work "
+            f"{usd(hh['student_willing_to_borrow_max'])} a year. I work "
             f"{hh['work_hours_per_week']} hours a week; {shift}. I have {usd(hh['emergency_buffer_usd'])} in emergency savings "
             f"and {hh['dependent_children']} dependent children, and {PAYER_1P[hh['primary_payer']]} (primary payer: "
             f"{hh['primary_payer']}). {pell_text(hh, True)} Family willing-to-pay + max borrowing = "

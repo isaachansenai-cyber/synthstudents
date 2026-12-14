@@ -1,0 +1,28 @@
+,baseline_card,a_noise_on,d_combined
+first_try,1.0,1.0,1.0
+alpha_debt_aversion,0.974,0.898,0.895
+alpha_certainty_sensitivity,0.755,0.616,0.464
+alpha_fairness_sensitivity,0.968,0.854,0.453
+alpha_credit_efficiency,0.843,0.72,0.683
+alpha_planning_stress,0.893,0.838,0.776
+item_sd,1.39,1.318,1.161
+share_3,0.043,0.144,0.174
+share_1_or_5,0.378,0.356,0.293
+dec_entropy,1.327,1.254,1.403
+p1_entropy,1.584,1.577,1.53
+rev_polarity_max,-0.479,-0.336,-0.166
+pos_item_mean,3.23,3.31,3.5
+scale_out_of_range,0,0,0
+debt_LOW,1.68/0.33,1.91/0.38,2.08/0.45
+debt_MODERATE,4.31/0.87,3.99/1.03,4.33/0.57
+debt_HIGH,4.97/0.09,4.42/0.51,4.45/0.51
+fair_LOW,1.47/0.41,1.93/0.57,3.32/0.64
+fair_MODERATE,3.76/0.29,3.74/0.36,3.78/0.46
+fair_HIGH,4.82/0.31,4.55/0.43,4.19/0.34
+debt_MOD_credit_tolerant,3.33,2.86,3.95
+debt_MOD_debt_averse,4.92,4.71,4.58
+P1 Cur arm: Cur/A/B,0.27/0.47/0.27,0.25/0.47/0.28,0.23/0.43/0.33
+P1 A arm: Cur/A/B,0.42/0.17/0.42,0.38/0.13/0.48,0.32/0.08/0.6
+return_usual_load Cur/A,0.75/0.63,0.77/0.65,0.67/0.62
+drop_course Cur/A,0.05/0.17,0.03/0.18,0.08/0.22
+spearman_info,"{'debt_aversion': 0.889, 'certainty_sensitivity': 0.643, 'fairness_sensitivity': 0.944, 'credit_efficiency': 0.707, 'planning_stress': 0.878}","{'debt_aversion': 0.818, 'certainty_sensitivity': 0.577, 'fairness_sensitivity': 0.903, 'credit_efficiency': 0.688, 'planning_stress': 0.837}","{'debt_aversion': 0.828, 'certainty_sensitivity': 0.531, 'fairness_sensitivity': 0.593, 'credit_efficiency': 0.674, 'planning_stress': 0.805}"

@@ -138,6 +138,9 @@ See [`FIDELITY.md`](FIDELITY.md) for the full design and how to read the results
 | F6 | Counterbalancing | Item order, USU/transfer option order, P1 label order and block order (50/50) per person; identical across policy arms | decision |
 | F7 | Replicates | 200 profiles × 2 rules, llm seed 43 | decision (user) |
 | F8 | Format choice | Bake-off on 60 holdout profiles with noise off; selection rule in `format_bakeoff.py` (no judge, no continuity measure) | decision |
+| F10 | Fairness anchors (high / low) | Softened ("…though when money is tight what you pay still weighs heavily"; "…though a change that hit some students much harder would catch your attention") after holdout variant b (alpha 0.97 → 0.67, noise off). Combined check with noise on: alpha 0.45, low-fairness students average 3.32. Under review | decision (user, 2026-12-14) |
+| F11 | Borrowing in the prompt | Dollar ceiling only; the debt_tolerance label is no longer shown and system rule 2 enforces the ceiling ("never plan to borrow more than the most you will borrow per year; a $0 ceiling means no new loans"). The toggle stays in the data and the analysis | decision (user, 2026-12-14) |
+| F12 | P1 "rule in effect" tag | Removed (holdout variant c: the tag did not drive the prefer-the-other-rule pattern) | decision (user, 2026-12-14) |
 | F9 | Removed | Ablation arm, blind inference judge, economic-rules scorecard (the team runs continuity checks itself) | decision (user) |
 
 ## 5. Open items that would most strengthen the results

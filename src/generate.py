@@ -308,16 +308,16 @@ def main():
     ap.add_argument("--drift-sentinel", choices=["start", "end"], default=None, help="re-run the 12 micro calls as a drift check")
     ap.add_argument("--keep-order", action="store_true", help="do not randomize processing order")
     ap.add_argument("--anchors-file", default="", help="variant run: alternative trait-anchor CSV (frozen file untouched)")
-    ap.add_argument("--no-rule-tag", action="store_true", help="variant run: omit the [rule in effect] tag in P1")
+    ap.add_argument("--rule-tag", action="store_true", help="variant run: restore the [rule in effect] tag in P1 (off since v5.4)")
     args = ap.parse_args()
     if args.drift_sentinel:
         args.micro = True
     import prompt_builder
     if args.anchors_file:
         prompt_builder.use_anchor_file(Path(args.anchors_file).resolve())
-    if args.no_rule_tag:
-        prompt_builder.set_rule_tag(False)
-    variant = {"anchors_file": args.anchors_file or None, "rule_tag": not args.no_rule_tag}
+    if args.rule_tag:
+        prompt_builder.set_rule_tag(True)
+    variant = {"anchors_file": args.anchors_file or None, "rule_tag": prompt_builder.RULE_TAG}
 
     cfg = load_config()
     ledger = Path(args.ledger).resolve() if args.ledger else \

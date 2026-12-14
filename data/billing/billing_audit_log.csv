@@ -16,7 +16,3 @@ data_prep,trait cutpoints,tertiles at z = +/-0.4307,G17
 data_prep,S1 trait mean shifts,certainty_sensitivity -0.3 SD (usu_affinity retired in v5.3),G17
 data_prep,need-grant share,"S1 uses 0.3715 (all FT UG), not the first-year-only 0.2687",G20
 data_prep,Hemelt & Stange,compare paired change in P(planned credits > 12) among returners; tolerance 0.07-0.12,G18
-billing_engine,Weber housing,"midpoint of $4,024-$9,572 room+board range = $6,798",T4
-billing_engine,UVU away housing,"UVU not-with-parents $15,040",Q5
-billing_engine,part-time transfer load,transfer alternative priced at a full-time 12-credit load even for 9-11 credit students (T4 has no part-time U of U / Weber rates),v5.3
-billing_engine,transfer grants,competitor freshman awards do not apply to continuing transfers; transfer alternative has $0 grants,Q6
