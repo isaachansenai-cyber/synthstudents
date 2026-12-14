@@ -112,6 +112,23 @@ All 480 calls valid on the first try ($0.56); alphas stayed at 0.70–0.96 and r
 - **H3 supported for the arm effect, but the fix overcorrects.** With all three bills shown, the arm gap disappears (−0.05, and 0.00 where the bill does not change) and the same person gives the same P1 in both arms 78% of the time (vs 43%). But P1 then picks the person's single cheapest rule 98% of the time (control 47%, chance 33%), so it becomes a bill comparison and no longer measures a structure preference.
 - **Run 4.** The retention check fails (20% vs a 4.7% target), and reporting P1 by arm exposes a 23-point gap. That gap also appears where the bill does not change (15 points), so by-arm reporting describes the problem but does not fix it.
 
+## P1 check: preference asked in a separate call (2026-12-14)
+
+`src/p1_separate.py` asks P1 on its own: the persona plus the three structure descriptions, with no bill, no options and no rule in effect. Same 60 holdout profiles, two draws each (seeds 42 and 43): 120 calls, all valid, $0.025. Script: `scripts/checks/compare_p1_check.py`; tables: `outputs/gpt4/hypothesis_checks/p1_check_comparison.csv`, `p1_check_stability.csv`.
+
+| P1 asked … | Current / A / pooled plateau | Picks own cheapest rule (chance 0.33) | Same answer again: three-way kappa | Same answer again: per-credit vs plateau kappa |
+|---|---|---|---|---|
+| in the bill prompt (run 4) | 0.36 / 0.27 / 0.38 | 0.47 | 0.53 (rerun, same rule); **0.17 under the other rule** | 0.57; **0.20 under the other rule** |
+| in the bill prompt, all bills shown (h3) | 0.48 / 0.31 / 0.22 | **0.98** | n/a | n/a |
+| in a separate call | 0.30 / 0.13 / 0.57 | 0.24 | 0.36 (other seed) | **0.71** (other seed) |
+
+For reference, the full run's seed-43 replicates agree with the main run at kappa 0.48 (three-way) and 0.59 (per-credit vs plateau).
+
+- **The rule shown no longer matters,** by design, and the answer is not a cheapest-bill pick (0.24, vs 0.98 with bills shown).
+- **Per-credit vs plateau is the most stable measure tested** (kappa 0.71). It follows the person's load: 93% of part-time (<12 credit) students prefer per-credit, 9% at 12–14 and 0% at 15+. The reasons cite the student's own load, wish to explore classes and predictability.
+- **Current vs pooled plateau is barely identified.** 18 of the 22 seed-to-seed disagreements are between the two plateaus, which differ only in whether fees and differentials are pooled. Fairness no longer relates to P1 (Cramér's V 0.06, vs 0.17–0.22 in the bill prompt).
+- The persona now carries the current semester bill (budget fix), the same for both rules; it may anchor P1 slightly toward the status quo.
+
 ## What is deliberately not here
 
 The research team runs the forward and backward continuity checks after the full run. So the pipeline has:

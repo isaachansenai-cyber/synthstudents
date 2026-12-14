@@ -1,0 +1,5 @@
+,stability
+"separate call, seed 42 vs 43 (n=60)","agree 0.63, kappa 0.36; per-credit vs plateau: agree 0.93, kappa 0.71"
+"in bill prompt, rerun of the same prompt (r4 vs f, n=120)","agree 0.69, kappa 0.53; per-credit vs plateau: agree 0.83, kappa 0.57"
+"in bill prompt, main vs seed-43 replicate (n=400, full run)","agree 0.66, kappa 0.48; per-credit vs plateau: agree 0.81, kappa 0.59"
+"in bill prompt, same person under the other rule (r4, n=60)","agree 0.43, kappa 0.17; per-credit vs plateau: agree 0.67, kappa 0.20"

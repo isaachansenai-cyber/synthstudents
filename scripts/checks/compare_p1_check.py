@@ -97,3 +97,27 @@ out.to_csv(H / "p1_check_comparison.csv")
 print("\nseparate-call reasons (seed", seeds[0], "), 8 examples:")
 for _, x in sep[sep.seed == seeds[0]].head(8).iterrows():
     print(f"  {x.synthetic_id} {x.preferred_model:24s} {x.reasoning}")
+
+# chance-corrected stability (Cohen's kappa), three-way and per-credit vs plateau
+from sklearn.metrics import cohen_kappa_score as kappa
+
+
+def stab(x, y):
+    isA = lambda s: pd.Series(list(s)).eq("Model_A_Per_Credit")
+    return (f"agree {np.mean(np.array(list(x)) == np.array(list(y))):.2f}, kappa {kappa(list(x), list(y)):.2f}; "
+            f"per-credit vs plateau: agree {np.mean(isA(x).values == isA(y).values):.2f}, kappa {kappa(isA(x), isA(y)):.2f}")
+
+
+main = {x["scenario_id"]: x["output"]["decision_block"]["preferred_model"] for x in read_jsonl(ROOT / "outputs/gpt4/responses_raw.jsonl")}
+rep = {x["scenario_id"]: x["output"]["decision_block"]["preferred_model"] for x in read_jsonl(ROOT / "outputs/gpt4/replicates/responses_raw.jsonl")}
+ks = [s for s in rep if s in main]
+st = {
+    "separate call, seed 42 vs 43 (n=60)": stab(w[seeds[0]], w[seeds[1]]),
+    "in bill prompt, rerun of the same prompt (r4 vs f, n=120)": stab(r4, f),
+    "in bill prompt, main vs seed-43 replicate (n=400, full run)": stab([main[s] for s in ks], [rep[s] for s in ks]),
+    "in bill prompt, same person under the other rule (r4, n=60)": stab(cur.reindex(w.index), a.reindex(w.index)),
+}
+print("\nstability:")
+for k_, v in st.items():
+    print(f"  {k_}: {v}")
+pd.Series(st).to_csv(H / "p1_check_stability.csv", header=["stability"])
