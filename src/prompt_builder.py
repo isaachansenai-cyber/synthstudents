@@ -55,12 +55,24 @@ def system_static() -> str:
 
 
 _ANCH = None
+_ANCH_PATH = None      # v5.4 variant runs: an alternative anchor file (the frozen file stays untouched)
+RULE_TAG = True        # v5.4 variant runs: tag the rule in effect in P1
+
+
+def use_anchor_file(path) -> None:
+    global _ANCH, _ANCH_PATH
+    _ANCH, _ANCH_PATH = None, path
+
+
+def set_rule_tag(flag: bool) -> None:
+    global RULE_TAG
+    RULE_TAG = bool(flag)
 
 
 def anchors():
     global _ANCH
     if _ANCH is None:
-        a = read_csv_safe(frozen("trait_anchors"))
+        a = read_csv_safe(_ANCH_PATH or frozen("trait_anchors"))
         _ANCH = {(r.trait, r.level): (r.anchor, r.anchor_first_person) for _, r in a.iterrows()}
     return _ANCH
 
@@ -312,7 +324,7 @@ def p1_block(r):
     sid, active = r["synthetic_id"], r["simulation_config"]["policy_model"]
     out = []
     for label, model in design.label_to_model(sid).items():
-        tag = " [the rule in effect for you in fall 2027]" if model == active else ""
+        tag = " [the rule in effect for you in fall 2027]" if model == active and RULE_TAG else ""
         out.append(f"- {label}: {P1_DESC[model]}{tag}")
     return "\n".join(out)
 

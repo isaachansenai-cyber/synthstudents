@@ -266,7 +266,7 @@ class Runner:
                     "reasoning_effort": self.llm.get("reasoning_effort"), "attempts": attempt, "retried": attempt > 1,
                     "usage": {k: usage[k] for k in ("prompt_tokens", "completion_tokens", "reasoning_tokens")},
                     "conditioning_arm": rec["conditioning_arm"], "prompt_format": self.fmt, "run_kind": self.run_kind,
-                    "tuning_set": sid in self.tuning, "holdout": "_H" in sid,
+                    "tuning_set": sid in self.tuning, "holdout": "_H" in sid, "variant": getattr(self, "variant", None),
                     "design": design.log_record(sid, rec["decision_options"]),
                     "attitude_noise_plan": response_noise.plan(sid) if self.noise else None,
                     "prompt_sha256": hashlib.sha256(full.encode()).hexdigest()[:16], "timestamp": now(), "output": obj})
@@ -307,9 +307,17 @@ def main():
     ap.add_argument("--replicates", action="store_true", help="v5.4 replicate draws: 200 profiles x 2 rules with fidelity.replicate_seed")
     ap.add_argument("--drift-sentinel", choices=["start", "end"], default=None, help="re-run the 12 micro calls as a drift check")
     ap.add_argument("--keep-order", action="store_true", help="do not randomize processing order")
+    ap.add_argument("--anchors-file", default="", help="variant run: alternative trait-anchor CSV (frozen file untouched)")
+    ap.add_argument("--no-rule-tag", action="store_true", help="variant run: omit the [rule in effect] tag in P1")
     args = ap.parse_args()
     if args.drift_sentinel:
         args.micro = True
+    import prompt_builder
+    if args.anchors_file:
+        prompt_builder.use_anchor_file(Path(args.anchors_file).resolve())
+    if args.no_rule_tag:
+        prompt_builder.set_rule_tag(False)
+    variant = {"anchors_file": args.anchors_file or None, "rule_tag": not args.no_rule_tag}
 
     cfg = load_config()
     ledger = Path(args.ledger).resolve() if args.ledger else \
@@ -333,12 +341,14 @@ def main():
     (out_dir / "decisions").mkdir(parents=True, exist_ok=True)
 
     runner = Runner(cfg, out_dir, args.dry_run, noise=not args.no_attitude_noise, fmt=args.format, seed=seed, run_kind=run_kind)
+    runner.variant = variant
     if not args.dry_run:      # spec: manifest written on startup (refreshed with results at the end)
         atomic_write_json({"schema_version": cfg["project"]["schema_version"], "run_tag": tag, "started_utc": now(),
                            "git_commit": git_commit(), "config_sha256": config_hash(cfg), "config_snapshot": cfg,
                            "model_id": cfg["llm"]["model_id"],
                            "effective_call_params": effective_params(cfg["llm"]),
                            "attitude_noise_applied": runner.noise, "prompt_format": runner.fmt, "run_kind": run_kind,
+                           "variant": variant,
                            "llm_seed": runner.llm.get("seed"), "ledger": str(ledger),
                            "seeds": cfg["seeds"], "n_scenarios": len(recs), "ALL_Q_IDS": ALL_Q_IDS,
                            "status": "running"}, out_dir / "run_manifest.json")
@@ -378,7 +388,7 @@ def main():
         "scenarios_selected": len(selected), "scenarios_complete": len(complete),
         "missing_scenario_ids": sorted(selected - complete)[:200], "this_session": {**runner.counts, **runner.usage},
         "effective_call_params": effective_params(runner.llm), "attitude_noise_applied": runner.noise,
-        "prompt_format": runner.fmt, "run_kind": run_kind,
+        "prompt_format": runner.fmt, "run_kind": run_kind, "variant": variant,
         "served_models": sorted({str(r.get("served_model")) for r in raw}),
         "system_fingerprints": sorted({str(r.get("system_fingerprint")) for r in raw}),
         "est_cost_usd_this_session": round(runner.usage["prompt_tokens"] * price(cfg)[0] + runner.usage["completion_tokens"] * price(cfg)[1], 4),
