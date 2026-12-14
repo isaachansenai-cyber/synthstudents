@@ -11,6 +11,13 @@ Usage (Linux sandbox; the network proxy injects the real key, OPENAI_API_KEY=pro
     ./venv/bin/python src/generate.py --micro              # 6-profile paired micro-test (12 calls) -> outputs/gpt4/micro/
     ./venv/bin/python src/generate.py                      # full primary paired run (2,012 calls)
     ./venv/bin/python src/generate.py --secondary-sweeps   # Model B + gao_standardized sweeps (separate ledger)
+v5.4 fidelity runs:
+    ./venv/bin/python src/generate.py --micro --format backstory --out outputs/gpt4/format_bakeoff/micro_backstory
+    ./venv/bin/python src/generate.py --ledger data/holdout/scenario_ledgers.jsonl --format interview \
+        --no-attitude-noise --out outputs/gpt4/format_bakeoff/holdout_interview      # 60 holdout profiles x 2 rules
+    ./venv/bin/python src/generate.py --drift-sentinel start                         # 12 micro calls before the full run
+    ./venv/bin/python src/generate.py --replicates                                   # 200 profiles x 2 rules, seed 43
+    ./venv/bin/python src/generate.py --drift-sentinel end                           # 12 micro calls after it
 """
 from __future__ import annotations
 
@@ -28,10 +35,13 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
+import numpy as np
+
 from canonical_schema import ALL_Q_IDS, BILLING, GPT, ROOT, TRAITS, atomic_write_json, config_hash, load_config, read_jsonl
 from models import validate_response, write_tables
+import design
 import response_noise
-from prompt_builder import build_messages
+from prompt_builder import FORMATS, build_messages, prompt_format
 
 MICRO_S1_COLLEGES = ["CAS", "QCANR", "HSB", "ENGR", "EEJ", "EXPL"]   # one undergraduate per college
 
@@ -101,6 +111,8 @@ def select(recs, args, cfg):
         chosen = [min((s for s in by_sid if s.startswith(f"S1_{col}_") and moves(s)), key=lambda s: (dist(s), s))
                   for col in MICRO_S1_COLLEGES]
         recs = [r for s in chosen for r in by_sid[s]]
+    if args.replicates:
+        recs = replicate_selection(recs, cfg)
     if args.only:
         keep = set(args.only.split(","))
         recs = [r for r in recs if r["synthetic_id"] in keep]
@@ -110,10 +122,53 @@ def select(recs, args, cfg):
     return recs
 
 
+def replicate_selection(recs, cfg):
+    """v5.4: fidelity.replicate_n_profiles Sample 1 profiles, half per conditioning arm, college-proportional within each
+    arm (largest remainder), seeded. Archetypes excluded. Both policy arms of each profile are re-run."""
+    f = cfg["fidelity"]
+    rng = np.random.default_rng(cfg["seeds"]["profile_seed"] + f["replicate_select_seed_offset"])
+    first = {}
+    for r in recs:
+        if r["synthetic_id"].startswith("S1_"):
+            first.setdefault(r["synthetic_id"], r)
+    arms = ["full_conditioned", "demographic_conditioned"]
+    chosen = set()
+    for arm in arms:
+        pool = sorted(s for s, r in first.items() if r["conditioning_arm"] == arm)
+        want = f["replicate_n_profiles"] // len(arms)
+        by_col = {}
+        for s in pool:
+            by_col.setdefault(first[s]["academic_and_school_context"]["primary_college"], []).append(s)
+        quota = {c: want * len(v) / len(pool) for c, v in by_col.items()}
+        k = {c: int(np.floor(q)) for c, q in quota.items()}
+        for c in sorted(quota, key=lambda c: (-(quota[c] - k[c]), c))[: want - sum(k.values())]:
+            k[c] += 1
+        for c in sorted(by_col):
+            chosen.update(by_col[c][i] for i in rng.permutation(len(by_col[c]))[: k[c]])
+    return [r for r in recs if r["synthetic_id"] in chosen]
+
+
+def processing_order(recs, cfg):
+    """v5.4 drift control: profiles in a seeded random order (both policy arms of a person kept adjacent), so run time
+    is not aligned with college, conditioning arm or id."""
+    by_sid = {}
+    for r in recs:
+        by_sid.setdefault(r["synthetic_id"], []).append(r)
+    sids = sorted(by_sid)
+    perm = np.random.default_rng(cfg["seeds"]["profile_seed"] + 61).permutation(len(sids))
+    return [r for i in perm for r in by_sid[sids[i]]]
+
+
 # ------------------------------------------------------------------------------ runner
 class Runner:
-    def __init__(self, cfg, out_dir: Path, dry: bool, noise: bool = True):
-        self.cfg, self.llm, self.out, self.dry = cfg, cfg["llm"], out_dir, dry
+    def __init__(self, cfg, out_dir: Path, dry: bool, noise: bool = True, fmt: str | None = None, seed: int | None = None,
+                 run_kind: str = "main"):
+        self.cfg, self.llm, self.out, self.dry = cfg, dict(cfg["llm"]), out_dir, dry
+        if seed is not None:
+            self.llm["seed"] = seed
+        self.fmt = fmt or prompt_format()
+        self.run_kind = run_kind
+        self.tuning = set(cfg["fidelity"].get("tuning_set_ids", []))
         self.noise = noise and response_noise.enabled()
         self.raw = out_dir / "responses_raw.jsonl"
         self.err = out_dir / "gpt4_errors.csv"
@@ -122,6 +177,7 @@ class Runner:
         self.usage = {"prompt_tokens": 0, "completion_tokens": 0, "reasoning_tokens": 0, "calls": 0}
         self.counts = {"ok": 0, "failed": 0, "skipped_tokens": 0, "first_try_ok": 0}
         self.client = None
+        self.fatal = None
         if not dry:
             from openai import OpenAI
             load_dotenv()
@@ -157,16 +213,23 @@ class Runner:
                     last = f"finish_reason=length (completion budget exhausted, {u.completion_tokens} tokens)"
                     return None, None, last
                 return resp.choices[0].message.content, {"prompt_tokens": u.prompt_tokens, "completion_tokens": u.completion_tokens,
-                                                         "reasoning_tokens": getattr(det, "reasoning_tokens", 0) or 0}, None
+                                                         "reasoning_tokens": getattr(det, "reasoning_tokens", 0) or 0,
+                                                         "served_model": getattr(resp, "model", None),
+                                                         "system_fingerprint": getattr(resp, "system_fingerprint", None)}, None
             except Exception as e:  # noqa: BLE001  (logged, retried, surfaced as api_error)
                 last = f"{type(e).__name__}: {e}"
+                if type(e).__name__ in ("AuthenticationError", "PermissionDeniedError", "NotFoundError", "BadRequestError"):
+                    self.fatal = last          # not transient: stop the run instead of backing off on every scenario
+                    return None, None, last
                 time.sleep(min(60, 2 ** k * 2) + random.random())
         return None, None, last
 
     def run_one(self, rec):
+        if self.fatal:
+            return
         sid, sc = rec["synthetic_id"], rec["simulation_config"]
         scen = sc["scenario_id"]
-        messages, full = build_messages(rec, attitude_noise=self.noise)
+        messages, full = build_messages(rec, attitude_noise=self.noise, fmt=self.fmt)
         ntok = est_tokens(full)
         self._append(self.plog, {"scenario_id": scen, "est_prompt_tokens": ntok, "prompt": full})
         if ntok > self.llm["prompt_token_hard_skip"]:
@@ -185,6 +248,8 @@ class Runner:
             time.sleep(self.llm["inter_call_sleep_sec"])
             if api_err:
                 self.log_error(sid, scen, attempt, "api_error", api_err)
+                if self.fatal:
+                    return
                 continue
             with self.lock:
                 self.usage["calls"] += 1
@@ -195,8 +260,14 @@ class Runner:
                 self._append(self.raw, {
                     "synthetic_id": sid, "sample_id": rec["sample_id"], "scenario_id": scen,
                     "policy_model": sc["policy_model"], "offer_format": sc["offer_format"], "toggles": sc["toggles"],
-                    "model_id": self.llm["model_id"], "temperature": temp if self.llm.get("supports_temperature", True) else "api_default_1",
-                    "reasoning_effort": self.llm.get("reasoning_effort"), "attempts": attempt, "usage": usage,
+                    "model_id": self.llm["model_id"], "served_model": usage.get("served_model"),
+                    "system_fingerprint": usage.get("system_fingerprint"), "seed": self.llm.get("seed"),
+                    "temperature": temp if self.llm.get("supports_temperature", True) else "api_default_1",
+                    "reasoning_effort": self.llm.get("reasoning_effort"), "attempts": attempt, "retried": attempt > 1,
+                    "usage": {k: usage[k] for k in ("prompt_tokens", "completion_tokens", "reasoning_tokens")},
+                    "conditioning_arm": rec["conditioning_arm"], "prompt_format": self.fmt, "run_kind": self.run_kind,
+                    "tuning_set": sid in self.tuning, "holdout": "_H" in sid,
+                    "design": design.log_record(sid, rec["decision_options"]),
                     "attitude_noise_plan": response_noise.plan(sid) if self.noise else None,
                     "prompt_sha256": hashlib.sha256(full.encode()).hexdigest()[:16], "timestamp": now(), "output": obj})
                 with self.lock:
@@ -230,28 +301,45 @@ def main():
     ap.add_argument("--workers", type=int, default=0)
     ap.add_argument("--out", default="")
     ap.add_argument("--no-attitude-noise", action="store_true", help="omit the G24 answering-style block (calibration baseline)")
+    ap.add_argument("--format", choices=FORMATS, default=None, help="persona format (default: config fidelity.prompt_format)")
+    ap.add_argument("--ledger", default="", help="alternative ledger, e.g. data/holdout/scenario_ledgers.jsonl (format bake-off)")
+    ap.add_argument("--seed", type=int, default=None, help="override llm.seed")
+    ap.add_argument("--replicates", action="store_true", help="v5.4 replicate draws: 200 profiles x 2 rules with fidelity.replicate_seed")
+    ap.add_argument("--drift-sentinel", choices=["start", "end"], default=None, help="re-run the 12 micro calls as a drift check")
+    ap.add_argument("--keep-order", action="store_true", help="do not randomize processing order")
     args = ap.parse_args()
+    if args.drift_sentinel:
+        args.micro = True
 
     cfg = load_config()
-    ledger = BILLING / ("scenario_ledgers_secondary.jsonl" if args.secondary_sweeps else "scenario_ledgers.jsonl")
+    ledger = Path(args.ledger).resolve() if args.ledger else \
+        BILLING / ("scenario_ledgers_secondary.jsonl" if args.secondary_sweeps else "scenario_ledgers.jsonl")
     if not ledger.exists():
         sys.exit(f"missing {ledger}; run billing_engine.py{' --secondary-sweeps' if args.secondary_sweeps else ''} first")
     recs = select(read_jsonl(ledger), args, cfg)
-    tag = "micro" if args.micro else "secondary" if args.secondary_sweeps else "full"
-    out_dir = Path(args.out) if args.out else (GPT / "micro" if args.micro else GPT if tag == "full" else GPT / tag)
+    if not args.keep_order:
+        recs = processing_order(recs, cfg)
+    seed = args.seed if args.seed is not None else (cfg["fidelity"]["replicate_seed"] if args.replicates else None)
+    run_kind = ("drift_" + args.drift_sentinel if args.drift_sentinel else "replicate" if args.replicates else
+                "holdout" if args.ledger else "micro" if args.micro else "secondary" if args.secondary_sweeps else "main")
+    tag = "micro" if args.micro else "secondary" if args.secondary_sweeps else "replicates" if args.replicates else "full"
+    default_dir = {"drift_start": GPT / "drift_sentinel_start", "drift_end": GPT / "drift_sentinel_end",
+                   "replicate": GPT / "replicates"}.get(run_kind)
+    out_dir = Path(args.out) if args.out else default_dir or (GPT / "micro" if args.micro else GPT if tag == "full" else GPT / tag)
     if args.dry_run:
         out_dir = out_dir / "dry_run"
         for f in ("prompt_log.jsonl", "gpt4_errors.csv"):
             (out_dir / f).unlink(missing_ok=True)
     (out_dir / "decisions").mkdir(parents=True, exist_ok=True)
 
-    runner = Runner(cfg, out_dir, args.dry_run, noise=not args.no_attitude_noise)
+    runner = Runner(cfg, out_dir, args.dry_run, noise=not args.no_attitude_noise, fmt=args.format, seed=seed, run_kind=run_kind)
     if not args.dry_run:      # spec: manifest written on startup (refreshed with results at the end)
         atomic_write_json({"schema_version": cfg["project"]["schema_version"], "run_tag": tag, "started_utc": now(),
                            "git_commit": git_commit(), "config_sha256": config_hash(cfg), "config_snapshot": cfg,
                            "model_id": cfg["llm"]["model_id"],
                            "effective_call_params": effective_params(cfg["llm"]),
-                           "attitude_noise_applied": runner.noise,
+                           "attitude_noise_applied": runner.noise, "prompt_format": runner.fmt, "run_kind": run_kind,
+                           "llm_seed": runner.llm.get("seed"), "ledger": str(ledger),
                            "seeds": cfg["seeds"], "n_scenarios": len(recs), "ALL_Q_IDS": ALL_Q_IDS,
                            "status": "running"}, out_dir / "run_manifest.json")
     done = {r["scenario_id"] for r in read_jsonl(runner.raw)} if runner.raw.exists() else set()
@@ -268,6 +356,8 @@ def main():
                 print(f"  {i}/{len(futs)} ok={runner.counts['ok']} failed={runner.counts['failed']} "
                       f"tokens={runner.usage['prompt_tokens']}+{runner.usage['completion_tokens']} {time.time() - t0:.0f}s", flush=True)
 
+    if runner.fatal:
+        print(f"ABORTED: non-transient API error: {runner.fatal}")
     if args.dry_run:
         toks = [r["est_prompt_tokens"] for r in read_jsonl(runner.plog)]
         print(json.dumps({"prompts": len(toks), "est_tokens_min": min(toks), "est_tokens_mean": round(sum(toks) / len(toks)),
@@ -284,10 +374,13 @@ def main():
     complete = {r["scenario_id"] for r in raw} & selected
     manifest = {
         "schema_version": cfg["project"]["schema_version"], "run_tag": tag, "created_utc": now(), "git_commit": git_commit(),
-        "config_sha256": config_hash(cfg), "ledger": str(ledger.relative_to(ROOT)), "model_id": cfg["llm"]["model_id"],
+        "config_sha256": config_hash(cfg), "ledger": str(ledger.relative_to(ROOT)) if ledger.is_relative_to(ROOT) else str(ledger), "model_id": cfg["llm"]["model_id"],
         "scenarios_selected": len(selected), "scenarios_complete": len(complete),
         "missing_scenario_ids": sorted(selected - complete)[:200], "this_session": {**runner.counts, **runner.usage},
-        "effective_call_params": effective_params(cfg["llm"]), "attitude_noise_applied": runner.noise,
+        "effective_call_params": effective_params(runner.llm), "attitude_noise_applied": runner.noise,
+        "prompt_format": runner.fmt, "run_kind": run_kind,
+        "served_models": sorted({str(r.get("served_model")) for r in raw}),
+        "system_fingerprints": sorted({str(r.get("system_fingerprint")) for r in raw}),
         "est_cost_usd_this_session": round(runner.usage["prompt_tokens"] * price(cfg)[0] + runner.usage["completion_tokens"] * price(cfg)[1], 4),
         "pricing_note": "per-token prices from config.yaml (gpt-6-luna prices are unverified aggregator figures)",
         "elapsed_sec_this_session": round(time.time() - t0, 1),
@@ -298,7 +391,7 @@ def main():
     print(json.dumps({k: v for k, v in manifest.items() if k not in ("config_snapshot", "ALL_Q_IDS")}, indent=1))
     if args.micro and complete:
         from gates import micro_gate
-        g = micro_gate(out_dir)
+        g = micro_gate(out_dir, ledger_path=ledger, n_expected=len(selected))
         print("MICRO GATE:", json.dumps({k: (v["PASS"] if isinstance(v, dict) else v) for k, v in g.items()}))
         sys.exit(0 if g["ALL_PASS"] else 1)
 

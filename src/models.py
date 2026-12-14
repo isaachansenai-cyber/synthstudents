@@ -14,9 +14,11 @@ import jsonschema
 import pandas as pd
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from canonical_schema import ALL_Q_IDS, BINDING_CONSTRAINTS, GPT, PRIMARY_DECISIONS, SAMPLE_ID, SCHEMAS, atomic_write_csv
+from canonical_schema import (ALL_Q_IDS, BINDING_CONSTRAINTS, GPT, POLICY_MODELS, PRIMARY_DECISIONS, SAMPLE_ID, SCHEMAS,
+                              atomic_write_csv)
+import design
 
-OUTPUT_SCHEMA = json.load(open(SCHEMAS / "usu_v5_3_output.schema.json", encoding="utf-8"))
+OUTPUT_SCHEMA = json.load(open(SCHEMAS / "usu_v5_4_output.schema.json", encoding="utf-8"))
 _VALIDATOR = jsonschema.Draft202012Validator(OUTPUT_SCHEMA)
 
 
@@ -62,6 +64,18 @@ def validate_response(text: str, ledger: dict):
         obj = json.loads(text)
     except (json.JSONDecodeError, TypeError) as e:
         return None, [("parse_error", f"invalid JSON: {e}")]
+    # v5.4: the prompt shows an opaque scenario token (the real id names the policy model); map the echo back
+    if isinstance(obj, dict) and obj.get("scenario_id") == design.scenario_token(ledger["simulation_config"]["scenario_id"]):
+        obj["scenario_id"] = ledger["simulation_config"]["scenario_id"]
+    # v5.4: P1 is answered with the person's neutral labels (Rule_1..Rule_3); map back to the structure before validating
+    labels = design.label_to_model(ledger["synthetic_id"])
+    db_raw = obj.get("decision_block") if isinstance(obj, dict) else None
+    if isinstance(db_raw, dict) and "preferred_model" in db_raw:
+        pm = db_raw["preferred_model"]
+        if pm in labels:
+            db_raw["preferred_model"] = labels[pm]
+        elif pm not in POLICY_MODELS or set(labels) != set(POLICY_MODELS):
+            return None, [("parse_error", f"preferred_model must be one of {' | '.join(sorted(labels))}, got {pm!r}")]
     schema_errs = [f"{'/'.join(map(str, e.path))}: {e.message}" for e in _VALIDATOR.iter_errors(obj)]
     if schema_errs:
         return None, [("parse_error", "; ".join(schema_errs[:6]))]

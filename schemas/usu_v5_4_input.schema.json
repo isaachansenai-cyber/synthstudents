@@ -18,13 +18,16 @@
  "properties": {
   "synthetic_id": {
    "type": "string",
-   "pattern": "^(S1_[A-Z0-9]+_[0-9]{4}|A[1-6])$"
+   "pattern": "^(S1_[A-Z0-9]+_(H[0-9]{3}|[0-9]{4})|A[1-6])$"
   },
   "sample_id": {
    "const": "sample1_continuing_ug"
   },
   "conditioning_arm": {
-   "const": "full_conditioned"
+   "enum": [
+    "full_conditioned",
+    "demographic_conditioned"
+   ]
   },
   "data_provenance_tag": {
    "enum": [
@@ -99,7 +102,8 @@
    "type": "object",
    "required": [
     "baseline_credits",
-    "program_structure"
+    "program_structure",
+    "major_field"
    ],
    "properties": {
     "baseline_credits": {
@@ -117,6 +121,10 @@
       "major_plus_minor",
       "double_major"
      ]
+    },
+    "major_field": {
+     "type": "string",
+     "minLength": 3
     }
    }
   },

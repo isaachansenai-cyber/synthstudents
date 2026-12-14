@@ -3,6 +3,8 @@ violation is caught. Retired Sample 2 (high-school senior) codes and fields must
 import copy
 import json
 
+import design
+
 import pytest
 
 from canonical_schema import ALL_Q_IDS, BILLING, BINDING_CONSTRAINTS, PRIMARY_DECISIONS, SAMPLE_ID, read_jsonl
@@ -32,7 +34,8 @@ def answer(rec, **db):
             "primary_decision": "return_or_enroll_baseline_credits", "chosen_option_id": "USU_BASELINE",
             "planned_registered_credits": rec["decision_options"][0]["credits"], "dropped_one_course_or_15to12": False,
             "graduation_delay_semesters": 0, "primary_absorber": "family_contribution", "secondary_absorber": "none",
-            "binding_constraint": "none_affordable_and_preferred", "preferred_model": "Current_Schedule"}
+            "binding_constraint": "none_affordable_and_preferred",
+            "preferred_model": design.model_to_label(rec["synthetic_id"])["Current_Schedule"]}   # v5.4 neutral P1 label
     base.update(db)
     return json.dumps({"synthetic_id": rec["synthetic_id"], "sample_id": rec["sample_id"],
                        "scenario_id": rec["simulation_config"]["scenario_id"],

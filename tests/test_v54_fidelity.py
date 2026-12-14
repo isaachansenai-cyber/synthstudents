@@ -1,0 +1,163 @@
+"""v5.4 fidelity design (Argyle et al. 2023 + pitfall audit): demographic arm, persona formats, counterbalancing,
+neutral labels, anti-circularity wording, replicate selection and holdout profiles."""
+import collections
+import json
+import re
+from types import SimpleNamespace
+
+import pytest
+
+import design
+from canonical_schema import BILLING, ROOT, frozen, load_config, read_csv_safe, read_jsonl
+from gates import _LEAK
+from prompt_builder import FORMATS, build_messages
+from question_bank import MAX_SHARED_WORDS, anchor_overlap
+
+
+@pytest.fixture(scope="module")
+def recs():
+    return read_jsonl(BILLING / "scenario_ledgers.jsonl")
+
+
+@pytest.fixture(scope="module")
+def profiles():
+    return read_jsonl(ROOT / "data" / "profiles" / "profiles.jsonl")
+
+
+def test_demographic_arm_is_half_and_college_stratified(profiles):
+    s1 = [p for p in profiles if p["synthetic_id"].startswith("S1_")]
+    arms = collections.Counter(p["conditioning_arm"] for p in s1)
+    assert arms == {"full_conditioned": 500, "demographic_conditioned": 500}
+    by = collections.Counter((p["academic_and_school_context"]["primary_college"], p["conditioning_arm"]) for p in s1)
+    for col in {c for c, _ in by}:
+        assert abs(by[(col, "full_conditioned")] - by[(col, "demographic_conditioned")]) <= 1, col
+    assert all(p["conditioning_arm"] == "full_conditioned" for p in profiles if p["synthetic_id"].startswith("A"))
+
+
+def test_major_field_comes_from_cds_j1(profiles):
+    sup = read_csv_safe(frozen("supplement_priors"))
+    fields = set(sup[sup.variable == "major_field"].category)
+    assert all(p["academic_and_school_context"]["major_field"] in fields for p in profiles)
+    caine = [p for p in profiles if p["academic_and_school_context"].get("differential_program") == "Caine School of the Arts"]
+    assert caine and all(p["academic_and_school_context"]["major_field"] == "visual and performing arts" for p in caine)
+
+
+@pytest.mark.parametrize("fmt", FORMATS)
+def test_demographics_only_in_demographic_arm(recs, fmt):
+    seen = collections.Counter()
+    for r in recs[:400]:
+        _, full = build_messages(r, fmt=fmt)
+        has = bool(_LEAK.search(full))
+        seen[(r["conditioning_arm"], has)] += 1
+        if r["conditioning_arm"] == "full_conditioned":
+            assert not has, (r["simulation_config"]["scenario_id"], _LEAK.findall(full))
+        else:
+            assert re.search(r"\bwom[ae]n\b|\bman\b", full), r["simulation_config"]["scenario_id"]
+    assert seen[("demographic_conditioned", True)] > 0 and seen[("full_conditioned", False)] > 0
+
+
+def test_persona_in_system_questions_in_user(recs):
+    for fmt in FORMATS:
+        m, _ = build_messages(recs[0], fmt=fmt)
+        assert [x["role"] for x in m] == ["system", "user"]
+        assert "Registration week" in m[0]["content"] and "Registration week" not in m[1]["content"]
+        assert "ATTITUDE ITEMS" in m[1]["content"] and "ATTITUDE ITEMS" not in m[0]["content"]
+
+
+def test_formats_carry_the_same_facts(recs):
+    r = next(x for x in recs if x["synthetic_id"].startswith("S1_") and x["household_financing"]["emergency_buffer_usd"] > 0)
+    money = lambda s: set(re.findall(r"\$[\d,]+\.\d\d", s))
+    sys_msgs = {f: build_messages(r, fmt=f)[0][0]["content"] for f in FORMATS}
+    users = {f: build_messages(r, fmt=f)[0][1]["content"] for f in FORMATS}
+    assert money(sys_msgs["card"]) == money(sys_msgs["backstory"]) == money(sys_msgs["interview"])
+    assert users["card"] == users["backstory"] == users["interview"]
+
+
+def test_design_is_identical_across_policy_arms(recs):
+    by = collections.defaultdict(list)
+    for r in recs[:200]:
+        by[r["synthetic_id"]].append(r)
+    for sid, pair in by.items():
+        users = [build_messages(r)[0][1]["content"] for r in pair]
+        orders = [re.findall(r"^(q_\d+)\. ", u, re.M) for u in users]
+        assert orders[0] == orders[1] and sorted(orders[0], key=lambda q: int(q[2:])) == [f"q_{i}" for i in range(1, 16)]
+        opts = [re.findall(r"^- ((?:USU|XFER|STOP)\w*):", u, re.M) for u in users]
+        assert opts[0] == opts[1] and opts[0][-1] == "STOPOUT"
+
+
+def test_counterbalancing_is_roughly_balanced(profiles):
+    sids = [p["synthetic_id"] for p in profiles if p["synthetic_id"].startswith("S1_")]
+    blocks = collections.Counter(design.plan(s)["block_order"] for s in sids)
+    assert 0.44 < blocks["attitudes_first"] / len(sids) < 0.56
+    first_item = collections.Counter(design.plan(s)["item_order"][0] for s in sids)
+    assert len(first_item) == 15 and max(first_item.values()) < 110
+    first_label = collections.Counter(design.plan(s)["rule_labels"]["Rule_1"] for s in sids)
+    assert len(first_label) == 3 and min(first_label.values()) > 280
+
+
+def test_no_status_quo_or_anchor_cues(recs):
+    for r in recs[:50]:
+        _, full = build_messages(r)
+        assert "proposed" not in full.lower()
+        assert "119.78" not in full
+        assert not re.search(r"Current_Schedule|Model_[AB]|current schedule", full), r["synthetic_id"]
+        for rule in ("hesitate to switch schools", "4-5 if it fits them", "Penalize conditional"):
+            assert rule not in full
+
+
+def test_neutral_label_round_trip():
+    from models import validate_response
+    rec = read_jsonl(BILLING / "scenario_ledgers.jsonl")[0]
+    labels = design.label_to_model(rec["synthetic_id"])
+    assert sorted(labels) == ["Rule_1", "Rule_2", "Rule_3"] and sorted(labels.values()) == sorted(design.POLICY_MODELS)
+    assert design.model_to_label(rec["synthetic_id"])[labels["Rule_2"]] == "Rule_2"
+    bad = json.dumps({"decision_block": {"preferred_model": "Current_Schedule"}})
+    _, errs = validate_response(bad, rec)
+    assert errs and "Rule_1" in errs[0][1]
+
+
+def test_anchors_describe_behavior_without_item_wording():
+    a = read_csv_safe(frozen("trait_anchors"))
+    q = read_csv_safe(frozen("question_bank"))
+    for _, r in a.iterrows():
+        for col in ("anchor", "anchor_first_person"):
+            assert not re.search(r"debt|avers|certain|fair|efficien|stress|worr|anxi|predict", r[col], re.I), (r.trait, r.level)
+            ov = anchor_overlap(r[col], list(q.loc[q.construct == r.trait, "item_text"]))
+            assert len(ov["shared_words"]) <= MAX_SHARED_WORDS and not ov["shared_bigrams"], (r.trait, r.level, ov)
+
+
+def test_items_have_no_implied_baseline():
+    q = read_csv_safe(frozen("question_bank")).set_index("q_id").item_text
+    assert "drop or skip a minor" in q["q_14"] and "a lot of time weighing" in q["q_15"]
+    assert not q.str.contains(r"\b(?:more|less) likely\b|\bspend more\b", regex=True).any()
+
+
+def test_replicate_selection(recs):
+    from generate import replicate_selection
+    cfg = load_config()
+    sel = replicate_selection(recs, cfg)
+    sids = {r["synthetic_id"] for r in sel}
+    assert len(sids) == cfg["fidelity"]["replicate_n_profiles"] and len(sel) == 2 * len(sids)
+    arms = collections.Counter(r["conditioning_arm"] for r in sel if "Current" in r["simulation_config"]["scenario_id"])
+    assert arms == {"full_conditioned": 100, "demographic_conditioned": 100}
+    assert sel == replicate_selection(recs, cfg)        # deterministic
+    assert cfg["fidelity"]["replicate_seed"] != cfg["llm"]["seed"]
+
+
+def test_holdout_is_disjoint_and_valid(recs):
+    hold = read_jsonl(ROOT / "data" / "holdout" / "scenario_ledgers.jsonl")
+    cfg = load_config()
+    assert len(hold) == 2 * 6 * cfg["fidelity"]["holdout_n_per_college"]
+    assert not {r["synthetic_id"] for r in hold} & {r["synthetic_id"] for r in recs}
+    assert all("_H" in r["synthetic_id"] and r["conditioning_arm"] == "full_conditioned" for r in hold)
+    for r in hold[:6]:
+        build_messages(r, fmt="interview")
+
+
+def test_processing_order_keeps_pairs_adjacent(recs):
+    from generate import processing_order
+    out = processing_order(recs, load_config())
+    assert len(out) == len(recs)
+    assert all(out[i]["synthetic_id"] == out[i + 1]["synthetic_id"] for i in range(0, len(out), 2))
+    firsts = [r["synthetic_id"] for r in out[::2]]
+    assert firsts != sorted(firsts) and len(set(firsts)) == len(firsts)

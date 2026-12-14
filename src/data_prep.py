@@ -10,12 +10,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 
 import numpy as np
 import pandas as pd
 
 from canonical_schema import (BILLING, FROZEN, RAW, RESEARCH, ALL_Q_IDS, PROGRAM_STRUCTURES, TRAITS, atomic_write_csv,
                               frozen, load_config, read_csv_safe)
+from question_bank import MAX_SHARED_WORDS, anchor_overlap
 
 AUDIT: list[dict] = []
 
@@ -157,6 +159,11 @@ def prep_priors() -> tuple[pd.DataFrame, pd.DataFrame]:
     log("college allocation", "1,000 students by CDS 2025-26 J1 degree shares mapped to colleges; EXPL 8% assumed", "CDS J1")
     log("CDS-anchored priors", "residency (F1), part-time share (B1), gift aid / need grant (H2, H2A), loans (H5), time to degree "
         "(B4-B21), humanities / Caine / LAEP shares (J1), sex (B1), race (B2), age (F1)", "CDS")
+    check(set(sup[sup.variable == "major_field"].key) == {"CAS_humanities", "CAS_arts", "CAS_other", "QCANR_laep", "QCANR_other",
+                                                         "HSB", "ENGR", "EEJ", "EXPL"}, "major_field prior keys")
+    log("field of study", "CDS 2025-26 J1 CIP shares within college (agriculture 0.5 pt assumed; EXPL undeclared)", "CDS J1, v5.4")
+    log("housing", "CDS 2025-26 F1 leaves the on-campus / off-campus shares blank, so every profile keeps the on-campus "
+        "food & housing figure (G5 $9,746); living situation is not varied (scenario_assumed)", "CDS F1/G5, v5.4")
     return pri, sup
 
 
@@ -171,6 +178,19 @@ def prep_traits() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     check("binary_traits" not in x, "v5.3 retired the unconditional_first_choice binary trait")
     anchors = read_csv_safe(RESEARCH / "research_trait_anchors.csv")
     check(len(anchors) == 15 and set(anchors.trait) == set(TRAITS), "need 15 anchors")
+    check({"anchor", "anchor_first_person"} <= set(anchors.columns), "v5.4 anchors need second- and first-person wording")
+    label = re.compile(r"debt|avers|certain|fair|efficien|stress|worr|anxi|predict", re.I)
+    bad = anchors[anchors.anchor.str.contains(label) | anchors.anchor_first_person.str.contains(label)]
+    check(bad.empty, f"v5.4 personality anchors must describe behavior, not name the trait: {list(zip(bad.trait, bad.level))}")
+    q = read_csv_safe(RESEARCH / "research_question_bank.csv")
+    for _, a in anchors.iterrows():
+        items = list(q.loc[q.construct == a.trait, "item_text"])
+        for col in ("anchor", "anchor_first_person"):
+            ov = anchor_overlap(a[col], items)
+            check(len(ov["shared_words"]) <= MAX_SHARED_WORDS and not ov["shared_bigrams"],
+                  f"anchor {a.trait}/{a.level} ({col}) reuses item wording: {ov}")
+    log("trait anchor wording", f"behavioral, no trait labels; <= {MAX_SHARED_WORDS} shared content word and no shared "
+        "bigram with the construct's items", "v5.4 anti-circularity")
     log("trait cutpoints", "tertiles at z = +/-0.4307", "G17")
     log("S1 trait mean shifts", "certainty_sensitivity -0.3 SD (usu_affinity retired in v5.3)", "G17")
     return corr.reset_index(), anchors
@@ -197,6 +217,8 @@ def prep_question_bank() -> pd.DataFrame:
     check((g.n >= 3).all() and (g.rev >= 1).all() and set(g.index) == set(TRAITS), "construct coverage")
     bad = q[q.item_text.str.contains(r"USU|Logan|attach|affinit|loyal|Aggie|belong|community|connection", case=False, regex=True)]
     check(bad.empty, f"attitude items must not measure attachment to USU: {list(bad.q_id)}")
+    comp = q[q.item_text.str.contains(r"\b(?:more|less) likely\b|\bspend more\b|\bthan (?:now|before|today)\b", case=False, regex=True)]
+    check(comp.empty, f"v5.4: items must not compare against an unstated baseline (misaligned under Current): {list(comp.q_id)}")
     return q
 
 

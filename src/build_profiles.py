@@ -108,6 +108,54 @@ def debt_tolerance(rng, lvl):
     return "debt_averse" if lvl == "HIGH" or (lvl == "MODERATE" and rng.random() < 0.5) else "credit_tolerant"
 
 
+def major_field_key(p):
+    """Prior key for the field-of-study draw, consistent with flags already drawn (Caine arts, humanities, LAEP)."""
+    ac = p["academic_and_school_context"]
+    col = ac["primary_college"]
+    if col == "CAS":
+        if ac.get("differential_program") == "Caine School of the Arts":
+            return "CAS_arts"
+        return "CAS_humanities" if ac.get("humanities_subgroup_flag") else "CAS_other"
+    if col == "QCANR":
+        return "QCANR_laep" if ac.get("_laep") else "QCANR_other"
+    return col
+
+
+def assign_major_fields(profiles, pr, cfg):
+    """v5.4: field of study from CDS 2025-26 J1 (degree shares by CIP within the college). A separate seeded stream, so
+    every other profile draw is unchanged. Archetypes take their college's most common field."""
+    rng = np.random.default_rng(cfg["seeds"]["profile_seed"] + cfg["sampling"]["major_field_seed_offset"])
+    for p in profiles:
+        ac = p["academic_and_school_context"]
+        cats, probs = pr.cat("S1", major_field_key(p), "major_field")
+        ac["major_field"] = cats[int(np.argmax(probs))] if p["synthetic_id"].startswith("A") else draw_cat(rng, cats, probs)
+        ac.pop("_laep", None)
+
+
+def assign_conditioning_arms(profiles, cfg):
+    """v5.4 stereotype test (Argyle et al. 2023 demographic conditioning): within each college a seeded half of Sample 1
+    is demographic_conditioned (sex, race/ethnicity, first-gen status and age band appear in the prompt); the rest stay
+    full_conditioned (demographics-free, the headline arm). Odd strata alternate their extra profile so the arm is exactly
+    share x N. Demographics remain independent of every other attribute, so the arm measures the model's demographic
+    prior, not real group differences. Archetypes stay full_conditioned."""
+    share = float(cfg["sampling"].get("demographic_arm_share", 0.0))
+    rng = np.random.default_rng(cfg["seeds"]["profile_seed"] + cfg["sampling"]["demographic_arm_seed_offset"])
+    s1 = [p for p in profiles if p["synthetic_id"].startswith("S1_")]
+    target = int(round(share * len(s1)))
+    by_col = {}
+    for p in s1:
+        by_col.setdefault(p["academic_and_school_context"]["primary_college"], []).append(p)
+    cols = sorted(by_col, key=lambda c: cfg["sampling"]["sample1_colleges"].index(c))
+    k = {c: int(np.floor(share * len(by_col[c]))) for c in cols}
+    for c in [c for c in cols if share * len(by_col[c]) > k[c]][: target - sum(k.values())]:
+        k[c] += 1
+    for c in cols:
+        grp = sorted(by_col[c], key=lambda p: p["synthetic_id"])
+        pick = set(rng.permutation(len(grp))[: k[c]].tolist())
+        for i, p in enumerate(grp):
+            p["conditioning_arm"] = "demographic_conditioned" if i in pick else "full_conditioned"
+
+
 def demographics(rng, pr):
     return {v: draw_cat(rng, *pr.cat("ALL", "ALL", v)) for v in ["sex", "race_ethnicity", "first_generation_status", "age_band"]}
 
@@ -138,14 +186,14 @@ def s1_profile(rng, pr, awards, sid, col, tr, cfg):
         s1_profile.excluded[col] = s1_profile.excluded.get(col, 0) + 1
     gt60 = standing in ("Junior", "Senior")
     # differential exposure (G8): all credits at the student's division rate
-    prog, rate = None, 0.0
+    prog, rate, laep = None, 0.0, False
     cur = diff_table()
     if col in ("HSB", "EEJ", "ENGR"):
         prog = f"{col} UG {'upper' if gt60 else 'lower'}-division"
         rate = float(cur[(cur.college_id == col) & cur.program.str.contains("upper" if gt60 else "lower")].diff_rate_per_credit_usd.iloc[0])
     elif col == "CAS" and draw_cat(rng, *pr.cat("S1", "CAS", "differential_program")) == "arts_caine":
         prog, rate = "Caine School of the Arts", float(cur[cur.college_id == "CAS"].diff_rate_per_credit_usd.iloc[0])
-    elif col == "QCANR" and draw_cat(rng, *pr.cat("S1", "QCANR", "differential_program")) == "laep" and gt60:
+    elif col == "QCANR" and (laep := draw_cat(rng, *pr.cat("S1", "QCANR", "differential_program")) == "laep") and gt60:
         prog, rate = "LAEP upper-division", float(cur[cur.college_id == "QCANR"].diff_rate_per_credit_usd.iloc[0])
     diff_credits = base if rate > 0 else 0
     role = "standard" if structure == "major_only" else draw_cat(rng, *pr.cat("S1", structure, "program_course_role"))
@@ -177,7 +225,7 @@ def s1_profile(rng, pr, awards, sid, col, tr, cfg):
             "humanities_subgroup_flag": bool(col == "CAS" and draw_cat(rng, *pr.cat("S1", "CAS", "humanities_subgroup")) == "yes"),
             "class_standing": standing, "completed_credits_over_60": gt60,
             "expected_graduation_term": TERMS[terms - 1], "terms_to_graduation_from_2027_SP": terms,
-            "program_structure": structure,
+            "program_structure": structure, "_laep": bool(laep),
             "baseline_credits": base, "differential_program": prog, "differential_credits": diff_credits,
             "marginal_course": {"name": COURSE_NAMES[role], "credits": 3, "role": role,
                                 "delays_prereq_or_graduation": bool(delays),
@@ -270,6 +318,8 @@ def main() -> None:
             profiles.append(a)
 
     assign_pell(profiles, cfg)
+    assign_major_fields(profiles, pr, cfg)
+    assign_conditioning_arms(profiles, cfg)
     atomic_write_jsonl(profiles, PROFILES / "profiles.jsonl")
     flat = pd.json_normalize(profiles)
     atomic_write_csv(flat, PROFILES / "profiles.csv")
@@ -303,6 +353,8 @@ def cds_conformance(profiles, pr):
     for st in ["major_only", "major_plus_minor", "double_major"]:
         tgt = dict(zip(*pr.cat("S1", "ALL", "program_structure")))[st]
         rows.append((f"program {st}", share(lambda p, s=st: ac(p)["program_structure"] == s), float(tgt), "scenario_assumed (no CDS count)"))
+    for arm in ("full_conditioned", "demographic_conditioned"):
+        rows.append((f"conditioning arm {arm}", share(lambda p, a=arm: p["conditioning_arm"] == a), 0.5, "v5.4 design (not CDS)"))
     return pd.DataFrame(rows, columns=["measure", "profiles_share", "target", "cds_2025_26_item"]).assign(n=n)
 
 

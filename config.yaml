@@ -2,7 +2,7 @@
 project:
   name: "usu_logan_tuition_redesign_v5_1"
   policy_horizon: "Fall 2027"
-  schema_version: "5.3.0"          # 5.2: Sample 1 only. 5.3: CDS 2025-26 anchors, program_structure, policy-tradeoff constructs, 1,000 students
+  schema_version: "5.4.0"          # 5.3: CDS anchors, program_structure, 1,000 students. 5.4: Argyle et al. (2023) + pitfall-audit fidelity design
 seeds:
   sample_seed: 42
   trait_seed: 42
@@ -12,6 +12,9 @@ sampling:
   sample1_colleges: ["CAS", "QCANR", "HSB", "ENGR", "EEJ", "EXPL"]   # G11: 6 strata, Humanities = flag inside CAS
   include_archetypes_a1_a6: true
   include_nonresident_extension: false   # T9 / R13
+  demographic_arm_share: 0.5       # v5.4: half of Sample 1 sees sex / race-ethnicity / first-gen / age in the prompt (stereotype test arm)
+  demographic_arm_seed_offset: 21  # arm RNG = profile_seed + offset, stratified by college (other profile draws unchanged)
+  major_field_seed_offset: 31      # field-of-study RNG (CDS J1 within college); separate stream
 experiment:
   default_policy_models: ["Current_Schedule", "Model_A_Per_Credit"]
   secondary_policy_models: ["Model_B_Pooled_Plateau"]
@@ -51,6 +54,21 @@ llm:
   max_workers: 4                     # D6: concurrent calls in the sandbox (append-only writer is locked)
   prompt_token_warn: 3500
   prompt_token_hard_skip: 4500
+fidelity:                          # v5.4 design (Argyle et al. 2023; pitfall audit)
+  prompt_format: "card"            # card | backstory | interview; set from the format bake-off
+  formats: ["card", "backstory", "interview"]
+  design_seed_offset: 41           # per-person item / option / label / block order RNG (same order under every policy arm)
+  randomize_item_order: true
+  randomize_option_order: true     # STOPOUT always last; USU / transfer options shuffled
+  neutral_rule_labels: true        # "Rule 1 / Rule 2" in P1, order randomized per person
+  block_order_attitudes_first_share: 0.5
+  replicate_n_profiles: 200        # re-run with replicate_seed, identical prompts (100 per conditioning arm)
+  replicate_seed: 43
+  replicate_select_seed_offset: 51
+  drift_sentinels: true            # the 12 micro calls re-run at the start and end of the full run
+  holdout_n_per_college: 10        # format bake-off profiles (60), drawn with holdout seeds, never in the main sample
+  holdout_seed_offset: 1000
+  tuning_set_ids: ["S1_QCANR_0034", "S1_CAS_0005", "S1_HSB_0057", "S1_ENGR_0005", "S1_EEJ_0016", "S1_EXPL_0003"]
 attitude_noise:                      # G24 (scenario_assumed): documented human response deviations, see src/response_noise.py
   enabled: true
   seed_offset: 11                    # RNG = sha256(profile_seed + offset | synthetic_id): same plan under every policy arm

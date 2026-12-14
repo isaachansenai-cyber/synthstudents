@@ -35,7 +35,7 @@ from openpyxl.styles import Alignment, Font
 from openpyxl.utils import get_column_letter
 
 from canonical_schema import ALL_Q_IDS, ROOT, read_jsonl
-from prompt_builder import tpl
+from prompt_builder import system_static
 
 HEADER = re.compile(r"^=== .* ===$")
 SAMPLES = {"sample1_continuing_ug": "S1"}   # undergraduates (Sample 1) only
@@ -241,7 +241,7 @@ def main():
     if missing:
         raise SystemExit(f"{len(missing)} answered scenarios have no logged prompt, e.g. {sorted(missing)[:3]}")
 
-    system = tpl("system_v5_1.txt")
+    system = system_static()   # v5.4: the rules part; the persona that follows varies by person
     order = sorted(raw, key=lambda s: (SAMPLES[raw[s]["sample_id"]], raw[s]["synthetic_id"], s))
     pieces_all, vals_all = [], {}
     for samp, tag in SAMPLES.items():
@@ -249,11 +249,11 @@ def main():
         users = {}
         for s in ids:
             full = plog[s]["prompt"]
-            if not full.startswith(system + "\n"):
-                raise SystemExit(f"{s}: logged prompt does not start with prompts/system_v5_1.txt")
-            users[s] = full[len(system) + 1:]
+            if not full.startswith(system):
+                raise SystemExit(f"{s}: logged prompt does not start with the prompts/system_v5_4.txt rules")
+            users[s] = full[len(system):]
         pieces, vals = relabel(*build_template(users, tag))
-        pieces = [("system_message", "text", system), ("system_message", "text", "\n")] + pieces
+        pieces = [("system_message", "text", system)] + pieces
         pieces_all += [(tag, *p) for p in pieces]
         vals_all.update(vals)
 

@@ -59,6 +59,12 @@ def load_frame(run_dir: Path, with_demographics: bool = False, ledger: dict | No
             **{f"trait_{k}": v for k, v in led["latent_traits"].items()},
             **db, **{q: items[q] for q in ALL_Q_IDS}, "reasoning": r["output"]["reasoning"],
             "attempts": r.get("attempts"),
+            # v5.4 fidelity metadata
+            "conditioning_arm": led.get("conditioning_arm"), "major_field": ac.get("major_field"),
+            "prompt_format": r.get("prompt_format"), "run_kind": r.get("run_kind", "main"), "llm_seed": r.get("seed"),
+            "retried": r.get("retried", (r.get("attempts") or 1) > 1), "tuning_set": r.get("tuning_set", False),
+            "block_order": (r.get("design") or {}).get("block_order"),
+            "served_model": r.get("served_model"), "system_fingerprint": r.get("system_fingerprint"),
         }
         if with_demographics:
             row.update({f"demo_{k}": v for k, v in led["audit_only_demographics"].items()})

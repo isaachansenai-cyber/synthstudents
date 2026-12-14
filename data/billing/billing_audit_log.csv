@@ -9,6 +9,9 @@ data_prep,"U of U $10,480",tuition+fees (not COA); lower-division per-semester t
 data_prep,Weber upper-division threshold,60+ completed credits (spec said >60),T4
 data_prep,college allocation,"1,000 students by CDS 2025-26 J1 degree shares mapped to colleges; EXPL 8% assumed",CDS J1
 data_prep,CDS-anchored priors,"residency (F1), part-time share (B1), gift aid / need grant (H2, H2A), loans (H5), time to degree (B4-B21), humanities / Caine / LAEP shares (J1), sex (B1), race (B2), age (F1)",CDS
+data_prep,field of study,CDS 2025-26 J1 CIP shares within college (agriculture 0.5 pt assumed; EXPL undeclared),"CDS J1, v5.4"
+data_prep,housing,"CDS 2025-26 F1 leaves the on-campus / off-campus shares blank, so every profile keeps the on-campus food & housing figure (G5 $9,746); living situation is not varied (scenario_assumed)","CDS F1/G5, v5.4"
+data_prep,trait anchor wording,"behavioral, no trait labels; <= 1 shared content word and no shared bigram with the construct's items",v5.4 anti-circularity
 data_prep,trait cutpoints,tertiles at z = +/-0.4307,G17
 data_prep,S1 trait mean shifts,certainty_sensitivity -0.3 SD (usu_affinity retired in v5.3),G17
 data_prep,need-grant share,"S1 uses 0.3715 (all FT UG), not the first-year-only 0.2687",G20

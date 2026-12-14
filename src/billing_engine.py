@@ -295,7 +295,7 @@ def archetype_oracle() -> list[str]:
 
 
 def validate(recs) -> dict:
-    schema = json.load(open(SCHEMAS / "usu_v5_3_input.schema.json", encoding="utf-8"))
+    schema = json.load(open(SCHEMAS / "usu_v5_4_input.schema.json", encoding="utf-8"))
     v = jsonschema.Draft202012Validator(schema)
     schema_errs = sum(1 for r in recs for _ in v.iter_errors(r))
     oracle = archetype_oracle()

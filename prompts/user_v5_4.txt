@@ -1,0 +1,24 @@
+INSTRUCTIONS
+Answer for fall 2027 using the choices and amounts shown. Dollar figures and aid terms have already been calculated.
+Use the financial and scheduling limits stated for you. Choose what you would actually do. The pricing arrangement you
+prefer (P1) may differ from the one that makes attending possible for you.
+
+=== FALL 2027 PRICE AND OFFER CARD ($offer_format_label) ===
+Tuition rule in effect for you in fall 2027: $policy_description
+$billing_card
+
+=== YOUR OPTIONS (use these option_id values exactly) ===
+"Uncovered" = the part of an option's tuition bill that Pell + family + borrowing does NOT cover; any uncovered amount
+must come from work earnings or savings, and $$0.00 uncovered means the option fits Pell + family + borrowing alone.
+$options_block
+
+$question_blocks
+
+=== FINAL QUESTION (P1) ===
+Thinking about how tuition and fees are charged, which of these three arrangements would you prefer for USU Logan?
+Answer with its label:
+$p1_block
+This is a preference for a pricing structure, not a quote; only the rule in effect for you has a personal bill above.
+
+=== OUTPUT (one JSON object, exactly these keys) ===
+$output_spec
