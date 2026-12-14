@@ -162,7 +162,7 @@ has been removed throughout. The commands are in `README.md`. Assumptions and ga
       4. Answering style (G24): a seeded, person-specific survey response style plus a few ±1 (occasionally ±2) item
          drifts. The plan is the same under both policies.
          - Styles: none 55%, acquiescent 15%, extreme 15%, midpoint 15%.
-         - Item drifts: each item 20%.
+         - Item drifts: each item 10% (20% before 2026-12-14).
       5. Boundaries:
          1. Billing is anchored in the ledger: the model never recalculates, copies the delta exactly, and uses only
             the figures supplied.

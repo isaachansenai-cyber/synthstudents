@@ -39,6 +39,7 @@ sycophancy, prompt/order sensitivity and drift, within-study contamination). It 
 All runs below use the card format on the 60 holdout profiles, 120 calls each. Tables:
 - `outputs/gpt4/format_bakeoff/variants/variant_comparison.csv`
 - `outputs/gpt4/format_bakeoff/variants/combined_check_comparison.csv`
+- `outputs/gpt4/format_bakeoff/variants/e_check_comparison.csv`
 
 | Run | Debt alpha | Certainty alpha | Fairness alpha | Credit-eff. alpha | Planning alpha |
 |---|---|---|---|---|---|
@@ -47,11 +48,16 @@ All runs below use the card format on the 60 holdout profiles, 120 calls each. T
 | (b) softened debt + fairness anchors, noise off | 0.964 | 0.668 | 0.674 | 0.804 | 0.844 |
 | (c) no P1 tag, noise off | 0.981 | 0.755 | 0.970 | 0.831 | 0.861 |
 | (d) combined: soft fairness, no debt label, no tag, noise on | 0.895 | **0.464** | **0.453** | 0.683 | 0.776 |
+| (e) as d, but original low-fairness anchor and item drift 10% | **0.951** | **0.560** | 0.845 | 0.764 | 0.819 |
 
 What these runs showed:
 - **Debt answers followed the debt_tolerance label, not the anchor wording.** Moderate-trait students labelled debt_averse scored 4.92, against 3.33 for credit_tolerant. Removing the label cut that gap from 1.6 to 0.6 points.
 - **The softened low-fairness anchor erased the low end.** Low-fairness students moved from 1.47 to 3.32, and with noise on, fairness alpha fell below the 0.60 floor.
 - **Cost certainty is the most fragile construct.** In the combined run the q_2–q_12 correlation was 0.10 and q_7 reverse polarity was −0.17.
+- **Run e restored the fairness range.** Low-fairness students averaged 2.04 (d: 3.32), and fairness alpha returned to 0.85.
+- **Certainty is still below 0.60, and q_7 is the cause.** Without q_7, certainty alpha is 0.68. On q_7, moderate-certainty students (3.96) agree more than low-certainty students (3.26). The moderate anchor ("you will go ahead and enroll before every number is final") nearly answers q_7 by itself, though it passes the word-overlap guard. Under Model A, certainty alpha was 0.42; under the current rule, 0.67.
+- **Debt alpha sits just above the 0.95 ceiling.** Moderate-debt students (4.49) now score close to high-debt students (4.64), so the construct mostly separates low from everyone else. The credit_tolerant vs debt_averse gap among moderate students is 0.46 points.
+- Decisions matched the noise-off card baseline in 86% of scenarios, and run d in 91%.
 
 ## What is deliberately not here
 
