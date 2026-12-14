@@ -91,7 +91,7 @@ freezes them to `data/profiles/*_frozen_v1.csv`.
 | Q8 | Anchors and cutpoints still missing after T10 | See G17 |
 
 | Q9 | Items must not measure attachment to USU (user request 2026-12-11) | USU affinity, program-fit priority and the "unconditional first choice" flag were retired. `data_prep.py` refuses any item mentioning USU, Logan, attachment, belonging or community. System rule 3 now cites switching costs, not reluctance to leave USU |
-| Q10 | Items should cover the policy's trade-offs, K = 15 | 5 constructs × 3 items, 1 reverse each, framed "Under this tuition rule, …" so the paired arms measure attitude change. New constructs: **credit efficiency** (register only for the credits needed to graduate; still take classes outside requirements [reverse]; less likely to add or keep a minor or second major) and **planning stress** (planning feels stressful; plan without worrying about each class's cost [reverse]; worry whether each class is worth its cost). Correlations with the other traits are assumed (T7). Micro gate u4: positive-item mean 3.39, all reverse items negative |
+| Q10 | Items should cover the policy's trade-offs, K = 15 | 5 constructs × 3 items, 1 reverse each, framed "Under this tuition rule, …" so the paired arms measure attitude change. New constructs: **credit efficiency** (register only for the credits needed to graduate; still take classes outside requirements [reverse]; drop or skip a minor or second major to save money [v5.4 wording, F5]) and **planning stress** (planning feels stressful; plan without worrying about each class's cost [reverse]; spend a lot of time weighing whether each class is worth its cost [v5.4, F5]). Correlations with the other traits are assumed (T7). Micro gate u4: positive-item mean 3.39, all reverse items negative |
 
 ## 4. Design decisions (D)
 
@@ -123,6 +123,22 @@ freezes them to `data/profiles/*_frozen_v1.csv`.
 | P3 | Transfer pricing for part-time students | T4 lacks part-time U of U / Weber rates | The transfer option stays priced at a full-time 12-credit load | decision |
 
 Realized profile shares against each target are in `data/profiles/cds_conformance.csv` (all within ±0.03).
+
+## 4c. Fidelity design (F), schema 5.4
+
+See [`FIDELITY.md`](FIDELITY.md) for the full design and how to read the results.
+
+| ID | Item | Value | Status |
+|---|---|---|---|
+| F1 | Demographic conditioning arm | 50% of Sample 1 (500, balanced within colleges, seed profile_seed + 21); demographics stay independent of finances | decision (user, 2026-12-14) |
+| F2 | Field of study | CDS J1 CIP shares within college; agriculture 0.5 pt assumed; EXPL undeclared | verified except agriculture |
+| F3 | Housing / living situation | CDS F1 shares blank, so on-campus G5 figure for all | scenario_assumed |
+| F4 | Personality wording | Behavioral, no trait labels; at most 1 shared content word and 0 shared word pairs with the construct's items | decision |
+| F5 | q14 / q15 | Rewritten without comparatives: "drop or skip a minor or a second major to save money"; "spend a lot of time weighing whether each class is worth what it costs" | decision |
+| F6 | Counterbalancing | Item order, USU/transfer option order, P1 label order and block order (50/50) per person; identical across policy arms | decision |
+| F7 | Replicates | 200 profiles × 2 rules, llm seed 43 | decision (user) |
+| F8 | Format choice | Bake-off on 60 holdout profiles with noise off; selection rule in `format_bakeoff.py` (no judge, no continuity measure) | decision |
+| F9 | Removed | Ablation arm, blind inference judge, economic-rules scorecard (the team runs continuity checks itself) | decision (user) |
 
 ## 5. Open items that would most strengthen the results
 

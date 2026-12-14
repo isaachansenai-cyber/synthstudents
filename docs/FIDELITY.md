@@ -1,0 +1,65 @@
+# Fidelity design (schema 5.4)
+
+This page records how the pipeline applies Argyle et al. (2023), "Out of One, Many: Using Language Models to Simulate
+Human Samples" (*Political Analysis* 31:337–351), and the pitfall audit (stereotyping, flat variance, WEIRD bias,
+sycophancy, prompt/order sensitivity and drift, within-study contamination). It also says what the simulated answers can and cannot support.
+
+## What the results are
+
+- **The synthetic students are a pre-pilot instrument, not a substitute for surveying real students.** The silicon sample is useful for:
+  - finding which trade-offs a tuition rule creates;
+  - stress-testing the instrument;
+  - generating hypotheses to test with real USU students.
+- **Fidelity is specific to the domain and the population.** Argyle et al. show it per task and per population. Nothing here shows that this model reproduces USU Logan undergraduates' tuition decisions. That question is what the research team's forward and backward continuity analyses address.
+- **Differences are more credible than levels.** Read the paired Current vs per-credit differences (same person, same orders, same answering-style plan) before absolute shares.
+  - Levels depend on assumed household finances (G5) and on the model's priors.
+- **Subgroups under about 30 people are low confidence.** In the 500-student main arm, QCANR has 18 students and EXPL 40.
+
+## Design elements
+
+| Element | What it does | Where |
+|---|---|---|
+| Demographic conditioning arm (50/50) | 500 Sample 1 students see their sex, race/ethnicity, first-generation status and age band in the persona (`demographic_conditioned`); 500 do not (`full_conditioned`, the headline arm). The split is seeded and balanced within colleges. Demographics are drawn independently of everything else, so this arm measures the model's demographic prior (a stereotype test), not real group differences. Expect some implausible combinations. | `build_profiles.assign_conditioning_arms`, `gates.leakage` (checked per arm) |
+| Persona formats | Card (second-person bullets), first-person backstory, or first-person interview transcript. All three carry identical facts; the format bake-off chooses one (`fidelity.prompt_format`). | `prompt_builder.RENDER`, `format_bakeoff.py` |
+| Profile and questions in separate messages | The persona sits in the system message after the rules. The price card, options and questions form the user message. | `prompts/system_v5_4.txt`, `prompts/user_v5_4.txt` |
+| Behavioral personality text | Trait levels are described as behavior and history, not trait labels. `data_prep.py` refuses an anchor that names a trait, or that shares more than one content word or any word pair with its construct's items. | `data/research/research_trait_anchors.csv`, `question_bank.anchor_overlap` |
+| Sourced persona detail | Field of study comes from CDS 2025-26 J1 within each college. CIP 01 agriculture rounds to 0% in J1, so 0.5 points are assumed. Housing stays the on-campus figure because CDS F1 leaves the living-situation shares blank. | supplement priors `major_field` |
+| No trait-to-rating script | System rules 3–5 no longer list example behaviors or map traits to ratings ("4-5 if it fits them"). They keep the hard budget constraints, full-scale use and the reverse-item rule. | `prompts/system_v5_4.txt` |
+| Neutral rule labels | P1 lists Rule_1 / Rule_2 / Rule_3 in a per-person random order. The rule in effect is tagged the same way under both arms. "Proposed" is gone. The echoed scenario id is an opaque token, because the real id names the policy model. The validator maps labels and tokens back. | `design.py`, `models.validate_response` |
+| Order counterbalancing | For each person: random item order, random USU/transfer option order (stop-out last), and decision-first vs attitudes-first block order (50/50). All are keyed to the person, so they are identical under both tuition rules, and all are logged. | `design.py` |
+| No anchor number | The decision instructions no longer quote an example dollar figure. | `prompts/decisions_s1_v5_4.txt` |
+| Item wording aligned with both arms | q14 and q15 no longer compare against an unstated baseline, which did not exist under the Current schedule. | `research_question_bank.csv` |
+| Replicate draws | 200 main-sample profiles (100 per arm, balanced across colleges) × 2 rules are re-run with `seed` 43 and otherwise identical prompts. Agreement with the main run measures sampling noise. | `generate.py --replicates`, `fidelity_metrics.agreement` |
+| Drift control | Logs `system_fingerprint` and the served model for every call. Re-runs the 12 micro calls at the start and end of the full run. Processes profiles in a seeded random order, keeping each person's two rules adjacent. | `generate.py --drift-sentinel start|end` |
+| Holdout for tuning | The format bake-off uses 60 holdout profiles (`S1_<college>_H001…`) drawn with offset seeds, never the main sample. The 6 micro profiles that tuned earlier prompts are flagged `tuning_set`. | `holdout.py`, `fidelity.tuning_set_ids` |
+| Retry flag | Answers that needed validator feedback carry `retried = true` for sensitivity analysis. | `responses_raw.jsonl`, `continuity_ready.csv` |
+
+## What is deliberately not here
+
+The research team runs the forward and backward continuity checks after the full run. So the pipeline has:
+- no ablation arm;
+- no blind inference judge;
+- no economic-rules scorecard.
+
+The format bake-off also does **not** choose on trait-to-answer correlation (backward continuity), which would bias that later check upward. Trait → construct Spearman correlations are reported for information only.
+
+## Exports for the continuity analyses
+
+`./venv/bin/python src/fidelity_export.py` writes `outputs/fidelity/`:
+
+- `continuity_ready.csv`: one row per answer from the main run, replicates and drift checks. It holds:
+  - every profile attribute, trait levels and z-scores, and the audit demographics;
+  - the raw items and each item's display position;
+  - the scripted answering style and each item's intended shift (`noise_shift_q_k`), so it can be subtracted or modelled;
+  - block, option and label orders;
+  - decisions, attempts and retry flag, seed, served model and fingerprint, and the tuning-set flag.
+- `spread_diagnostics.csv`: flat-variance checks (item SD, within-person SD, share of 3s and of 1/5, decision and P1 entropy) by arm, college, policy model, block order and format.
+- `homogenization.csv`: within-demographic-cell spread, demographic arm vs main arm. A ratio below 1 means stereotype compression.
+- `reliability.csv`: Cronbach's alpha per construct, by arm.
+- `run_agreement.csv`: replicate vs main run, and drift check start vs end.
+
+## Known limits
+
+- The answering-style noise (G24) is scripted into the prompt, so part of the item variance is injected, not emergent. The bake-off measures each format's natural spread with the noise off.
+- Temperature is fixed at the API default for this reasoning model, so spread can only come from the persona and the prompt.
+- The model's idea of how students respond to price comes from national text. The USU-specific context (colleges, CDS shares, Utah transfer options, aid rules) narrows this but does not remove it. Marriage, mission history and commuting are not modelled: no USU source gives their shares.

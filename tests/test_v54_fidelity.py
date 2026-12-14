@@ -161,3 +161,34 @@ def test_processing_order_keeps_pairs_adjacent(recs):
     assert all(out[i]["synthetic_id"] == out[i + 1]["synthetic_id"] for i in range(0, len(out), 2))
     firsts = [r["synthetic_id"] for r in out[::2]]
     assert firsts != sorted(firsts) and len(set(firsts)) == len(firsts)
+
+
+def test_fidelity_metrics_basics():
+    import numpy as np
+    import pandas as pd
+    import fidelity_metrics as fm
+    from canonical_schema import ALL_Q_IDS
+    assert fm.entropy(pd.Series(["a"] * 5)) == 0.0 and abs(fm.entropy(pd.Series(["a", "b"])) - 1.0) < 1e-9
+    rng = np.random.default_rng(0)
+    base = rng.integers(1, 6, size=(40, 1))
+    df = pd.DataFrame(np.repeat(base, 15, axis=1), columns=ALL_Q_IDS)
+    df["chosen_option_id"], df["preferred_model"], df["binding_constraint"] = "USU_BASELINE", "Current_Schedule", "academic_timing"
+    s = fm.spread(df)
+    assert s["decision_entropy_bits"] == 0.0 and s["within_person_sd"] == 0.0
+    a = df.assign(scenario_id=range(40))
+    assert fm.agreement(a, a, "self")["item_exact_agreement"] == 1.0
+
+
+def test_bakeoff_selection_rule():
+    from format_bakeoff import select
+    common = dict(holdout_completed=120, holdout_selected=120, reverse_polarity_all_negative=True, alpha_min=0.7,
+                  alpha_max=0.9, within_person_sd=1.0, p1_entropy_bits=1.0, mean_total_tokens=5000)
+    rows = [dict(format="card", micro_ALL_PASS=True, micro_failed_gates="", first_try_rate=0.95, mean_item_sd=1.0,
+                 decision_entropy_bits=1.0, **common),
+            dict(format="backstory", micro_ALL_PASS=True, micro_failed_gates="", first_try_rate=0.95, mean_item_sd=1.3,
+                 decision_entropy_bits=1.2, **common),
+            dict(format="interview", micro_ALL_PASS=False, micro_failed_gates="3_reverse_polarity", first_try_rate=0.99,
+                 mean_item_sd=2.0, decision_entropy_bits=2.0, **common)]
+    out = select(rows)
+    assert out["winner"] == "backstory" and out["eligible"] == ["card", "backstory"]
+    assert "interview" in out["ineligible_reasons"]

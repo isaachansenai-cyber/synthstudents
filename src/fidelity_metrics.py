@@ -16,7 +16,7 @@ from question_bank import construct_map, reverse_ids
 def entropy(series: pd.Series) -> float:
     """Shannon entropy in bits of a categorical column (0 = everyone gave the same answer)."""
     p = series.value_counts(normalize=True).to_numpy()
-    return float(-(p * np.log2(p)).sum()) if len(p) else float("nan")
+    return max(0.0, float(-(p * np.log2(p)).sum())) if len(p) else float("nan")
 
 
 def spread(df: pd.DataFrame) -> dict:

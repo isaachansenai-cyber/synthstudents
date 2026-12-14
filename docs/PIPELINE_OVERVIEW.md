@@ -144,14 +144,18 @@ has been removed throughout. The commands are in `README.md`. Assumptions and ga
 
 5. **Prompting strategy** (`prompts/`, `src/prompt_builder.py`, `src/question_bank.py`, `src/response_noise.py`)
    1. Uses versioned prompt templates:
-      - `system_v5_1.txt`: the persona (a continuing USU Logan undergraduate) and 6 rules
-      - `user_v5_1.txt`: the card layout
-      - `decisions_s1_v5_1.txt` (decision questions U1–U6)
+      - `system_v5_4.txt`: 6 rules, then the person's persona in one of three formats (card, first-person
+        backstory, interview transcript; `fidelity.prompt_format`, chosen by the format bake-off)
+      - `user_v5_4.txt`: the price card, options, questions and output format (a separate message from the persona)
+      - `decisions_s1_v5_4.txt` (decision questions U1–U6)
+      - v5.4 counterbalancing (`src/design.py`): per-person item, option, P1-label and block order, identical under both
+        rules; P1 uses neutral labels Rule_1–Rule_3. See `docs/FIDELITY.md`.
       - the frozen 15-item question bank, with reverse items labelled `[REVERSE SCORED]`
    2. For each scenario: strip audit variables → inject the calculated costs → apply the scenario toggles → add the
       person's answering style → send the prompt within the boundaries below.
-      1. Strip: audit-only demographics are removed before rendering. Every prompt is scanned for demographic
-         terms, and any hit fails the gate.
+      1. Strip: for the headline `full_conditioned` arm, audit-only demographics are removed before rendering and any
+         demographic term in its prompts fails the gate. The `demographic_conditioned` arm (500 students, the stereotype
+         test) shows them in the persona, and the gate checks that they are there.
       2. Inject: the price and offer card, signed effective delta, bills at each load, Pell, uncovered amounts and
          the list of options.
       3. Toggles: shift flexibility, debt tolerance, transition aid and the waiver cap, stated as hard constraints.

@@ -1,4 +1,4 @@
-# USU Logan Tuition Redesign: Synthetic Undergraduate Simulation Pipeline (V5.1 spec, schema 5.3)
+# USU Logan Tuition Redesign: Synthetic Undergraduate Simulation Pipeline (V5.1 spec, schema 5.4)
 
 This pipeline runs paired counterfactual simulations of Fall 2027 enrollment decisions under the **current USU Logan
 tuition schedule** and the **draft per-credit model (Model A)** for **undergraduates only**:
@@ -7,7 +7,7 @@ tuition schedule** and the **draft per-credit model (Model A)** for **undergradu
   USU Common Data Set 2025–26 degree shares (CAS 432, EEJ 235, HSB 122, ENGR 94, EXPL 80, QCANR 37), plus the
   deterministic archetypes A1–A6: 1,006 profiles and 2,012 paired scenarios.
 
-**Primary data anchor (schema 5.3):** the USU Common Data Set 2025–26 (`data/research/raw/CDS2025-26.pdf`). It sets
+**Primary data anchor (since schema 5.3):** the USU Common Data Set 2025–26 (`data/research/raw/CDS2025-26.pdf`). It sets
 residency (30% out of state), the part-time share (16.7%), gift-aid and need-grant shares, the borrowing rate, time to
 degree, college mix and the humanities / arts / LAEP shares, plus audit-only sex, race/ethnicity and age. Tuition,
 fees and housing are checked against it in `data_prep.py`. `data/profiles/cds_conformance.csv` lists each realized
@@ -23,6 +23,16 @@ All bills are computed deterministically before inference. The LLM (`llm.model_i
 trade-offs the tuition rule creates (5 constructs × 3 items, 1 reverse each): debt aversion, cost certainty, fairness,
 **credit efficiency** (taking only the credits needed to graduate; adding or keeping a minor or second major) and
 **planning stress**. None asks about attachment to USU.
+
+**Fidelity design (schema 5.4):** [`docs/FIDELITY.md`](docs/FIDELITY.md) applies Argyle et al. (2023) and a pitfall audit:
+- **Demographic test arm:** half of Sample 1 (500, balanced across colleges) sees demographics in the prompt, as a stereotype test; the other 500 are the headline arm.
+- **Persona formats:** three are tested in a holdout bake-off (card / first-person backstory / interview), with the persona in the system message and the questions in the user message.
+- **Personality wording:** described as behavior, with no trait labels.
+- **Neutral labels:** P1 uses Rule_1–Rule_3.
+- **Counterbalancing:** item, option and block order vary per person.
+- **Replicates:** 200 profiles × 2 rules are re-run with seed 43.
+- **Drift logging:** served model and `system_fingerprint` are recorded, and drift-check calls run at the start and end.
+- **Analysis export:** a continuity-ready file for the team's own forward and backward continuity analyses.
 
 Full stage-by-stage description: [`docs/PIPELINE_OVERVIEW.md`](docs/PIPELINE_OVERVIEW.md). How to read the full-run
 results against the two research questions: [`docs/RESULTS_INTERPRETATION_GUIDE.md`](docs/RESULTS_INTERPRETATION_GUIDE.md).
@@ -66,12 +76,28 @@ Phase 2: the micro-test gate (12 calls, about $0.02 on gpt-6-luna) must pass bef
 ./venv/bin/python src/generate.py --micro     # exits non-zero unless all 6 gates pass
 ```
 
+v5.4 format bake-off (pick the persona format before the full run; about 396 calls, $0.50):
+
+```bash
+./venv/bin/python src/holdout.py              # 60 holdout profiles (never in the main sample)
+for f in card backstory interview; do
+  ./venv/bin/python src/generate.py --micro --format $f --out outputs/gpt4/format_bakeoff/micro_$f
+  ./venv/bin/python src/generate.py --ledger data/holdout/scenario_ledgers.jsonl --format $f --no-attitude-noise \
+      --out outputs/gpt4/format_bakeoff/holdout_$f
+done
+./venv/bin/python src/format_bakeoff.py       # pre-registered selection rule -> bakeoff_report.json
+```
+
 Full paired run: 2,012 calls, about $2.50 on gpt-6-luna (about 3.3k input and 1.8k output tokens per call, reasoning
 included, at unverified aggregator prices of $0.10/$0.50 per million), roughly 1.75–2 hours with 4 workers. If it is
 stopped part-way, re-run the same command: it resumes where it left off.
 
 ```bash
+./venv/bin/python src/generate.py --drift-sentinel start   # 12 calls
 ./venv/bin/python src/generate.py             # crash-safe: re-run the same command to resume
+./venv/bin/python src/generate.py --replicates             # 400 calls, seed 43 -> outputs/gpt4/replicates/
+./venv/bin/python src/generate.py --drift-sentinel end     # 12 calls
+./venv/bin/python src/fidelity_export.py      # -> outputs/fidelity/ (continuity-ready file + diagnostics)
 ```
 
 The optional secondary sweeps add Model B and the gao_standardized offer format.
@@ -120,8 +146,9 @@ micro-test data:
 
 ## Design notes
 
-- **Zero leakage.** Sex, race/ethnicity, first-generation status and age band never reach a prompt. The gate scans every
-  prompt; they are re-joined only in `bias_audit.py`.
+- **Zero leakage (per arm).** Sex, race/ethnicity, first-generation status and age band never reach a prompt in the
+  `full_conditioned` (headline) arm. They appear only for `demographic_conditioned` profiles, the stereotype test arm.
+  The gate scans every prompt against its arm.
 - **Validation.** Each answer passes a JSON schema, then Pydantic, then economic checks:
   - The billing delta must be copied exactly.
   - The option, decision code, credits and absorber must be consistent with each other.
