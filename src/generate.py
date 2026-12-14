@@ -341,7 +341,7 @@ def main():
     ap.add_argument("--keep-order", action="store_true", help="do not randomize processing order")
     ap.add_argument("--anchors-file", default="", help="variant run: alternative trait-anchor CSV (frozen file untouched)")
     ap.add_argument("--rule-tag", action="store_true", help="variant run: restore the [rule in effect] tag in P1 (off since v5.4)")
-    ap.add_argument("--hypothesis", default=None, choices=["h1_budget", "h2_friction", "h3_p1_bills"],
+    ap.add_argument("--hypothesis", default=None, choices=["h2_friction", "h3_p1_bills"],
                     help="hypothesis-test variant (2026-12-14); default = production prompt")
     ap.add_argument("--allow-mixed-resume", action="store_true",
                     help="resume into a folder whose answers came from a different prompt/config fingerprint")

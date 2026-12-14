@@ -105,8 +105,11 @@ has been removed throughout. The commands are in `README.md`. Assumptions and ga
          that fully offers the student's program (a "partial" offering such as a minor does not count), at full
          time with away housing and $0 grants (competitor freshman awards do not apply to continuing transfers).
       2. Stop-out (take Fall 2027 off) is always offered.
-   3. Every option shows Pell (prorated by credits/12) and the amount **uncovered** after Pell, family
-      willingness to pay and borrowing. That uncovered amount must come from work or savings.
+   3. Every option shows Pell (prorated by credits/12) and the amount **uncovered**: the tuition bill after Pell beyond
+      both what the student pays now and family willingness to pay plus borrowing. That uncovered amount must come from
+      work or savings. The persona states that the current 2026-27 bill is already covered (adopted 2026-12-14 after
+      hypothesis check h1: the sampled money limits could not cover the current bill for 58% of students, and every
+      status-quo exit came from that group).
    4. Output: 2,012 scenario ledgers (1,006 profiles × 2 policies) in `data/billing/scenario_ledgers.jsonl`.
       Optional secondary sweeps (Model B and the standardized "GAO" offer format) go to
       `scenario_ledgers_secondary.jsonl`.

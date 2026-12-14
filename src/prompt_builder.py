@@ -64,12 +64,11 @@ RULE_TAG = False       # v5.4: P1 does not tag the rule in effect (holdout varia
 
 
 HYPOTHESIS = None      # hypothesis-test variants (2026-12-14); None = the production prompt
-HYPOTHESES = ("h1_budget", "h2_friction", "h3_p1_bills")
+HYPOTHESES = ("h2_friction", "h3_p1_bills")   # h1_budget was adopted into production on 2026-12-14
 
 
 def set_hypothesis(name) -> None:
-    """h1_budget: the bill the student already pays counts as affordable (budget limits apply beyond it).
-    h2_friction: the transfer and stop-out options describe their real frictions.
+    """h2_friction: the transfer and stop-out options describe their real frictions.
     h3_p1_bills: P1 shows the person's own bill under all three arrangements (same in both rules)."""
     global HYPOTHESIS
     if name not in (None,) + HYPOTHESES:
@@ -78,14 +77,16 @@ def set_hypothesis(name) -> None:
 
 
 def current_cover_sem(r) -> float:
-    """h1: what the student already pays each semester after Pell under the 2026-27 structure at the usual load."""
+    """Budget consistency (hypothesis check h1, adopted 2026-12-14): what the student already pays each semester after Pell under the 2026-27 structure at the usual load."""
     b = r["financial_aid_and_billing"]["billing_deterministic"]
     base = next(o for o in r["decision_options"] if o["option_id"] == "USU_BASELINE")
     return max(0.0, b["current_net_bill_baseline"] - base.get("pell_grant_sem_usd", 0.0))
 
 
 def h1_uncovered(r, o) -> float:
-    """h1: the tuition bill after Pell beyond the larger of what the student pays now and family + borrowing."""
+    """The tuition bill after Pell beyond the larger of what the student pays now and family + borrowing. The profile's
+    money limits were drawn independently of the bill, so for 58% of students they could not cover what they already
+    pay; counting the current bill as covered removed the resulting status-quo exits (hypothesis check h1)."""
     hh = r["household_financing"]
     room = max(capacity_sem(hh), current_cover_sem(r))
     return round(max(0.0, o["net_bill_sem_usd"] - o.get("pell_grant_sem_usd", 0.0) - room), 2)
@@ -224,9 +225,8 @@ def persona_card(r):
         f"- emergency savings: {usd(hh['emergency_buffer_usd'])}; dependent children: {hh['dependent_children']}; primary payer: {hh['primary_payer']}",
         f"- {pell_text(hh)}",
         f"- family willing-to-pay + max borrowing = {usd(capacity_sem(hh))} per semester",
-    ] + ([f"- you are paying your 2026-27 bill now: after Pell it comes to {usd(current_cover_sem(r))} per semester, and "
-          "your family, borrowing, work and savings already cover it; the limits above apply to anything beyond what you pay now"]
-         if HYPOTHESIS == "h1_budget" else []) + [
+        f"- you are paying your 2026-27 bill now: after Pell it comes to {usd(current_cover_sem(r))} per semester, and "
+        "your family, borrowing, work and savings already cover it; the limits above apply to anything beyond what you pay now",
         "WHAT YOU ARE LIKE:",
     ] + [f"- {s}" for s in personality(r, False)]
     return "\n".join(lines)
@@ -263,7 +263,9 @@ def fp_money(r):
             f"{hh['work_hours_per_week']} hours a week; {shift}. I have {usd(hh['emergency_buffer_usd'])} in emergency savings "
             f"and {hh['dependent_children']} dependent children, and {PAYER_1P[hh['primary_payer']]} (primary payer: "
             f"{hh['primary_payer']}). {pell_text(hh, True)} Family willing-to-pay + max borrowing = "
-            f"{usd(capacity_sem(hh))} per semester.")
+            f"{usd(capacity_sem(hh))} per semester. I'm paying my 2026-27 bill now: after Pell it comes to "
+            f"{usd(current_cover_sem(r))} per semester, and my family, borrowing, work and savings already cover it; those "
+            "limits apply to anything beyond what I pay now.")
 
 
 def fp_demo(r):
@@ -344,10 +346,7 @@ def s1_options(r, gao):
         if "shortfall_vs_family_plus_borrowing_sem_usd" in o and oid != "STOPOUT":
             if o.get("pell_grant_sem_usd"):
                 d += f"; Pell {usd(o['pell_grant_sem_usd'])}/sem"
-            if HYPOTHESIS == "h1_budget":
-                d += f"; tuition bill uncovered (beyond what you pay now and Pell + family + borrowing): {usd(h1_uncovered(r, o))}/sem"
-            else:
-                d += f"; tuition bill uncovered by Pell + family + borrowing: {usd(o['shortfall_vs_family_plus_borrowing_sem_usd'])}/sem"
+            d += f"; tuition bill uncovered (beyond what you pay now and Pell + family + borrowing): {usd(h1_uncovered(r, o))}/sem"
         out.append(f"- {oid}: {d}" if not gao else f"| {oid} | {d.replace('; ', ' | ')} |")
     return "\n".join(out)
 
@@ -452,13 +451,27 @@ def build_messages(ledger_rec: dict, attitude_noise: bool | None = None, fmt: st
     return [{"role": "system", "content": system}, {"role": "user", "content": user}], system + "\n" + user
 
 
+P1_SEPARATE_TPL = "p1_separate_v5_4.txt"
+
+
+def build_p1_messages(ledger_rec: dict, fmt: str | None = None) -> tuple[list[dict], str]:
+    """P1 asked on its own (P1 check, 2026-12-14): the persona and the three structure descriptions only, in a separate
+    call with no bill, no options and no rule in effect, so the answer cannot depend on which rule's bill was shown.
+    Neutral labels follow the person's design plan (same as in the main prompt)."""
+    fmt = fmt or prompt_format()
+    keep_demo = ledger_rec.get("conditioning_arm") == "demographic_conditioned"
+    r = copy.deepcopy(ledger_rec) if keep_demo else strip_demographics(ledger_rec)
+    sid = r["synthetic_id"]
+    sys_t, user_t = tpl(P1_SEPARATE_TPL).split("USER:\n")
+    sys_t = sys_t.replace("SYSTEM:\n", "", 1)
+    lines = "\n".join(f"- {label}: {P1_DESC[model]}" for label, model in design.label_to_model(sid).items())
+    labels = " | ".join(design.label_to_model(sid))
+    system = Template(sys_t).substitute(persona_heading=PERSONA_HEADING[fmt], persona=RENDER[fmt](r)).rstrip("\n")
+    user = Template(user_t).substitute(p1_block=lines, synthetic_id=sid, labels=labels).rstrip("\n")
+    return [{"role": "system", "content": system}, {"role": "user", "content": user}], system + "\n" + user
+
+
 H_TEXT = {
-    "h1_budget": [(
-        "\"Uncovered\" = the part of an option's tuition bill that Pell + family + borrowing does NOT cover; any uncovered amount\n"
-        "must come from work earnings or savings, and $0.00 uncovered means the option fits Pell + family + borrowing alone.",
-        "\"Uncovered\" = the part of an option's tuition bill, after Pell, beyond both what you pay now and family + borrowing;\n"
-        "any uncovered amount must come from work earnings or savings, and $0.00 uncovered means the option fits what you\n"
-        "already pay or Pell + family + borrowing.")],
     "h3_p1_bills": [(
         "This is a preference for a pricing structure, not a quote; only the rule in effect for you has a personal bill above.",
         "Each arrangement lists your own net bill at your usual load (after aid and any transition aid); the question is which "

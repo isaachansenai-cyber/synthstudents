@@ -260,3 +260,27 @@ def test_h1_status_quo_is_never_uncovered_and_h3_bills_match_both_arms():
         assert bc == ba
         for rec, model in ((cur, "Current_Schedule"), (a, "Model_A_Per_Credit")):
             assert abs(bc[model] - rec["financial_aid_and_billing"]["billing_deterministic"]["active_net_bill_baseline"]) < 0.005
+
+
+def test_budget_line_in_every_format_and_p1_separate_has_no_bill():
+    import prompt_builder as pb
+    r = next(iter(_holdout_pairs().values()))["Model_A_Per_Credit"]
+    for fmt in pb.FORMATS:
+        full = pb.build_messages(r, fmt=fmt)[1]
+        assert "2026-27 bill now" in full and "beyond what you pay now" in full
+    msgs, full = pb.build_p1_messages(r)
+    assert "Rule_1" in full and "OPTIONS" not in full and "PRICE AND OFFER CARD" not in full
+    assert "effective_delta" not in full and "rule in effect" not in full.lower()
+    assert pb.build_p1_messages(r)[1] == pb.build_p1_messages(_holdout_pairs()[r["synthetic_id"]]["Current_Schedule"])[1]
+
+
+def test_p1_separate_validator():
+    import json
+    import design
+    from p1_separate import validate_p1
+    sid = "S1_CAS_H002"
+    lab = next(iter(design.label_to_model(sid)))
+    ok, errs = validate_p1(json.dumps({"synthetic_id": sid, "reasoning": "x" * 30, "preferred_model": lab}), sid)
+    assert ok and not errs
+    _, errs = validate_p1(json.dumps({"synthetic_id": sid, "reasoning": "x" * 30, "preferred_model": "Model_A_Per_Credit"}), sid)
+    assert errs
