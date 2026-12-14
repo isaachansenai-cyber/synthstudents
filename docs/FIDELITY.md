@@ -42,6 +42,7 @@ All runs below use the card format on the 60 holdout profiles, 120 calls each. T
 - `outputs/gpt4/format_bakeoff/variants/variant_comparison.csv`
 - `outputs/gpt4/format_bakeoff/variants/combined_check_comparison.csv`
 - `outputs/gpt4/format_bakeoff/variants/e_check_comparison.csv`
+- `outputs/gpt4/format_bakeoff/variants/f_check_comparison.csv`
 
 | Run | Debt alpha | Certainty alpha | Fairness alpha | Credit-eff. alpha | Planning alpha |
 |---|---|---|---|---|---|
@@ -51,6 +52,7 @@ All runs below use the card format on the 60 holdout profiles, 120 calls each. T
 | (c) no P1 tag, noise off | 0.981 | 0.755 | 0.970 | 0.831 | 0.861 |
 | (d) combined: soft fairness, no debt label, no tag, noise on | 0.895 | **0.464** | **0.453** | 0.683 | 0.776 |
 | (e) as d, but original low-fairness anchor and item drift 10% | **0.951** | **0.560** | 0.845 | 0.764 | 0.819 |
+| (f) as e, with q_7 reworded (the full-run configuration) | **0.955** | 0.751 | 0.884 | 0.711 | 0.818 |
 
 What these runs showed:
 - **Debt answers followed the debt_tolerance label, not the anchor wording.** Moderate-trait students labelled debt_averse scored 4.92, against 3.33 for credit_tolerant. Removing the label cut that gap from 1.6 to 0.6 points.
@@ -61,7 +63,9 @@ What these runs showed:
 - **Debt alpha sits just above the 0.95 ceiling.** Moderate-debt students (4.49) now score close to high-debt students (4.64), so the construct mostly separates low from everyone else. The credit_tolerant vs debt_averse gap among moderate students is 0.46 points.
 - Decisions matched the noise-off card baseline in 86% of scenarios, and run d in 91%.
 
-**After check e (2026-12-14):** q_7 was reworded to "Under this tuition rule, I would not mind if my bill went up or down somewhat from one semester to another." The new wording shares no content word with the certainty anchors. It has not been run on the holdout; the full run's reliability table is its first test.
+**After check e (2026-12-14):** q_7 was reworded to "Under this tuition rule, I would not mind if my bill went up or down somewhat from one semester to another." The new wording shares no content word with the certainty anchors.
+
+**Full-run start check and check f (2026-12-14).** The start drift check (12 calls) failed micro gate 3: q_7 polarity +0.19 on 12 answers, because almost everyone disagreed with q_7 (mean about 2.2) and 4 of the 6 micro students are low-certainty yet rated q_2 at 4–5. Check f re-ran the 60 holdout profiles with the new q_7: q_7 polarity −0.58 (e: −0.24), certainty alpha 0.75 (e: 0.56), and moderate-certainty students now sit between low and high (2.70 / 3.83 / 4.57). The pre-agreed condition (q_7 negative and certainty alpha ≥ 0.60) was met, so the main run started with the micro gate overridden on that evidence (user decision). Debt alpha stays just above 0.95 (0.955).
 Settings carried into the full run: card format, original low-fairness anchor, softened high-fairness anchor, borrowing ceiling without the debt label, no P1 tag, item drift 10%.
 
 ## What is deliberately not here
