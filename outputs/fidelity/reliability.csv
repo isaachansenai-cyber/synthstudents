@@ -1,0 +1,3 @@
+conditioning_arm,debt_aversion,certainty_sensitivity,fairness_sensitivity,credit_efficiency,planning_stress
+demographic_conditioned,0.955,0.768,0.923,0.745,0.775
+full_conditioned,0.957,0.776,0.921,0.777,0.781

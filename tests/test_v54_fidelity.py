@@ -218,3 +218,10 @@ def test_resume_guard_refuses_mixed_prompt_versions(tmp_path):
     check_resume(tmp_path, fp, allow_mixed=True)
     (tmp_path / "run_manifest.json").write_text(json.dumps({"design_fingerprint": fp}), encoding="utf-8")
     check_resume(tmp_path, fp)                                    # same version: resume allowed
+
+
+def test_system_static_matches_rendered_prompt_start():
+    """export_workbook checks each logged prompt starts with system_static(); escaped "$$" must be unescaped."""
+    from prompt_builder import system_static
+    s = system_static()
+    assert "$$" not in s and "$0 ceiling" in s

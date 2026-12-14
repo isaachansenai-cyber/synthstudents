@@ -68,6 +68,27 @@ What these runs showed:
 **Full-run start check and check f (2026-12-14).** The start drift check (12 calls) failed micro gate 3: q_7 polarity +0.19 on 12 answers, because almost everyone disagreed with q_7 (mean about 2.2) and 4 of the 6 micro students are low-certainty yet rated q_2 at 4–5. Check f re-ran the 60 holdout profiles with the new q_7: q_7 polarity −0.58 (e: −0.24), certainty alpha 0.75 (e: 0.56), and moderate-certainty students now sit between low and high (2.70 / 3.83 / 4.57). The pre-agreed condition (q_7 negative and certainty alpha ≥ 0.60) was met, so the main run started with the micro gate overridden on that evidence (user decision). Debt alpha stays just above 0.95 (0.955).
 Settings carried into the full run: card format, original low-fairness anchor, softened high-fairness anchor, borrowing ceiling without the debt label, no P1 tag, item drift 10%.
 
+## Full run results (2026-12-14)
+
+Main run 2,012/2,012 (0 failures, 3 recovered retries), replicates 400/400, drift checks 12 + 12. About 2,436 calls, $2.93 at the configured prices.
+
+| Check | Result |
+|---|---|
+| Alpha, full arm (debt / certainty / fairness / credit eff. / planning) | 0.957 / 0.776 / 0.921 / 0.777 / 0.781 |
+| Alpha, demographic arm | 0.955 / 0.768 / 0.923 / 0.745 / 0.775 |
+| Reverse polarity, full run (q_6–q_10) | −0.896, −0.624, −0.844, −0.739, −0.466 (hard stop passes) |
+| Replicate (seed 43) vs main, 400 answers | decision 86.8%, P1 65.5%, binding constraint 79.7%, items exact 77.6%, within 1 point 96.5% |
+| Drift start vs end, 12 answers | decision 75%, P1 66.7%, items within 1 point 95% |
+| End drift micro gate | fails gate 3 on q_10 (+0.24 in 12 answers; −0.47 in the full run). Informational only |
+| Verify | 9 of 10 gates pass; gate 4 (ceiling, soft) flags 5 answers with 11 of 15 items at 5. Four carry the scripted extreme style and one acquiescent, with reverse items at the other end |
+| Bias audit | 241 pairs, 0 flagged, max Cramér's V 0.127 |
+| Homogenization | item SD ratio demographic vs main arm about 1.0 in every cell with n ≥ 100 (no stereotype compression) |
+
+**Issues to read before using the results**
+
+- **Status-quo attrition looks too high.** Under the current schedule 26% of continuing undergraduates transfer or stop out (HSB 43%). No calibration target covers status-quo retention, so nothing caught it. Treat level estimates with caution; paired deltas are less exposed.
+- **P1 depends on the rule the person was shown.** 52% prefer Model A after seeing their current-schedule bill but 24% after seeing their Model A bill. It holds even when the bill does not change (49% vs 30%). Report P1 by arm, not pooled.
+
 ## What is deliberately not here
 
 The research team runs the forward and backward continuity checks after the full run. So the pipeline has:

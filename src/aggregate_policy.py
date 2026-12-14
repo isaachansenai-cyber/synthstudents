@@ -61,7 +61,7 @@ def weighting_guardrail():
                 "note": "weights present but weighted totals are not yet wired: report unweighted results until reviewed"}
     return {"status": "suppressed", "files": [],
             "disclosure": "No ODA college headcounts in data/weights_optional/. Campus-wide weighted totals are suppressed; "
-                          "results are unweighted equal-group comparisons (150 per college)."}
+                          "results are unweighted (colleges sampled in proportion to CDS 2025-26 enrollment, not weighted to ODA headcounts)."}
 
 
 def calibration(s1, df, targets):

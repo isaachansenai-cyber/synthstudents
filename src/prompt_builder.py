@@ -53,7 +53,9 @@ def tpl(name):
 
 def system_static() -> str:
     """The rules part of the system message (identical in every prompt); the persona follows it."""
-    return tpl(SYSTEM_TPL).split("=== $persona_heading")[0]
+    # The rules hold no placeholders, only escaped "$$" amounts: unescape them exactly as substitution does,
+    # so this matches the start of every rendered prompt ("$$0 ceiling" renders as "$0 ceiling").
+    return Template(tpl(SYSTEM_TPL).split("=== $persona_heading")[0]).substitute()
 
 
 _ANCH = None
