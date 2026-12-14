@@ -225,3 +225,38 @@ def test_system_static_matches_rendered_prompt_start():
     from prompt_builder import system_static
     s = system_static()
     assert "$$" not in s and "$0 ceiling" in s
+
+
+def _holdout_pairs():
+    import json
+    by = {}
+    for line in open(ROOT / "data" / "holdout" / "scenario_ledgers.jsonl", encoding="utf-8"):
+        r = json.loads(line)
+        by.setdefault(r["synthetic_id"], {})[r["simulation_config"]["policy_model"]] = r
+    return by
+
+
+def test_hypothesis_variants_leave_production_prompt_unchanged():
+    import prompt_builder as pb
+    r = next(iter(_holdout_pairs().values()))["Current_Schedule"]
+    pb.set_hypothesis(None)
+    base = pb.build_messages(r)[1]
+    for h in pb.HYPOTHESES:
+        pb.set_hypothesis(h)
+        try:
+            assert pb.build_messages(r)[1] != base
+        finally:
+            pb.set_hypothesis(None)
+    assert pb.build_messages(r)[1] == base
+
+
+def test_h1_status_quo_is_never_uncovered_and_h3_bills_match_both_arms():
+    import prompt_builder as pb
+    for d in _holdout_pairs().values():
+        cur, a = d["Current_Schedule"], d["Model_A_Per_Credit"]
+        base = next(o for o in cur["decision_options"] if o["option_id"] == "USU_BASELINE")
+        assert pb.h1_uncovered(cur, base) == 0.0
+        bc, ba = pb.p1_bills(cur), pb.p1_bills(a)
+        assert bc == ba
+        for rec, model in ((cur, "Current_Schedule"), (a, "Model_A_Per_Credit")):
+            assert abs(bc[model] - rec["financial_aid_and_billing"]["billing_deterministic"]["active_net_bill_baseline"]) < 0.005

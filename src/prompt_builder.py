@@ -63,6 +63,34 @@ _ANCH_PATH = None      # v5.4 variant runs: an alternative anchor file (the froz
 RULE_TAG = False       # v5.4: P1 does not tag the rule in effect (holdout variant c: the tag did not drive P1; one less cue)
 
 
+HYPOTHESIS = None      # hypothesis-test variants (2026-12-14); None = the production prompt
+HYPOTHESES = ("h1_budget", "h2_friction", "h3_p1_bills")
+
+
+def set_hypothesis(name) -> None:
+    """h1_budget: the bill the student already pays counts as affordable (budget limits apply beyond it).
+    h2_friction: the transfer and stop-out options describe their real frictions.
+    h3_p1_bills: P1 shows the person's own bill under all three arrangements (same in both rules)."""
+    global HYPOTHESIS
+    if name not in (None,) + HYPOTHESES:
+        raise ValueError(f"unknown hypothesis {name!r}")
+    HYPOTHESIS = name
+
+
+def current_cover_sem(r) -> float:
+    """h1: what the student already pays each semester after Pell under the 2026-27 structure at the usual load."""
+    b = r["financial_aid_and_billing"]["billing_deterministic"]
+    base = next(o for o in r["decision_options"] if o["option_id"] == "USU_BASELINE")
+    return max(0.0, b["current_net_bill_baseline"] - base.get("pell_grant_sem_usd", 0.0))
+
+
+def h1_uncovered(r, o) -> float:
+    """h1: the tuition bill after Pell beyond the larger of what the student pays now and family + borrowing."""
+    hh = r["household_financing"]
+    room = max(capacity_sem(hh), current_cover_sem(r))
+    return round(max(0.0, o["net_bill_sem_usd"] - o.get("pell_grant_sem_usd", 0.0) - room), 2)
+
+
 def use_anchor_file(path) -> None:
     global _ANCH, _ANCH_PATH
     _ANCH, _ANCH_PATH = None, path
@@ -196,6 +224,9 @@ def persona_card(r):
         f"- emergency savings: {usd(hh['emergency_buffer_usd'])}; dependent children: {hh['dependent_children']}; primary payer: {hh['primary_payer']}",
         f"- {pell_text(hh)}",
         f"- family willing-to-pay + max borrowing = {usd(capacity_sem(hh))} per semester",
+    ] + ([f"- you are paying your 2026-27 bill now: after Pell it comes to {usd(current_cover_sem(r))} per semester, and "
+          "your family, borrowing, work and savings already cover it; the limits above apply to anything beyond what you pay now"]
+         if HYPOTHESIS == "h1_budget" else []) + [
         "WHAT YOU ARE LIKE:",
     ] + [f"- {s}" for s in personality(r, False)]
     return "\n".join(lines)
@@ -297,13 +328,26 @@ def s1_options(r, gao):
                  f"{'; award renewal at risk (24 credits/yr rule)' if o['award_renewal_risk'] else ''}; decision code {o['decision_code_if_chosen']}")
         elif oid.startswith("XFER_"):
             d = (f"Transfer to {o['institution']} (full-time, {o['transfer_credits_load']} cr there; Logan credits 0): tuition & fees {usd(o['tuition_fees_sem_usd'])}/sem, grants $0, "
-                 f"housing & food {usd(o['housing_food_sem_usd'])}/sem; credits assumed accepted; graduation-timing effect unknown")
+                 f"housing & food {usd(o['housing_food_sem_usd'])}/sem; ")
+            if HYPOTHESIS == "h2_friction":
+                d += ("you would apply and be admitted as a transfer student and move away from Logan; completed general "
+                      "education transfers as a block within Utah's public system, but major and upper-division courses are "
+                      "evaluated course by course and some may not count toward the degree there; graduation-timing effect unknown")
+            else:
+                d += "credits assumed accepted; graduation-timing effect unknown"
+        elif HYPOTHESIS == "h2_friction":
+            d = ("Take fall 2027 off (stop out): $0 bill; no Pell for a term you are not enrolled; any federal student loans "
+                 "you have enter repayment after a 6-month grace period; you would have to re-enroll for a later term; "
+                 "graduation-timing effect unknown")
         else:
             d = "Take fall 2027 off (stop out): $0 bill; graduation-timing effect unknown"
         if "shortfall_vs_family_plus_borrowing_sem_usd" in o and oid != "STOPOUT":
             if o.get("pell_grant_sem_usd"):
                 d += f"; Pell {usd(o['pell_grant_sem_usd'])}/sem"
-            d += f"; tuition bill uncovered by Pell + family + borrowing: {usd(o['shortfall_vs_family_plus_borrowing_sem_usd'])}/sem"
+            if HYPOTHESIS == "h1_budget":
+                d += f"; tuition bill uncovered (beyond what you pay now and Pell + family + borrowing): {usd(h1_uncovered(r, o))}/sem"
+            else:
+                d += f"; tuition bill uncovered by Pell + family + borrowing: {usd(o['shortfall_vs_family_plus_borrowing_sem_usd'])}/sem"
         out.append(f"- {oid}: {d}" if not gao else f"| {oid} | {d.replace('; ', ' | ')} |")
     return "\n".join(out)
 
@@ -324,11 +368,21 @@ def question_blocks(r, noise: bool):
     return "\n\n".join([att, dec] if first else [dec, att])
 
 
+def p1_bills(r) -> dict:
+    """h3: the person's net semester bill at the usual load under each P1 arrangement, with the person's own aid and
+    transition-aid toggles (identical whichever rule is in effect for them)."""
+    import billing_engine
+    return {m: billing_engine.s1_billing(r, m)["active_net_bill_baseline"] for m in P1_DESC}
+
+
 def p1_block(r):
     sid, active = r["synthetic_id"], r["simulation_config"]["policy_model"]
     out = []
     for label, model in design.label_to_model(sid).items():
         tag = " [the rule in effect for you in fall 2027]" if model == active and RULE_TAG else ""
+        if HYPOTHESIS == "h3_p1_bills":
+            b = p1_bills(r)
+            tag += f"; your net bill at {r['financial_aid_and_billing']['billing_deterministic']['baseline_credits']} credits: {usd(b[model])}/semester"
         out.append(f"- {label}: {P1_DESC[model]}{tag}")
     return "\n".join(out)
 
@@ -394,4 +448,27 @@ def build_messages(ledger_rec: dict, attitude_noise: bool | None = None, fmt: st
         p1_block=p1_block(r),
         output_spec=output_spec(r),
     )
+    user = apply_hypothesis_text(user)
     return [{"role": "system", "content": system}, {"role": "user", "content": user}], system + "\n" + user
+
+
+H_TEXT = {
+    "h1_budget": [(
+        "\"Uncovered\" = the part of an option's tuition bill that Pell + family + borrowing does NOT cover; any uncovered amount\n"
+        "must come from work earnings or savings, and $0.00 uncovered means the option fits Pell + family + borrowing alone.",
+        "\"Uncovered\" = the part of an option's tuition bill, after Pell, beyond both what you pay now and family + borrowing;\n"
+        "any uncovered amount must come from work earnings or savings, and $0.00 uncovered means the option fits what you\n"
+        "already pay or Pell + family + borrowing.")],
+    "h3_p1_bills": [(
+        "This is a preference for a pricing structure, not a quote; only the rule in effect for you has a personal bill above.",
+        "Each arrangement lists your own net bill at your usual load (after aid and any transition aid); the question is which "
+        "way of charging you would prefer.")],
+}
+
+
+def apply_hypothesis_text(user: str) -> str:
+    for old, new in H_TEXT.get(HYPOTHESIS, []):
+        if user.count(old) != 1:
+            raise RuntimeError(f"{HYPOTHESIS}: template text to replace not found exactly once")
+        user = user.replace(old, new)
+    return user

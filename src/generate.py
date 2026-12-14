@@ -341,6 +341,8 @@ def main():
     ap.add_argument("--keep-order", action="store_true", help="do not randomize processing order")
     ap.add_argument("--anchors-file", default="", help="variant run: alternative trait-anchor CSV (frozen file untouched)")
     ap.add_argument("--rule-tag", action="store_true", help="variant run: restore the [rule in effect] tag in P1 (off since v5.4)")
+    ap.add_argument("--hypothesis", default=None, choices=["h1_budget", "h2_friction", "h3_p1_bills"],
+                    help="hypothesis-test variant (2026-12-14); default = production prompt")
     ap.add_argument("--allow-mixed-resume", action="store_true",
                     help="resume into a folder whose answers came from a different prompt/config fingerprint")
     args = ap.parse_args()
@@ -351,7 +353,13 @@ def main():
         prompt_builder.use_anchor_file(Path(args.anchors_file).resolve())
     if args.rule_tag:
         prompt_builder.set_rule_tag(True)
+    if args.hypothesis:
+        if (args.format or "card") != "card":
+            sys.exit("--hypothesis variants are written for the card format only")
+        prompt_builder.set_hypothesis(args.hypothesis)
     variant = {"anchors_file": args.anchors_file or None, "rule_tag": prompt_builder.RULE_TAG}
+    if args.hypothesis:   # added only when set, so production fingerprints are unchanged
+        variant["hypothesis"] = args.hypothesis
 
     cfg = load_config()
     ledger = Path(args.ledger).resolve() if args.ledger else \
