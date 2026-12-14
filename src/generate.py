@@ -37,7 +37,8 @@ from pathlib import Path
 
 import numpy as np
 
-from canonical_schema import ALL_Q_IDS, BILLING, GPT, ROOT, TRAITS, atomic_write_json, config_hash, load_config, read_jsonl
+from canonical_schema import (ALL_Q_IDS, BILLING, GPT, PROMPTS, ROOT, TRAITS, atomic_write_json, config_hash, frozen,
+                              load_config, read_jsonl)
 from models import validate_response, write_tables
 import design
 import response_noise
@@ -291,6 +292,37 @@ def git_commit():
         return None
 
 
+def _file_sha(path: Path) -> str:
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def design_fingerprint(cfg: dict, fmt: str, noise: bool, seed, variant: dict, ledger: Path) -> str:
+    """Hash of everything that shapes a prompt or a call: templates, frozen items and anchors, the ledger, the llm /
+    fidelity / noise / seed config, persona format, noise switch, seed and variant flags. Resuming into a folder whose
+    answers came from a different fingerprint would silently mix prompt versions, so main() refuses it."""
+    parts = {
+        "templates": {f.name: _file_sha(f) for f in sorted(PROMPTS.glob("*.txt"))},
+        "question_bank": _file_sha(frozen("question_bank")),
+        "anchors": _file_sha(variant.get("anchors_file") or frozen("trait_anchors")),
+        "ledger": _file_sha(ledger),
+        "config": {k: cfg.get(k) for k in ("project", "seeds", "llm", "fidelity", "attitude_noise", "sampling")},
+        "format": fmt, "noise": bool(noise), "seed": seed, "variant": variant,
+    }
+    return hashlib.sha256(json.dumps(parts, sort_keys=True, default=str).encode("utf-8")).hexdigest()[:16]
+
+
+def check_resume(out_dir: Path, fingerprint: str, allow_mixed: bool = False) -> None:
+    """Exit if out_dir already holds answers made under a different (or unrecorded) design fingerprint."""
+    raw = out_dir / "responses_raw.jsonl"
+    if allow_mixed or not raw.exists() or not raw.read_text(encoding="utf-8").strip():
+        return
+    man = out_dir / "run_manifest.json"
+    old = json.loads(man.read_text(encoding="utf-8")).get("design_fingerprint") if man.exists() else None
+    if old != fingerprint:
+        sys.exit(f"REFUSED: {raw} holds answers from another prompt/config version (fingerprint {old} vs {fingerprint}). "
+                 "Move that folder aside, use --out, or pass --allow-mixed-resume.")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--micro", action="store_true", help="6-profile paired micro-test (12 calls)")
@@ -309,6 +341,8 @@ def main():
     ap.add_argument("--keep-order", action="store_true", help="do not randomize processing order")
     ap.add_argument("--anchors-file", default="", help="variant run: alternative trait-anchor CSV (frozen file untouched)")
     ap.add_argument("--rule-tag", action="store_true", help="variant run: restore the [rule in effect] tag in P1 (off since v5.4)")
+    ap.add_argument("--allow-mixed-resume", action="store_true",
+                    help="resume into a folder whose answers came from a different prompt/config fingerprint")
     args = ap.parse_args()
     if args.drift_sentinel:
         args.micro = True
@@ -342,13 +376,16 @@ def main():
 
     runner = Runner(cfg, out_dir, args.dry_run, noise=not args.no_attitude_noise, fmt=args.format, seed=seed, run_kind=run_kind)
     runner.variant = variant
+    fp = design_fingerprint(cfg, runner.fmt, runner.noise, runner.llm.get("seed"), variant, ledger)
+    if not args.dry_run:
+        check_resume(out_dir, fp, args.allow_mixed_resume)
     if not args.dry_run:      # spec: manifest written on startup (refreshed with results at the end)
         atomic_write_json({"schema_version": cfg["project"]["schema_version"], "run_tag": tag, "started_utc": now(),
                            "git_commit": git_commit(), "config_sha256": config_hash(cfg), "config_snapshot": cfg,
                            "model_id": cfg["llm"]["model_id"],
                            "effective_call_params": effective_params(cfg["llm"]),
                            "attitude_noise_applied": runner.noise, "prompt_format": runner.fmt, "run_kind": run_kind,
-                           "variant": variant,
+                           "variant": variant, "design_fingerprint": fp,
                            "llm_seed": runner.llm.get("seed"), "ledger": str(ledger),
                            "seeds": cfg["seeds"], "n_scenarios": len(recs), "ALL_Q_IDS": ALL_Q_IDS,
                            "status": "running"}, out_dir / "run_manifest.json")
@@ -388,7 +425,7 @@ def main():
         "scenarios_selected": len(selected), "scenarios_complete": len(complete),
         "missing_scenario_ids": sorted(selected - complete)[:200], "this_session": {**runner.counts, **runner.usage},
         "effective_call_params": effective_params(runner.llm), "attitude_noise_applied": runner.noise,
-        "prompt_format": runner.fmt, "run_kind": run_kind, "variant": variant,
+        "prompt_format": runner.fmt, "run_kind": run_kind, "variant": variant, "design_fingerprint": fp,
         "served_models": sorted({str(r.get("served_model")) for r in raw}),
         "system_fingerprints": sorted({str(r.get("system_fingerprint")) for r in raw}),
         "est_cost_usd_this_session": round(runner.usage["prompt_tokens"] * price(cfg)[0] + runner.usage["completion_tokens"] * price(cfg)[1], 4),

@@ -1,10 +1,11 @@
 # Interpreting the Full-Run Results: A Mentoring Guide to RQ1–RQ3
 
-> **Out of date (schema 5.3, 2026-12-11).** This guide describes the retired two-sample run of 2026-12-06. Since then
+> **Out of date (schemas 5.3 and 5.4, 2026-12-11 and 2026-12-14).** This guide describes the retired two-sample run of 2026-12-06. Since then
 > the high-school sample was removed, the profiles were re-anchored on the CDS 2025–26 with 1,000 undergraduates and
 > a program structure, and the attitude items were replaced with policy trade-off constructs (credit efficiency,
-> planning stress). None of the numbers below apply to the current pipeline. The guide will be rewritten after the
-> next full run.
+> planning stress). Schema 5.4 added the fidelity design in [`FIDELITY.md`](FIDELITY.md): a 50/50 demographic test arm
+> (read headline results from the `full_conditioned` arm), neutral P1 labels Rule_1–Rule_3, and randomized orders.
+> None of the numbers below apply to the current pipeline. The guide will be rewritten after the next full run.
 
 This guide uses the real numbers from the full paired run of 2026-12-06:
 

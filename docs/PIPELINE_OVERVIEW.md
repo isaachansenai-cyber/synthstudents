@@ -129,7 +129,7 @@ has been removed throughout. The commands are in `README.md`. Assumptions and ga
          - the option, decision code, credits and absorber must be consistent
          - fixed-shift students cannot add work hours
          - borrowing must stay within the student's ceiling
-         - only Sample 1 records, decision codes and constraints are accepted (schema 5.2)
+         - only Sample 1 records, decision codes and constraints are accepted (schema 5.4)
       2. A failed answer is re-asked with the validator's feedback, up to 3 attempts. Network errors retry with
          exponential backoff.
    5. Runs 4 concurrent workers. A token guard warns above 3,500 estimated prompt tokens and skips above 4,500.
@@ -145,7 +145,7 @@ has been removed throughout. The commands are in `README.md`. Assumptions and ga
 5. **Prompting strategy** (`prompts/`, `src/prompt_builder.py`, `src/question_bank.py`, `src/response_noise.py`)
    1. Uses versioned prompt templates:
       - `system_v5_4.txt`: 6 rules, then the person's persona in one of three formats (card, first-person
-        backstory, interview transcript; `fidelity.prompt_format`, chosen by the format bake-off)
+        backstory, interview transcript; `fidelity.prompt_format` = card, chosen after the format bake-off)
       - `user_v5_4.txt`: the price card, options, questions and output format (a separate message from the persona)
       - `decisions_s1_v5_4.txt` (decision questions U1–U6)
       - v5.4 counterbalancing (`src/design.py`): per-person item, option, P1-label and block order, identical under both
@@ -158,7 +158,8 @@ has been removed throughout. The commands are in `README.md`. Assumptions and ga
          test) shows them in the persona, and the gate checks that they are there.
       2. Inject: the price and offer card, signed effective delta, bills at each load, Pell, uncovered amounts and
          the list of options.
-      3. Toggles: shift flexibility, debt tolerance, transition aid and the waiver cap, stated as hard constraints.
+      3. Toggles: shift flexibility, transition aid and the waiver cap, stated as hard constraints. Debt tolerance
+         appears only as the borrowing ceiling in dollars (the label is not shown; F11).
       4. Answering style (G24): a seeded, person-specific survey response style plus a few ±1 (occasionally ±2) item
          drifts. The plan is the same under both policies.
          - Styles: none 55%, acquiescent 15%, extreme 15%, midpoint 15%.
@@ -168,11 +169,11 @@ has been removed throughout. The commands are in `README.md`. Assumptions and ga
             the figures supplied.
          2. Hard constraints on format: one JSON object with exactly the schema's keys, typed values, and a
             20–450-character rationale that quotes the bill change and names the trade-off.
-         3. Multi-year certainty: one-year conditional awards are penalized against four-year guarantees for
-            certainty-sensitive people. A clearer format never creates money.
-         4. Anti-circularity: attitude ratings follow the trait descriptions, not neutral or agreeable defaults.
-            Reverse items are answered literally, and the bare LOW/HIGH labels are hidden to prevent
-            double-negative errors. JSON typing rules protect the output.
+         3. Award terms and bill format are stated as facts: a one-year conditional award must be renewed, a
+            four-year award continues while its conditions are met. A clearer format never creates money.
+         4. Anti-circularity: personality is described as behavior, and the rules no longer map traits to
+            ratings. The model is told to use the whole scale and not to agree by default. Reverse items are
+            answered literally, and no LOW/HIGH labels appear. JSON typing rules protect the output.
 
 6. **Recording results** (`outputs/gpt4/`)
    1. Each validated answer is appended as one line to `responses_raw.jsonl` and flushed immediately; the file is

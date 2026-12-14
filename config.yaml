@@ -55,7 +55,7 @@ llm:
   prompt_token_warn: 3500
   prompt_token_hard_skip: 4500
 fidelity:                          # v5.4 design (Argyle et al. 2023; pitfall audit)
-  prompt_format: "card"            # card | backstory | interview; set from the format bake-off
+  prompt_format: "card"            # card | backstory | interview; card chosen 2026-12-14 (user; no format met the bake-off alpha band)
   formats: ["card", "backstory", "interview"]
   design_seed_offset: 41           # per-person item / option / label / block order RNG (same order under every policy arm)
   randomize_item_order: true

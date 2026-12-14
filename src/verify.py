@@ -86,7 +86,7 @@ def main():
     # the recomputation above, option coherence) and confirm no pre-Fall-2027 graduates entered the frame
     viol = []
     for r in read_jsonl(files["raw"]):
-        _, errs = validate_response(json.dumps(r["output"]), ledger[r["scenario_id"]])
+        _, errs = validate_response(json.dumps(r["output"]), ledger[r["scenario_id"]], stored=True)
         viol += [(r["scenario_id"], d) for _, d in errs]
     pre = sorted(set(pre_fall_2027([ledger[s] for s in df.scenario_id])))
     g["10_toggle_fidelity_HARD_STOP"] = {"validator_violations": len(viol), "examples": viol[:10], "pre_fall_2027": pre[:20],

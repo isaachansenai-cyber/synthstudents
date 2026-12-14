@@ -1,6 +1,6 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "title": "USU_V5_3_Simulation_Input_Sample1_Undergraduate",
+ "title": "USU_V5_4_Simulation_Input_Sample1_Undergraduate",
  "type": "object",
  "required": [
   "synthetic_id",

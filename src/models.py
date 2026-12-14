@@ -1,4 +1,4 @@
-"""Step 7 — output validation (Pydantic + v5.2 JSON schema + economic/toggle fidelity) and table writers.
+"""Step 7 — output validation (Pydantic + v5.4 JSON schema + economic/toggle fidelity) and table writers.
 
 Undergraduates (Sample 1) only: any other sample_id is a parse_error (schema const) or rejected outright.
 
@@ -56,7 +56,9 @@ def expected_decision(opt: dict) -> str:
     return "transfer_or_stopout_continuing"
 
 
-def validate_response(text: str, ledger: dict):
+def validate_response(text: str, ledger: dict, stored: bool = False):
+    """stored=True re-checks an answer already saved in responses_raw.jsonl, where the neutral P1 label and the scenario
+    token have already been mapped back to the policy-model name and scenario id (verify.py gate 10)."""
     errs: list[tuple[str, str]] = []
     if ledger.get("sample_id") != SAMPLE_ID:
         raise ValueError(f"{ledger.get('synthetic_id')}: only {SAMPLE_ID} ledgers are supported, got {ledger.get('sample_id')!r}")
@@ -74,6 +76,8 @@ def validate_response(text: str, ledger: dict):
         pm = db_raw["preferred_model"]
         if pm in labels:
             db_raw["preferred_model"] = labels[pm]
+        elif stored and pm in POLICY_MODELS:
+            pass
         elif pm not in POLICY_MODELS or set(labels) != set(POLICY_MODELS):
             return None, [("parse_error", f"preferred_model must be one of {' | '.join(sorted(labels))}, got {pm!r}")]
     schema_errs = [f"{'/'.join(map(str, e.path))}: {e.message}" for e in _VALIDATOR.iter_errors(obj)]

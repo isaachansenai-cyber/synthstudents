@@ -16,7 +16,7 @@ double major; shares assumed because the CDS publishes no counts). It changes th
 time to degree and the credit load.
 
 The spec's second sample (Logan-admitted Utah high-school seniors) has been removed from the data, code, prompts and
-reports. Schema 5.2 is the v5.1.1 contract restricted to Sample 1; the pipeline refuses any other sample.
+reports. Schema 5.4 (like 5.2 and 5.3) is the v5.1.1 contract restricted to Sample 1; the pipeline refuses any other sample.
 
 All bills are computed deterministically before inference. The LLM (`llm.model_id` in `config.yaml`, currently
 `gpt-6-luna`) only chooses among priced options and answers 15 Likert attitude items. The items measure the
@@ -26,7 +26,8 @@ trade-offs the tuition rule creates (5 constructs × 3 items, 1 reverse each): d
 
 **Fidelity design (schema 5.4):** [`docs/FIDELITY.md`](docs/FIDELITY.md) applies Argyle et al. (2023) and a pitfall audit:
 - **Demographic test arm:** half of Sample 1 (500, balanced across colleges) sees demographics in the prompt, as a stereotype test; the other 500 are the headline arm.
-- **Persona formats:** three are tested in a holdout bake-off (card / first-person backstory / interview), with the persona in the system message and the questions in the user message.
+- **Persona formats:** three were tested in a holdout bake-off (card / first-person backstory / interview); **card** is in use. The persona sits in the system message and the questions in the user message.
+- **Holdout tuning:** anchor, borrowing-label, P1-tag and noise changes were checked on 60 holdout profiles, never on the main sample (results in `docs/FIDELITY.md`).
 - **Personality wording:** described as behavior, with no trait labels.
 - **Neutral labels:** P1 uses Rule_1–Rule_3.
 - **Counterbalancing:** item, option and block order vary per person.
@@ -69,14 +70,15 @@ Phase 1: research ingestion, traits, profiles and deterministic billing (each st
 ./venv/bin/python -m pytest -q
 ```
 
-Phase 2: the micro-test gate (12 calls, about $0.02 on gpt-6-luna) must pass before the full run.
+Phase 2: the micro-test gate (12 calls, about $0.02 on gpt-6-luna) must pass before the full run. The start drift
+check below runs the same 12 calls and the same gates, so in the full-run sequence it doubles as the micro gate.
 
 ```bash
 ./venv/bin/python src/generate.py --dry-run   # render all prompts, token and cost estimate, no API calls
 ./venv/bin/python src/generate.py --micro     # exits non-zero unless all 6 gates pass
 ```
 
-v5.4 format bake-off (pick the persona format before the full run; about 396 calls, $0.50):
+v5.4 format bake-off (done 2026-12-14; card chosen; about 396 calls, $0.50):
 
 ```bash
 ./venv/bin/python src/holdout.py              # 60 holdout profiles (never in the main sample)
@@ -88,12 +90,15 @@ done
 ./venv/bin/python src/format_bakeoff.py       # pre-registered selection rule -> bakeoff_report.json
 ```
 
-Full paired run: 2,012 calls, about $2.50 on gpt-6-luna (about 3.3k input and 1.8k output tokens per call, reasoning
-included, at unverified aggregator prices of $0.10/$0.50 per million), roughly 1.75–2 hours with 4 workers. If it is
-stopped part-way, re-run the same command: it resumes where it left off.
+Full-run sequence: about 2,436 calls and $3.00 on gpt-6-luna (about 3.2k input and 1.8k output tokens per call,
+reasoning included, at unverified aggregator prices of $0.10/$0.50 per million), roughly 2.5–3 hours with 4 workers:
+the main paired run is 2,012 calls (about $2.45, 2–2.25 hours), the replicates 400 (about $0.50, 25–30 minutes) and
+the two drift checks 12 each. If a step is stopped part-way, re-run the same command: it resumes where it left off.
+Each run folder records a design fingerprint, and `generate.py` refuses to resume into a folder whose answers came
+from a different prompt or config version (`--allow-mixed-resume` overrides).
 
 ```bash
-./venv/bin/python src/generate.py --drift-sentinel start   # 12 calls
+./venv/bin/python src/generate.py --drift-sentinel start   # 12 calls; also the micro gate: stop unless ALL_PASS
 ./venv/bin/python src/generate.py             # crash-safe: re-run the same command to resume
 ./venv/bin/python src/generate.py --replicates             # 400 calls, seed 43 -> outputs/gpt4/replicates/
 ./venv/bin/python src/generate.py --drift-sentinel end     # 12 calls

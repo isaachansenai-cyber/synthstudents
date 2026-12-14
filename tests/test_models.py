@@ -142,3 +142,13 @@ def test_enums_are_consistent_across_schema_validator_and_tables():
     assert db["properties"]["binding_constraint"]["enum"] == BINDING_CONSTRAINTS
     assert sorted(db["required"]) == sorted(DECISION_COLS)
     assert "parent_student_conflict_occurred" not in DECISION_COLS
+
+
+def test_stored_answer_revalidates_clean(s1):
+    """verify.py gate 10 re-checks saved answers, whose P1 label is already mapped back to the policy-model name.
+    A live model answer must still use Rule_k (a canonical name is a parse_error), a stored one must pass."""
+    out, errs = validate_response(answer(s1), s1)
+    assert errs == [] and out is not None
+    stored = json.loads(answer(s1, preferred_model="Current_Schedule"))
+    assert kinds(json.dumps(stored), s1) == ["parse_error"]
+    assert validate_response(json.dumps(stored), s1, stored=True)[1] == []

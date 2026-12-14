@@ -192,3 +192,29 @@ def test_bakeoff_selection_rule():
     out = select(rows)
     assert out["winner"] == "backstory" and out["eligible"] == ["card", "backstory"]
     assert "interview" in out["ineligible_reasons"]
+
+
+def test_resume_guard_refuses_mixed_prompt_versions(tmp_path):
+    """A folder with answers from another prompt/config version must not be resumed (stale micro answers would
+    otherwise 'pass' the gate without a single new call)."""
+    from generate import check_resume, design_fingerprint
+    cfg = load_config()
+    ledger = BILLING / "scenario_ledgers.jsonl"
+    v = {"anchors_file": None, "rule_tag": False}
+    fp = design_fingerprint(cfg, "card", True, 42, v, ledger)
+    assert fp == design_fingerprint(cfg, "card", True, 42, v, ledger)
+    assert fp != design_fingerprint(cfg, "backstory", True, 42, v, ledger)
+    assert fp != design_fingerprint(cfg, "card", False, 42, v, ledger)
+    assert fp != design_fingerprint(cfg, "card", True, 43, v, ledger)
+    alt = dict(cfg, attitude_noise=dict(cfg["attitude_noise"], item_shift_prob=0.2))
+    assert fp != design_fingerprint(alt, "card", True, 42, v, ledger)
+    check_resume(tmp_path, fp)                                    # empty folder: fine
+    (tmp_path / "responses_raw.jsonl").write_text('{"scenario_id": "x"}\n', encoding="utf-8")
+    with pytest.raises(SystemExit):
+        check_resume(tmp_path, fp)                                # answers but no recorded fingerprint
+    (tmp_path / "run_manifest.json").write_text(json.dumps({"design_fingerprint": "other"}), encoding="utf-8")
+    with pytest.raises(SystemExit):
+        check_resume(tmp_path, fp)
+    check_resume(tmp_path, fp, allow_mixed=True)
+    (tmp_path / "run_manifest.json").write_text(json.dumps({"design_fingerprint": fp}), encoding="utf-8")
+    check_resume(tmp_path, fp)                                    # same version: resume allowed
