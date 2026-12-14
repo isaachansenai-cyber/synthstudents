@@ -1,0 +1,31 @@
+,r4_baseline,f_baseline_earlier,h1_budget,h2_friction,h3_p1_bills
+calls_ok,120,120,120,120,120
+first_try_share,1.0,1.0,1.0,1.0,1.0
+cost_usd,0.1444,0.1413,0.1315,0.143,0.1408
+statusquo_leave_rate,0.2,0.217,0.0,0.15,0.2
+statusquo_leave_ci95,0.118-0.318,0.131-0.336,0.0-0.06,0.081-0.261,0.118-0.318
+retention_target_leave,0.047 (band 0.03-0.134),0.047 (band 0.03-0.134),0.047 (band 0.03-0.134),0.047 (band 0.03-0.134),0.047 (band 0.03-0.134)
+retention_check,FAIL,FAIL,FAIL,FAIL,FAIL
+leave_if_shortfall_now,0.39 (n=31),0.42 (n=31),0.00 (n=31),0.29 (n=31),0.39 (n=31)
+leave_if_covered_now,0.00 (n=29),0.00 (n=29),0.00 (n=29),0.00 (n=29),0.00 (n=29)
+statusquo_leave_HSB,0.3,0.4,0.0,0.3,0.3
+modelA_leave_rate,0.15,0.167,0.0,0.133,0.133
+return_delta_A_minus_cur,0.05,0.05,0.0,0.017,0.067
+credits_delta_returners,-0.46,-0.34,-0.4,-0.48,-0.56
+leaver_reasons,"{'competitor_net_price_or_commute_advantage': 8, 'tuition_increase_breached_budget': 2, 'none_affordable_and_preferred': 1, 'work_schedule': 1}","{'competitor_net_price_or_commute_advantage': 11, 'work_schedule': 1, 'tuition_increase_breached_budget': 1}",{},"{'competitor_net_price_or_commute_advantage': 7, 'work_schedule': 1, 'tuition_increase_breached_budget': 1}","{'competitor_net_price_or_commute_advantage': 9, 'work_schedule': 2, 'tuition_increase_breached_budget': 1}"
+P1_share_A__cur_arm,0.383,0.35,0.317,0.333,0.283
+P1_share_A__A_arm,0.15,0.183,0.183,0.117,0.333
+P1_share_Cur__cur_arm,0.267,0.283,0.367,0.283,0.5
+P1_share_Cur__A_arm,0.45,0.333,0.383,0.35,0.45
+P1_share_B__cur_arm,0.35,0.367,0.317,0.383,0.217
+P1_share_B__A_arm,0.4,0.483,0.433,0.533,0.217
+P1_arm_gap_A,0.233,0.167,0.133,0.217,-0.05
+P1_same_person_both_arms,0.433,0.467,0.483,0.383,0.783
+P1_arm_gap_A_no_bill_change,0.15 (n=26),0.15 (n=26),-0.04 (n=26),0.27 (n=26),0.00 (n=26)
+alpha_debt_aversion,0.958,0.955,0.943,0.956,0.952
+alpha_certainty_sensitivity,0.756,0.751,0.758,0.758,0.802
+alpha_fairness_sensitivity,0.876,0.884,0.905,0.881,0.89
+alpha_credit_efficiency,0.727,0.711,0.77,0.743,0.749
+alpha_planning_stress,0.805,0.818,0.802,0.832,0.799
+pos_item_mean,3.34,3.33,3.28,3.33,3.35
+rev_polarity,"{'q_10': -0.55, 'q_6': -0.91, 'q_7': -0.6, 'q_8': -0.79, 'q_9': -0.72}","{'q_10': -0.6, 'q_6': -0.91, 'q_7': -0.58, 'q_8': -0.81, 'q_9': -0.71}","{'q_10': -0.55, 'q_6': -0.89, 'q_7': -0.6, 'q_8': -0.83, 'q_9': -0.74}","{'q_10': -0.63, 'q_6': -0.9, 'q_7': -0.59, 'q_8': -0.79, 'q_9': -0.74}","{'q_10': -0.52, 'q_6': -0.9, 'q_7': -0.7, 'q_8': -0.81, 'q_9': -0.77}"

@@ -89,6 +89,29 @@ Main run 2,012/2,012 (0 failures, 3 recovered retries), replicates 400/400, drif
 - **Status-quo attrition looks too high.** Under the current schedule 26% of continuing undergraduates transfer or stop out (HSB 43%). No calibration target covers status-quo retention, so nothing caught it. Treat level estimates with caution; paired deltas are less exposed.
 - **P1 depends on the rule the person was shown.** 52% prefer Model A after seeing their current-schedule bill but 24% after seeing their Model A bill. It holds even when the bill does not change (49% vs 30%). Report P1 by arm, not pooled.
 
+## Hypothesis checks after the full run (2026-12-14)
+
+Three hypotheses for the two full-run problems (status-quo attrition, P1 depending on the rule shown), each drawn from a failure mode in the foundational notes. Each run used the same 60 holdout profiles under both rules (120 calls) and changed one thing (`generate.py --hypothesis …`). Run 4 used the unchanged prompt and adds the retention check and P1-by-arm reporting; it is also the control. Check f (same prompt, earlier) gives the run-to-run noise: decisions agree 87%, P1 69%. Script: `scripts/checks/compare_hypothesis_checks.py`; table: `outputs/gpt4/hypothesis_checks/comparison.csv`.
+
+**Retention target (new).** CDS 2025-26: first-year retention 68.1% (B22) and six-year graduation 59% (2019 cohort). Students still enrolled after year 1 graduate at USU about 87% of the time (0.59 / 0.681), so about 4.7% of continuing students leave per year if the rest leave evenly over three more years. The band runs from 3% to 13.4% (13.4% = every remaining departure in one year). This is a derived figure, not an observed continuing-student rate.
+
+| Run | Hypothesis (source) | Change | Status-quo leave (95% CI) | Leave if current bill not covered / covered | P1 share preferring Model A, current-bill arm vs Model A arm | Same P1 in both arms |
+|---|---|---|---|---|---|---|
+| 4 (control) | none | retention check + P1 by arm | 20.0% (11.8–31.8) **fails** | 39% / 0% | 38% vs 15% (gap 0.23) | 43% |
+| f (earlier control) | none | none | 21.7% | 42% / 0% | 35% vs 18% | 47% |
+| 1 | Context inconsistency: profile money limits cannot cover the bill the student already pays; "never exceed" makes the model leave (Argyle conditioning context, forward continuity; instruction-following sycophancy) | the current bill counts as covered; limits apply beyond it | **0% (0–6)** | 0% / 0% | 32% vs 18% | 48% |
+| 2 | Frictionless exit: transfer is a pure price comparison ("credits assumed accepted"), so a hyper-rational respondent takes the cheaper school (Pew: less uncertainty; WEIRD/national priors) | transfer and stop-out describe their real frictions | 15.0% (8.1–26.1) | 29% / 0% | 33% vs 12% | 38% |
+| 3 | Information asymmetry / within-study contamination: only the rule in effect has a personal bill, so P1 anchors on it (prompt/order sensitivity, context contamination) | P1 shows the person's own bill under all three rules | 20.0% | 39% / 0% | **28% vs 33% (gap −0.05)** | **78%** |
+
+All 480 calls valid on the first try ($0.56); alphas stayed at 0.70–0.96 and reverse polarity held in every run.
+
+**What the checks show**
+
+- **H1 supported: it is the main cause of the attrition.** In every run nobody whose current bill is covered leaves; all exits come from the 31 of 60 profiles whose stated limits cannot cover what they already pay (58% of the main sample). With the bill counted as covered, status-quo exits fall from 20% to 0%. Model A exits also fall to 0%: the 17 students whose increase exceeds their room drop a course (47%) or add work, loans or savings. The main run's +2.7-point return gain was driven by HSB students escaping a shortfall under the current schedule; under H1 the return delta is 0, while the credits delta (−0.40) is unchanged.
+- **H2 partly supported, minor.** Friction lowers exits among students with a shortfall (39% → 29%), but the decisions agree with the control 90% of the time, inside run-to-run noise.
+- **H3 supported for the arm effect, but the fix overcorrects.** With all three bills shown, the arm gap disappears (−0.05, and 0.00 where the bill does not change) and the same person gives the same P1 in both arms 78% of the time (vs 43%). But P1 then picks the person's single cheapest rule 98% of the time (control 47%, chance 33%), so it becomes a bill comparison and no longer measures a structure preference.
+- **Run 4.** The retention check fails (20% vs a 4.7% target), and reporting P1 by arm exposes a 23-point gap. That gap also appears where the bill does not change (15 points), so by-arm reporting describes the problem but does not fix it.
+
 ## What is deliberately not here
 
 The research team runs the forward and backward continuity checks after the full run. So the pipeline has:
