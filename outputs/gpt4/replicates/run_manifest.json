@@ -1,9 +1,51 @@
 {
  "schema_version": "5.4.0",
  "run_tag": "replicates",
- "started_utc": "2026-12-15T02:17:24+00:00",
- "git_commit": "b1a6e45",
+ "created_utc": "2026-12-15T02:38:32+00:00",
+ "git_commit": "36d91b1",
  "config_sha256": "0177732e2e958d51",
+ "ledger": "data/billing/scenario_ledgers.jsonl",
+ "model_id": "gpt-6-luna",
+ "scenarios_selected": 400,
+ "scenarios_complete": 400,
+ "missing_scenario_ids": [],
+ "this_session": {
+  "ok": 400,
+  "failed": 0,
+  "skipped_tokens": 0,
+  "first_try_ok": 400,
+  "prompt_tokens": 1308586,
+  "completion_tokens": 714305,
+  "reasoning_tokens": 548351,
+  "calls": 400
+ },
+ "effective_call_params": {
+  "model": "gpt-6-luna",
+  "response_format": {
+   "type": "json_object"
+  },
+  "max_completion_tokens": 8000,
+  "reasoning_effort": "medium",
+  "seed": 43,
+  "temperature": "api_default_1 (configured 0.2/0.4 not sent: unsupported by model)"
+ },
+ "attitude_noise_applied": true,
+ "prompt_format": "card",
+ "run_kind": "replicate",
+ "variant": {
+  "anchors_file": null,
+  "rule_tag": false
+ },
+ "design_fingerprint": "3363d4d0f6d15eb3",
+ "served_models": [
+  "gpt-6-luna"
+ ],
+ "system_fingerprints": [
+  "None"
+ ],
+ "est_cost_usd_this_session": 0.488,
+ "pricing_note": "per-token prices from config.yaml (gpt-6-luna prices are unverified aggregator figures)",
+ "elapsed_sec_this_session": 1268.2,
  "config_snapshot": {
   "project": {
    "name": "usu_logan_tuition_redesign_v5_1",
@@ -149,33 +191,11 @@
    "atomic_writes": true
   }
  },
- "model_id": "gpt-6-luna",
- "effective_call_params": {
-  "model": "gpt-6-luna",
-  "response_format": {
-   "type": "json_object"
-  },
-  "max_completion_tokens": 8000,
-  "reasoning_effort": "medium",
-  "seed": 42,
-  "temperature": "api_default_1 (configured 0.2/0.4 not sent: unsupported by model)"
- },
- "attitude_noise_applied": true,
- "prompt_format": "card",
- "run_kind": "replicate",
- "variant": {
-  "anchors_file": null,
-  "rule_tag": false
- },
- "design_fingerprint": "3363d4d0f6d15eb3",
- "llm_seed": 43,
- "ledger": "/home/user/synthstudents/data/billing/scenario_ledgers.jsonl",
  "seeds": {
   "sample_seed": 42,
   "trait_seed": 42,
   "profile_seed": 123
  },
- "n_scenarios": 400,
  "ALL_Q_IDS": [
   "q_1",
   "q_2",
@@ -193,5 +213,5 @@
   "q_14",
   "q_15"
  ],
- "status": "running"
+ "status": "complete"
 }
