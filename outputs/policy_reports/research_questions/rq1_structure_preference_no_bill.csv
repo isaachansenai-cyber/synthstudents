@@ -1,0 +1,21 @@
+outcome,group_dim,group,n_persons,share,se
+"share preferring Model A (no bill, separate call)",ALL,ALL,1000,0.25,0.0115
+"share preferring Model A (no bill, separate call)",bill_change_bin,decrease $0-500,74,0.5878,0.0455
+"share preferring Model A (no bill, separate call)",bill_change_bin,decrease >$500,80,0.4813,0.0431
+"share preferring Model A (no bill, separate call)",bill_change_bin,increase $0-250,84,0.3393,0.0441
+"share preferring Model A (no bill, separate call)",bill_change_bin,increase $250-750,80,0.2313,0.0366
+"share preferring Model A (no bill, separate call)",bill_change_bin,increase >$750,215,0.1302,0.0191
+"share preferring Model A (no bill, separate call)",bill_change_bin,no change,467,0.1991,0.0155
+"share preferring Model A (no bill, separate call)",baseline_load,12,152,0.2533,0.028
+"share preferring Model A (no bill, separate call)",baseline_load,13-14,165,0.2182,0.0248
+"share preferring Model A (no bill, separate call)",baseline_load,15+,519,0.158,0.0132
+"share preferring Model A (no bill, separate call)",baseline_load,9-11 (part time),164,0.5701,0.0329
+"share preferring Model A (no bill, separate call)",college,CAS,432,0.14,0.0141
+"share preferring Model A (no bill, separate call)",college,EEJ,235,0.2809,0.0239
+"share preferring Model A (no bill, separate call)",college,ENGR,94,0.484,0.0437
+"share preferring Model A (no bill, separate call)",college,EXPL,80,0.1875,0.036
+"share preferring Model A (no bill, separate call)",college,HSB,122,0.4344,0.0354
+"share preferring Model A (no bill, separate call)",college,QCANR,37,0.2703,0.0631
+"share preferring Model A (no bill, separate call)",program_structure,double_major,68,0.1618,0.0339
+"share preferring Model A (no bill, separate call)",program_structure,major_only,674,0.2596,0.0141
+"share preferring Model A (no bill, separate call)",program_structure,major_plus_minor,258,0.2481,0.0232

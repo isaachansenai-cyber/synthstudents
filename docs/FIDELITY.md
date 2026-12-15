@@ -68,7 +68,48 @@ What these runs showed:
 **Full-run start check and check f (2026-12-14).** The start drift check (12 calls) failed micro gate 3: q_7 polarity +0.19 on 12 answers, because almost everyone disagreed with q_7 (mean about 2.2) and 4 of the 6 micro students are low-certainty yet rated q_2 at 4–5. Check f re-ran the 60 holdout profiles with the new q_7: q_7 polarity −0.58 (e: −0.24), certainty alpha 0.75 (e: 0.56), and moderate-certainty students now sit between low and high (2.70 / 3.83 / 4.57). The pre-agreed condition (q_7 negative and certainty alpha ≥ 0.60) was met, so the main run started with the micro gate overridden on that evidence (user decision). Debt alpha stays just above 0.95 (0.955).
 Settings carried into the full run: card format, original low-fairness anchor, softened high-fairness anchor, borrowing ceiling without the debt label, no P1 tag, item drift 10%.
 
-## Full run results (2026-12-14)
+## Full run results, revised pipeline (2026-12-15)
+
+Current vs Model A only; P1 with both bills in the prompt plus a separate no-bill call; transfer options priced at each
+student's own residency. 1,000 students + 6 archetypes, gpt-6-luna, seed 42.
+
+| Step | Result | Cost |
+|---|---|---|
+| Start drift check | 12/12; gate 3 (polarity on 12 answers) failed on q_10 +0.07, as in the previous run's checks | $0.01 |
+| Main paired run | 2,012/2,012 valid (2,011 first try) | $2.43 |
+| Replicates (seed 43) | 400/400 | $0.49 |
+| End drift check | 12/12, all gates pass; vs start: 10/12 same decision, 11/12 same P1, items within 1 point 94% | $0.01 |
+| No-bill P1 (seeds 42, 43) | 2,000/2,000 | $0.44 |
+
+Quality: verify 9/10 (all hard stops pass; the soft ceiling gate flags 1 answer). Reverse items all negative (q_10
+−0.46). Alphas 0.96 / 0.78 / 0.92 / 0.76 / 0.77; full vs demographic arm within 0.03. Bias audit 0 flags (max Cramér's V
+0.13). Replicate vs main: decision 82%, P1 90%, items within 1 point 97%.
+
+Headline (paired, n = 1,000 unless stated; Model A minus Current):
+
+| Outcome | Current | Model A | Change (95% CI) |
+|---|---|---|---|
+| Return rate | 78.9% | 82.8% | +3.9 points (1.7 to 6.2) |
+| Credits among returners (n = 742) | 13.17 | 12.74 | −0.43 (−0.52 to −0.34) |
+| Planning stress (construct) | | | +0.42 (0.38 to 0.46) |
+| Credit efficiency | | | +0.11 (0.08 to 0.14) |
+| Cost certainty | | | −0.05 (−0.08 to −0.02) |
+| q_10 "could plan without worrying what each class costs" | 2.86 | 1.91 | −0.94 |
+| q_15 "would weigh whether each class is worth what it costs" | 3.48 | 3.74 | +0.26 |
+| q_9 "would still take classes outside my requirements because they interest me" | 3.37 | 3.27 | −0.09 |
+| q_14 "would drop a minor or second major to save money" | 3.33 | 3.48 | +0.15 |
+| Status-quo leave rate (benchmark 4.7%, band 3–13.4%) | 21.1% | 17.2% | residents 10.5% → 5.2%; nonresidents 56% |
+
+P1: no bill, separate call: 25% prefer Model A (same answer across seeds 78%); part-time 57%, 15+ credits 16%;
+engineering 48% and business 43% (programs whose differentials are pooled), CAS 14%. P1 given bills: 36–39% prefer
+Model A, by arm gap +2.6 points (CI −0.1 to 5.3).
+
+Tuition (`outputs/policy_reports/tuition_breakdown/`): at the usual load the mean net bill rises $197 a semester (+3.4%;
+sticker +$703, +10.1%); +$394 for 15–18-credit students, −$59 for 9–11. Behavioral (credits chosen, leavers $0):
++$99 a semester net (+2.8%). Scaled to 15,166 students (upper bound): +$6.0M a year net at usual loads (3.8–8.1M),
++$3.0M behavioral (−2.7 to +8.7M).
+
+## Full run results (2026-12-14, superseded; archived in `outputs/gpt4/archive/main_run_20261214_prefix/`)
 
 Main run 2,012/2,012 (0 failures, 3 recovered retries), replicates 400/400, drift checks 12 + 12. About 2,436 calls, $2.93 at the configured prices.
 

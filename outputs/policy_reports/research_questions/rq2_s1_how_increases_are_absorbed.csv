@@ -1,7 +1,7 @@
 absorber,share_primary,share_secondary,n_returners_with_increase
-reduced_credit_attempt,0.4302,0.0,258
-additional_student_loans,0.2132,0.0078,258
-increased_work_hours,0.1589,0.1047,258
-family_contribution,0.1395,0.0116,258
-emergency_savings_depletion,0.0581,0.0,258
-none,0.0,0.876,258
+reduced_credit_attempt,0.4079,0.0,277
+additional_student_loans,0.213,0.0072,277
+increased_work_hours,0.1769,0.1191,277
+family_contribution,0.1372,0.0181,277
+emergency_savings_depletion,0.065,0.0,277
+none,0.0,0.8556,277
