@@ -1,0 +1,2 @@
+timestamp,synthetic_id,scenario_id,attempt,error_type,detail
+2026-12-15T00:43:02+00:00,S1_QCANR_0024,S1_QCANR_0024|Model_A_Per_Credit|original_letter,1,parse_error,"decision_block/secondary_absorber: 'emergency_savings_depletion' is not one of ['none', 'increased_work_hours', 'additional_student_loans', 'family_contribution', 'co_curricular_department_loss']"
