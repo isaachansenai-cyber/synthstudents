@@ -1,0 +1,11 @@
+{
+ "rows": 120,
+ "mode1": "complete",
+ "mode2": "skipped: data/benchmarks/research_benchmarks_frozen_v1.csv not present (Q7: no item-level benchmark distribution)"
+}
+            construct  cronbach_alpha  mean_within_construct_r
+        debt_aversion          0.9605                   0.8909
+certainty_sensitivity          0.8426                   0.6445
+ fairness_sensitivity          0.8921                   0.7344
+    credit_efficiency          0.7215                   0.4393
+      planning_stress          0.7135                   0.4421

@@ -1,0 +1,6 @@
+current_schedule_choice,"Logan, one course fewer","Logan, usual load",stop out,transfer,total
+"Logan, one course fewer",5,2,0,0,7
+"Logan, usual load",9,31,0,1,41
+stop out,0,0,2,0,2
+transfer,0,2,0,8,10
+total,14,35,2,9,60

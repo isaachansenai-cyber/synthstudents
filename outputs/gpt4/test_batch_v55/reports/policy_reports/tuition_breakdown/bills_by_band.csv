@@ -1,0 +1,20 @@
+view,plan,band,n_students,share_of_students,mean_net_bill_sem_usd,median_net_bill_sem_usd,mean_sticker_sem_usd,band_defined_by
+static,Current_Schedule,9-11,16,0.2667,6024.2,4075.61,6992.01,usual load
+static,Current_Schedule,12-14,11,0.1833,6299.38,4603.4,7997.49,usual load
+static,Current_Schedule,15-18,33,0.55,5476.56,4532.42,6532.64,usual load
+static,Model_A_Per_Credit,9-11,16,0.2667,5916.3,3919.59,6994.84,usual load
+static,Model_A_Per_Credit,12-14,11,0.1833,6558.84,4646.0,8562.83,usual load
+static,Model_A_Per_Credit,15-18,33,0.55,6006.37,5235.0,7464.55,usual load
+static,change_A_minus_Current,9-11,16,0.2667,-107.91,0.0,2.83,usual load (paired: same students under both plans)
+static,change_A_minus_Current,12-14,11,0.1833,259.45,239.55,565.33,usual load (paired: same students under both plans)
+static,change_A_minus_Current,15-18,33,0.55,529.81,0.0,931.91,usual load (paired: same students under both plans)
+behavioral,Current_Schedule,left USU (0),12,0.2,0.0,0.0,0.0,credits chosen under this plan
+behavioral,Current_Schedule,<9,1,0.0167,3284.26,3284.26,3284.26,credits chosen under this plan
+behavioral,Current_Schedule,9-11,13,0.2167,4374.7,3615.11,5565.85,credits chosen under this plan
+behavioral,Current_Schedule,12-14,12,0.2,4738.95,4581.41,5878.89,credits chosen under this plan
+behavioral,Current_Schedule,15-18,22,0.3667,4028.91,3941.39,5260.74,credits chosen under this plan
+behavioral,Model_A_Per_Credit,left USU (0),11,0.1833,0.0,0.0,0.0,credits chosen under this plan
+behavioral,Model_A_Per_Credit,<9,1,0.0167,3436.67,3436.67,3436.67,credits chosen under this plan
+behavioral,Model_A_Per_Credit,9-11,13,0.2167,4398.39,3470.38,6317.73,credits chosen under this plan
+behavioral,Model_A_Per_Credit,12-14,16,0.2667,4696.64,4541.86,5498.7,credits chosen under this plan
+behavioral,Model_A_Per_Credit,15-18,19,0.3167,4074.22,4532.42,5792.97,credits chosen under this plan

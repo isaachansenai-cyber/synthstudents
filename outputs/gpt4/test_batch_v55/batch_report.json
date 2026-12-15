@@ -1,0 +1,100 @@
+{
+ "calls": {
+  "decision_valid": 120,
+  "decision_first_try_share": 1.0,
+  "decision_cost_usd": 0.141
+ },
+ "retention_benchmark": {
+  "statusquo_leave_rate": 0.2,
+  "ci95": [
+   0.118,
+   0.318
+  ],
+  "target": 0.047,
+  "band": [
+   0.03,
+   0.134
+  ],
+  "within_band": false,
+  "by_residency": {
+   "Nonresident": "0.71 (n=14)",
+   "Resident": "0.02 (n=41)",
+   "WUE": "0.20 (n=5)"
+  },
+  "leave_if_current_bill_uncovered": "0.40 (n=30)",
+  "leave_if_current_bill_covered": "0.00 (n=30)",
+  "leaver_reasons_current": {
+   "competitor_net_price_or_commute_advantage": 10,
+   "tuition_increase_breached_budget": 2
+  }
+ },
+ "policy_effects": {
+  "return_rate_current": 0.8,
+  "return_rate_model_a": 0.817,
+  "return_delta_A_minus_current": 0.017,
+  "credits_delta_among_returners_both": -0.45,
+  "n_returners_both": 47,
+  "same_decision_both_arms": 0.767
+ },
+ "attitudes": {
+  "alpha_debt_aversion": 0.96,
+  "alpha_certainty_sensitivity": 0.843,
+  "alpha_fairness_sensitivity": 0.892,
+  "alpha_credit_efficiency": 0.721,
+  "alpha_planning_stress": 0.713,
+  "positive_item_mean": 3.46,
+  "reverse_polarity": {
+   "q_10": -0.3,
+   "q_6": -0.88,
+   "q_7": -0.74,
+   "q_8": -0.81,
+   "q_9": -0.7
+  }
+ },
+ "P1_given_bills": {
+  "share_A_current_arm": 0.3,
+  "share_A_modelA_arm": 0.433,
+  "arm_gap_A": -0.133,
+  "same_answer_both_arms": 0.833,
+  "kappa_across_arms": 0.648,
+  "picks_cheaper_plan_when_bills_differ": "1.00 (n=37 people x 2 arms; chance 0.50)",
+  "share_A_when_A_cheaper": 1.0,
+  "share_A_when_A_dearer": 0.0,
+  "share_A_when_same_bill": 0.565,
+  "n_A_cheaper_tie_dearer": [
+   9,
+   23,
+   28
+  ],
+  "same_bill_only__share_A_current_arm": 0.391,
+  "same_bill_only__share_A_modelA_arm": 0.739,
+  "same_bill_only__same_answer_both_arms": 0.565
+ },
+ "P1_no_bill": {
+  "calls_valid": 120,
+  "cost_usd": 0.0263,
+  "share_A": 0.358,
+  "same_answer_across_seeds": 0.783,
+  "kappa_across_seeds": 0.532,
+  "picks_cheaper_plan_when_bills_differ": "0.73 (bills never shown; chance 0.50)",
+  "agreement_with_given_bills_P1_seed42_vs_current_arm": 0.7,
+  "agreement_with_given_bills_P1_seed42_vs_modelA_arm": 0.7
+ },
+ "P1_by_load_band": {
+  "12-14": {
+   "n": 11,
+   "share_A_given_bills": 0.182,
+   "share_A_no_bill": 0.318
+  },
+  "15+": {
+   "n": 33,
+   "share_A_given_bills": 0.303,
+   "share_A_no_bill": 0.152
+  },
+  "<12": {
+   "n": 16,
+   "share_A_given_bills": 0.625,
+   "share_A_no_bill": 0.812
+  }
+ }
+}

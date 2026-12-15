@@ -1,0 +1,8 @@
+{
+ "tested_pairs": 0,
+ "skipped_pairs": 320,
+ "flag_threshold_v": 0.15,
+ "flagged": 0,
+ "max_v": null,
+ "aci": "skipped: requires Mode 2 benchmarks (data/benchmarks/research_benchmarks_frozen_v1.csv)"
+}

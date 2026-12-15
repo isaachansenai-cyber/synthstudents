@@ -1,0 +1,127 @@
+{
+ "n_profiles": {
+  "S1": 60
+ },
+ "bill_change_distribution": {
+  "S1": {
+   "no change": 23,
+   "increase >$750": 16,
+   "increase $250-750": 7,
+   "decrease >$500": 6,
+   "increase $0-250": 5,
+   "decrease $0-500": 3
+  }
+ },
+ "RQ1_constructs_ALL": {
+  "debt_aversion": {
+   "group_dim": "ALL",
+   "group": "ALL",
+   "n_pairs": 60,
+   "current_schedule": 3.6611,
+   "model_a": 3.6944,
+   "delta": 0.0333,
+   "se": 0.0409,
+   "ci95_low": -0.0469,
+   "ci95_high": 0.1136
+  },
+  "certainty_sensitivity": {
+   "group_dim": "ALL",
+   "group": "ALL",
+   "n_pairs": 60,
+   "current_schedule": 3.6611,
+   "model_a": 3.5611,
+   "delta": -0.1,
+   "se": 0.0584,
+   "ci95_low": -0.2144,
+   "ci95_high": 0.0144
+  },
+  "fairness_sensitivity": {
+   "group_dim": "ALL",
+   "group": "ALL",
+   "n_pairs": 60,
+   "current_schedule": 3.1278,
+   "model_a": 3.1444,
+   "delta": 0.0167,
+   "se": 0.0491,
+   "ci95_low": -0.0796,
+   "ci95_high": 0.1129
+  },
+  "credit_efficiency": {
+   "group_dim": "ALL",
+   "group": "ALL",
+   "n_pairs": 60,
+   "current_schedule": 2.8611,
+   "model_a": 3.0278,
+   "delta": 0.1667,
+   "se": 0.075,
+   "ci95_low": 0.0198,
+   "ci95_high": 0.3136
+  },
+  "planning_stress": {
+   "group_dim": "ALL",
+   "group": "ALL",
+   "n_pairs": 60,
+   "current_schedule": 3.4556,
+   "model_a": 3.8889,
+   "delta": 0.4333,
+   "se": 0.079,
+   "ci95_low": 0.2786,
+   "ci95_high": 0.5881
+  }
+ },
+ "RQ1_preference_given_bills_ALL": {
+  "share preferring Model A (given your bills)": {
+   "group_dim": "ALL",
+   "group": "ALL",
+   "n_pairs": 60,
+   "current_schedule": 0.3,
+   "model_a": 0.4333,
+   "delta": 0.1333,
+   "se": 0.0502,
+   "ci95_low": 0.0349,
+   "ci95_high": 0.2318
+  },
+  "share preferring Current (given your bills)": {
+   "group_dim": "ALL",
+   "group": "ALL",
+   "n_pairs": 60,
+   "current_schedule": 0.7,
+   "model_a": 0.5667,
+   "delta": -0.1333,
+   "se": 0.0502,
+   "ci95_low": -0.2318,
+   "ci95_high": -0.0349
+  }
+ },
+ "RQ1_preference_no_bill": {
+  "share_preferring_model_a": 0.3583,
+  "n_persons": 60,
+  "draws": [
+   42,
+   43
+  ],
+  "same_answer_across_draws": 0.7833
+ },
+ "RQ2_return_rate": {
+  "group_dim": "ALL",
+  "group": "ALL",
+  "n_pairs": 60,
+  "current_schedule": 0.8,
+  "model_a": 0.8167,
+  "delta": 0.0167,
+  "se": 0.029,
+  "ci95_low": -0.0402,
+  "ci95_high": 0.0736
+ },
+ "RQ2_credits_among_returners": {
+  "group_dim": "ALL",
+  "group": "ALL",
+  "n_pairs": 47,
+  "current_schedule": 13.2766,
+  "model_a": 12.8298,
+  "delta": -0.4468,
+  "se": 0.2036,
+  "ci95_low": -0.8459,
+  "ci95_high": -0.0478
+ }
+}

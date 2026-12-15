@@ -153,7 +153,9 @@ class Competitors:
         self.c = c
         self.avail = read_csv_safe(frozen("program_availability"))
 
-    def tuition_fees_sem(self, inst, credits, upper=False):
+    def tuition_fees_sem(self, inst, credits, upper=False, residency="Resident"):
+        if residency != "Resident":
+            return self.nonresident_sem(inst, residency, upper)
         c = self.c[(self.c.institution_id == inst) & (self.c.residency == "Resident")]
         if inst == "U_of_U":
             cr = 15.0 if credits >= 15 else 12.0
@@ -169,6 +171,23 @@ class Competitors:
             fe = q[q.component == "fees"].amount_usd.iloc[0]
             return float(tu + fe)
         return float(q.groupby("component").amount_usd.first().sum())
+
+    def nonresident_sem(self, inst, residency, upper=False):
+        """Out-of-state students stay out-of-state at any Utah public school. T4 prices: UVU semester tuition + fees
+        (12-18 plateau); Weber and U of U annual tuition-and-fees lines (Weber: under / over 60 credits completed).
+        WUE students get the school's WUE line where T4 has one (U of U), otherwise the nonresident price."""
+        c = self.c[self.c.institution_id == inst]
+        for res in ([residency, "Nonresident"] if residency == "WUE" else ["Nonresident"]):
+            q = c[c.residency == res]
+            if q.empty:
+                continue
+            if (q.period == "sem").any():
+                q = q[(q.period == "sem") & (q.credits == 12.0)]
+                return float(q.groupby("component").amount_usd.first().sum())
+            if inst == "Weber_State" and len(q) > 1:
+                q = q[q.applies_condition.str.startswith("60+") if upper else q.applies_condition.str.startswith("under 60")]
+            return float(q.amount_usd.iloc[0]) / 2.0
+        raise KeyError(f"no {residency} price for {inst}")
 
     def available(self, inst, college):
         fam = COLLEGE_FAMILY.get(college)
@@ -230,7 +249,8 @@ def s1_options(p, bill):
     for inst in TRANSFER_INSTITUTIONS:
         if not COMP.available(inst, ac["primary_college"]):
             continue
-        tf = money(COMP.tuition_fees_sem(inst, base, upper=bool(ac.get("completed_credits_over_60"))))
+        res = fin["billed_residency"] if B.get("transfer_price_by_residency") else "Resident"
+        tf = money(COMP.tuition_fees_sem(inst, base, upper=bool(ac.get("completed_credits_over_60")), residency=res))
         hs = money(COMP.away_housing(inst) / 2)
         cand = {"option_id": f"XFER_{inst}", "logan": False, "credits": 0, "institution": INSTITUTION_NAMES[inst],
                 "transfer_credits_load": 15 if base >= 15 else 12, "tuition_fees_sem_usd": tf, "grants_sem_usd": 0.0,

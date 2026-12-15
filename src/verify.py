@@ -72,7 +72,8 @@ def main():
 
     # 9: billing drift — decisions vs ledger, and ledger vs a fresh deterministic recomputation (stale-ledger guard)
     drift = (df.effective_delta_usd_confirmed - df.ledger_delta_usd).abs() >= 0.01
-    profiles = {p["synthetic_id"]: p for p in read_jsonl(PROFILES / "profiles.jsonl")}
+    prof_path = Path(args.ledger).parent / "profiles.jsonl" if args.ledger else PROFILES / "profiles.jsonl"
+    profiles = {p["synthetic_id"]: p for p in read_jsonl(prof_path)}
     stale = []
     for sc in df.scenario_id:
         sid, model, fmt = sc.split("|")

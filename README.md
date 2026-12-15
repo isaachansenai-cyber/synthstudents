@@ -90,10 +90,10 @@ done
 ./venv/bin/python src/format_bakeoff.py       # pre-registered selection rule -> bakeoff_report.json
 ```
 
-Full-run sequence: about 2,436 calls and $3.00 on gpt-6-luna (about 3.2k input and 1.8k output tokens per call,
-reasoning included, at unverified aggregator prices of $0.10/$0.50 per million), roughly 2.5–3 hours with 4 workers:
-the main paired run is 2,012 calls (about $2.45, 2–2.25 hours), the replicates 400 (about $0.50, 25–30 minutes) and
-the two drift checks 12 each. If a step is stopped part-way, re-run the same command: it resumes where it left off.
+Full-run sequence: about 4,450 calls and $3.40 on gpt-6-luna (decision calls about 3.3k input and 1.8k output tokens,
+reasoning included, at unverified aggregator prices of $0.10/$0.50 per million), roughly 3–3.5 hours with 4 workers:
+the main paired run is 2,012 calls (about $2.45, 2–2.25 hours), the replicates 400 (about $0.50, 25–30 minutes), the
+two drift checks 12 each, and the no-bill P1 call 2,012 (1,006 people × seeds 42 and 43; about $0.40, 25–40 minutes). If a step is stopped part-way, re-run the same command: it resumes where it left off.
 Each run folder records a design fingerprint, and `generate.py` refuses to resume into a folder whose answers came
 from a different prompt or config version (`--allow-mixed-resume` overrides).
 
@@ -102,6 +102,7 @@ from a different prompt or config version (`--allow-mixed-resume` overrides).
 ./venv/bin/python src/generate.py             # crash-safe: re-run the same command to resume
 ./venv/bin/python src/generate.py --replicates             # 400 calls, seed 43 -> outputs/gpt4/replicates/
 ./venv/bin/python src/generate.py --drift-sentinel end     # 12 calls
+./venv/bin/python src/p1_separate.py --seeds 42,43          # 2,012 calls (~$0.40): P1 with no bill -> outputs/gpt4/p1_separate/
 ./venv/bin/python src/fidelity_export.py      # -> outputs/fidelity/ (continuity-ready file + diagnostics)
 ```
 
@@ -120,7 +121,8 @@ Phase 3: verification, psychometrics, leakage audit and policy reports.
 ./venv/bin/python src/merge_master.py
 ./venv/bin/python src/regression.py           # skipped unless Mode 2 benchmarks exist
 ./venv/bin/python src/aggregate_policy.py
-./venv/bin/python src/research_questions.py     # RQ1-RQ2 tables -> outputs/policy_reports/research_questions/
+./venv/bin/python src/research_questions.py     # RQ1-RQ2 tables, both P1 measures -> outputs/policy_reports/research_questions/
+./venv/bin/python src/tuition_breakdown.py      # credit histograms, bills by band x plan, total change -> outputs/policy_reports/tuition_breakdown/
 ./venv/bin/python src/export_workbook.py        # raw responses + prompts -> outputs/gpt4/full_run_workbook.xlsx
 ```
 

@@ -26,6 +26,9 @@ billing:
   housing_usu_logan_yr: 9746         # G2; equals CDS 2025-26 G5 food & housing (on campus) $9,746
   minus_one_course_credits: 3
   pay_floor_credits: 9               # RENEW_01
+  transfer_price_by_residency: false # false = main-run behavior: transfer options priced at Utah RESIDENT rates for everyone.
+                                     # true = nonresident students see each school's nonresident price (T4; WUE students the
+                                     # school's WUE price where T4 has one, else nonresident). Found 2026-12-14; awaiting user decision
   pell:                              # G23 (scenario_assumed): federal Pell estimate; FSA GEN-26-01 (2026-01-30)
     enabled: true
     max_award_2026_27: 7395
@@ -68,7 +71,7 @@ fidelity:                          # v5.4 design (Argyle et al. 2023; pitfall au
   drift_sentinels: true            # the 12 micro calls re-run at the start and end of the full run
   holdout_n_per_college: 10        # format bake-off profiles (60), drawn with holdout seeds, never in the main sample
   holdout_seed_offset: 1000
-  test_batch_seed_offset: 2000     # second fresh 60-profile batch (2026-12-14, after the Model B removal); IDs S1_<COL>_T###
+  test_batch_seed_offset: 2000     # second fresh 60-profile batch (2026-12-14, after the Model B removal); ids S1_<COL>_H101-H110, data/holdout_b/
 tuition_breakdown:                 # src/tuition_breakdown.py (end-of-run report; user request 2026-12-14)
   credit_bands: [[9, 11], [12, 14], [15, 18]]
   scale_population: 15166          # CDS 2025-26 B1: continuing degree-seeking undergraduates, full-time 12,615 + part-time 2,551

@@ -1,0 +1,71 @@
+outcome,group_dim,group,n_pairs,current_schedule,model_a,delta,se,ci95_low,ci95_high
+debt_aversion,ALL,ALL,60,3.6611,3.6944,0.0333,0.0409,-0.0469,0.1136
+debt_aversion,bill_change_bin,decrease $0-500,3,2.8889,3.0,0.1111,0.1111,-0.1067,0.3289
+debt_aversion,bill_change_bin,decrease >$500,6,2.7778,3.0556,0.2778,0.1338,0.0155,0.54
+debt_aversion,bill_change_bin,increase $0-250,5,4.1333,4.2,0.0667,0.0667,-0.064,0.1973
+debt_aversion,bill_change_bin,increase $250-750,7,2.2381,2.3333,0.0952,0.2147,-0.3256,0.5161
+debt_aversion,bill_change_bin,increase >$750,16,4.0833,4.0625,-0.0208,0.0936,-0.2044,0.1627
+debt_aversion,bill_change_bin,no change,23,4.029,4.0,-0.029,0.0358,-0.0991,0.0411
+debt_aversion,program_structure,double_major,4,4.4167,4.3333,-0.0833,0.0833,-0.2467,0.08
+debt_aversion,program_structure,major_only,37,3.6757,3.6937,0.018,0.0591,-0.0978,0.1339
+debt_aversion,program_structure,major_plus_minor,19,3.4737,3.5614,0.0877,0.0561,-0.0222,0.1977
+debt_aversion,baseline_load,12,5,3.8,4.0,0.2,0.1333,-0.0613,0.4613
+debt_aversion,baseline_load,13-14,6,3.6111,3.8333,0.2222,0.1111,0.0044,0.44
+debt_aversion,baseline_load,15+,33,3.8586,3.8586,-0.0,0.058,-0.1137,0.1137
+debt_aversion,baseline_load,9-11 (part time),16,3.2292,3.2083,-0.0208,0.0712,-0.1603,0.1186
+certainty_sensitivity,ALL,ALL,60,3.6611,3.5611,-0.1,0.0584,-0.2144,0.0144
+certainty_sensitivity,bill_change_bin,decrease $0-500,3,2.8889,3.2222,0.3333,0.1925,-0.0439,0.7105
+certainty_sensitivity,bill_change_bin,decrease >$500,6,3.5,3.3889,-0.1111,0.2049,-0.5127,0.2905
+certainty_sensitivity,bill_change_bin,increase $0-250,5,3.3333,3.4667,0.1333,0.1333,-0.128,0.3947
+certainty_sensitivity,bill_change_bin,increase $250-750,7,3.4286,3.0476,-0.381,0.1983,-0.7695,0.0076
+certainty_sensitivity,bill_change_bin,increase >$750,16,3.8542,3.8333,-0.0208,0.0985,-0.2138,0.1721
+certainty_sensitivity,bill_change_bin,no change,23,3.8116,3.6377,-0.1739,0.0957,-0.3616,0.0137
+certainty_sensitivity,program_structure,double_major,4,4.5833,4.1667,-0.4167,0.2097,-0.8277,-0.0056
+certainty_sensitivity,program_structure,major_only,37,3.5135,3.4144,-0.0991,0.0729,-0.242,0.0438
+certainty_sensitivity,program_structure,major_plus_minor,19,3.7544,3.7193,-0.0351,0.1078,-0.2464,0.1763
+certainty_sensitivity,baseline_load,12,5,2.6667,2.9333,0.2667,0.1247,0.0222,0.5111
+certainty_sensitivity,baseline_load,13-14,6,4.1111,4.1667,0.0556,0.1024,-0.1452,0.2563
+certainty_sensitivity,baseline_load,15+,33,3.8081,3.6263,-0.1818,0.0782,-0.3352,-0.0285
+certainty_sensitivity,baseline_load,9-11 (part time),16,3.5,3.3958,-0.1042,0.1281,-0.3552,0.1469
+fairness_sensitivity,ALL,ALL,60,3.1278,3.1444,0.0167,0.0491,-0.0796,0.1129
+fairness_sensitivity,bill_change_bin,decrease $0-500,3,2.0,2.2222,0.2222,0.2222,-0.2133,0.6578
+fairness_sensitivity,bill_change_bin,decrease >$500,6,3.2222,3.3889,0.1667,0.1667,-0.16,0.4933
+fairness_sensitivity,bill_change_bin,increase $0-250,5,3.1333,3.0,-0.1333,0.17,-0.4665,0.1998
+fairness_sensitivity,bill_change_bin,increase $250-750,7,3.4762,3.2857,-0.1905,0.1905,-0.5638,0.1829
+fairness_sensitivity,bill_change_bin,increase >$750,16,2.8333,2.7708,-0.0625,0.0818,-0.2227,0.0977
+fairness_sensitivity,bill_change_bin,no change,23,3.3478,3.4493,0.1014,0.0739,-0.0434,0.2463
+fairness_sensitivity,program_structure,double_major,4,3.0,3.25,0.25,0.1596,-0.0628,0.5628
+fairness_sensitivity,program_structure,major_only,37,3.3243,3.3063,-0.018,0.0695,-0.1542,0.1182
+fairness_sensitivity,program_structure,major_plus_minor,19,2.7719,2.807,0.0351,0.0669,-0.0961,0.1663
+fairness_sensitivity,baseline_load,12,5,2.9333,3.0,0.0667,0.2867,-0.4954,0.6287
+fairness_sensitivity,baseline_load,13-14,6,3.4444,3.3333,-0.1111,0.1405,-0.3866,0.1644
+fairness_sensitivity,baseline_load,15+,33,2.9495,3.0,0.0505,0.0618,-0.0705,0.1715
+fairness_sensitivity,baseline_load,9-11 (part time),16,3.4375,3.4167,-0.0208,0.0936,-0.2044,0.1627
+credit_efficiency,ALL,ALL,60,2.8611,3.0278,0.1667,0.075,0.0198,0.3136
+credit_efficiency,bill_change_bin,decrease $0-500,3,2.3333,2.3333,0.0,0.1925,-0.3772,0.3772
+credit_efficiency,bill_change_bin,decrease >$500,6,2.8333,2.6111,-0.2222,0.2049,-0.6238,0.1793
+credit_efficiency,bill_change_bin,increase $0-250,5,2.8,2.9333,0.1333,0.1333,-0.128,0.3947
+credit_efficiency,bill_change_bin,increase $250-750,7,2.7143,3.0952,0.381,0.2459,-0.101,0.8629
+credit_efficiency,bill_change_bin,increase >$750,16,3.1875,3.625,0.4375,0.1893,0.0664,0.8086
+credit_efficiency,bill_change_bin,no change,23,2.7681,2.8116,0.0435,0.0897,-0.1323,0.2192
+credit_efficiency,program_structure,double_major,4,2.8333,2.6667,-0.1667,0.1667,-0.4933,0.16
+credit_efficiency,program_structure,major_only,37,2.973,3.0991,0.1261,0.0712,-0.0133,0.2656
+credit_efficiency,program_structure,major_plus_minor,19,2.6491,2.9649,0.3158,0.1864,-0.0496,0.6811
+credit_efficiency,baseline_load,12,5,2.7333,2.9333,0.2,0.1333,-0.0613,0.4613
+credit_efficiency,baseline_load,13-14,6,3.3889,3.5,0.1111,0.2222,-0.3244,0.5467
+credit_efficiency,baseline_load,15+,33,2.8586,3.0505,0.1919,0.1152,-0.0338,0.4177
+credit_efficiency,baseline_load,9-11 (part time),16,2.7083,2.8333,0.125,0.1287,-0.1272,0.3772
+planning_stress,ALL,ALL,60,3.4556,3.8889,0.4333,0.079,0.2786,0.5881
+planning_stress,bill_change_bin,decrease $0-500,3,3.6667,3.7778,0.1111,0.294,-0.4651,0.6873
+planning_stress,bill_change_bin,decrease >$500,6,3.3333,3.5,0.1667,0.2396,-0.3029,0.6363
+planning_stress,bill_change_bin,increase $0-250,5,3.8667,3.9333,0.0667,0.0667,-0.064,0.1973
+planning_stress,bill_change_bin,increase $250-750,7,3.3333,3.9048,0.5714,0.1198,0.3365,0.8063
+planning_stress,bill_change_bin,increase >$750,16,3.6042,4.1667,0.5625,0.1767,0.2162,0.9088
+planning_stress,bill_change_bin,no change,23,3.3043,3.7971,0.4928,0.1388,0.2207,0.7648
+planning_stress,program_structure,double_major,4,3.4167,3.8333,0.4167,0.3696,-0.3077,1.141
+planning_stress,program_structure,major_only,37,3.5586,3.8739,0.3153,0.073,0.1722,0.4584
+planning_stress,program_structure,major_plus_minor,19,3.2632,3.9298,0.6667,0.1856,0.3029,1.0304
+planning_stress,baseline_load,12,5,3.0667,3.5333,0.4667,0.2494,-0.0222,0.9556
+planning_stress,baseline_load,13-14,6,4.1111,4.3889,0.2778,0.2003,-0.1148,0.6704
+planning_stress,baseline_load,15+,33,3.2121,3.8384,0.6263,0.1194,0.3922,0.8603
+planning_stress,baseline_load,9-11 (part time),16,3.8333,3.9167,0.0833,0.0714,-0.0565,0.2232

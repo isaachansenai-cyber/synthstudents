@@ -142,3 +142,20 @@ def test_prompt_builder_refuses_other_samples():
     r["sample_id"] = "sample2_utah_admit_senior"
     with pytest.raises(ValueError):
         build_messages(r)
+
+
+def test_transfer_price_by_residency_switch():
+    """Default (main-run behavior): every student sees the Utah resident transfer price. With the switch on, an
+    out-of-state student sees each school's T4 nonresident price (WUE: the school's WUE line where one exists)."""
+    import billing_engine as be
+    assert not be.B.get("transfer_price_by_residency")
+    c = be.COMP
+    assert c.tuition_fees_sem("Weber_State", 15) == c.tuition_fees_sem("Weber_State", 15, residency="Resident")
+    assert c.tuition_fees_sem("UVU", 12, residency="Nonresident") == 9454.00 + 334.55
+    assert c.tuition_fees_sem("Weber_State", 15, upper=False, residency="Nonresident") == 16756 / 2
+    assert c.tuition_fees_sem("Weber_State", 15, upper=True, residency="Nonresident") == 17156 / 2
+    assert c.tuition_fees_sem("U_of_U", 15, residency="Nonresident") == 32932 / 2
+    assert c.tuition_fees_sem("U_of_U", 15, residency="WUE") == 15720 / 2
+    assert c.tuition_fees_sem("UVU", 15, residency="WUE") == c.tuition_fees_sem("UVU", 15, residency="Nonresident")
+    for inst in ("U_of_U", "UVU", "Weber_State"):
+        assert c.tuition_fees_sem(inst, 15, residency="Nonresident") > c.tuition_fees_sem(inst, 15)
