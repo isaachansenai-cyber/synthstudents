@@ -123,6 +123,7 @@ Phase 3: verification, psychometrics, leakage audit and policy reports.
 ./venv/bin/python src/aggregate_policy.py
 ./venv/bin/python src/research_questions.py     # RQ1-RQ2 tables, both P1 measures -> outputs/policy_reports/research_questions/
 ./venv/bin/python src/tuition_breakdown.py      # credit histograms, bills by band x plan, total change -> outputs/policy_reports/tuition_breakdown/
+./venv/bin/python src/university_rollup.py      # one-year totals scaled to 15,166 continuing UG (revenue, SCH, sections, FTE) -> outputs/policy_reports/university_rollup/
 ./venv/bin/python src/export_workbook.py        # raw responses + prompts -> outputs/gpt4/full_run_workbook.xlsx
 ```
 
