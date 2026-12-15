@@ -32,8 +32,8 @@ sycophancy, prompt/order sensitivity and drift, within-study contamination). It 
 | Item wording aligned with both arms | q14 and q15 no longer compare against an unstated baseline, which did not exist under the Current schedule. q_7 now asks about a bill that goes up or down between semesters, because the moderate certainty anchor nearly restated the old wording (check e). | `research_question_bank.csv` |
 | Borrowing as a dollar ceiling | The persona shows only "most you will borrow: $X/yr"; the debt_tolerance label is hidden because it restated the debt trait as a rule (checks b–d). The ceiling is still enforced by the validator. | `prompt_builder.persona_*`, `models.validate_response` |
 | Resume guard | Every run folder records a design fingerprint (templates, frozen items and anchors, ledger, config, format, noise, seed). `generate.py` refuses to resume into a folder whose answers came from a different fingerprint. | `generate.design_fingerprint`, `generate.check_resume` |
-| Replicate draws | 200 main-sample profiles (100 per arm, balanced across colleges) × 2 rules are re-run with `seed` 43 and otherwise identical prompts. Agreement with the main run measures sampling noise. | `generate.py --replicates`, `fidelity_metrics.agreement` |
-| Drift control | Logs `system_fingerprint` and the served model for every call. Re-runs the 12 micro calls at the start and end of the full run. Processes profiles in a seeded random order, keeping each person's two rules adjacent. | `generate.py --drift-sentinel start|end` |
+| Replicate draws | 200 main-sample profiles (100 per arm, balanced across colleges) × 2 rules are re-run with `seed` 43 and otherwise identical prompts. Agreement with the main run measures sampling noise. | `generate.py` (replicate mode), `fidelity_metrics.agreement` |
+| Drift control | Logs `system_fingerprint` and the served model for every call. Re-runs the 12 micro calls at the start and end of the full run. Processes profiles in a seeded random order, keeping each person's two rules adjacent. | `generate.py` (drift-sentinel mode, start and end) |
 | Holdout for tuning | The format bake-off uses 60 holdout profiles (`S1_<college>_H001…`) drawn with offset seeds, never the main sample. The 6 micro profiles that tuned earlier prompts are flagged `tuning_set`. | `holdout.py`, `fidelity.tuning_set_ids` |
 | Retry flag | Answers that needed validator feedback carry `retried = true` for sensitivity analysis. | `responses_raw.jsonl`, `continuity_ready.csv` |
 
@@ -110,7 +110,7 @@ sticker +$703, +10.1%); +$394 for 15–18-credit students, −$59 for 9–11. Be
 +$99 a semester net (+2.8%). Scaled to 15,166 students (upper bound): +$6.0M a year net at usual loads (3.8–8.1M),
 +$3.0M behavioral (−2.7 to +8.7M).
 
-University rollup (`outputs/policy_reports/university_rollup/`, `ASSUMPTIONS.md` §4d): post-stratified to college ×
+University rollup (`src/university_rollup.py`, `ASSUMPTIONS.md` §4d; the rollup's output tables are not committed): post-stratified to college ×
 residency, with leave rates recalibrated to the 4.7% benchmark. Per year:
 
 | View | Net revenue change (95% CI) |
@@ -163,7 +163,7 @@ Main run 2,012/2,012 (0 failures, 3 recovered retries), replicates 400/400, drif
 
 ## Hypothesis checks after the full run (2026-12-14)
 
-Three hypotheses for the two full-run problems (status-quo attrition, P1 depending on the rule shown), each drawn from a failure mode in the foundational notes. Each run used the same 60 holdout profiles under both rules (120 calls) and changed one thing (`generate.py --hypothesis …`). Run 4 used the unchanged prompt and adds the retention check and P1-by-arm reporting; it is also the control. Check f (same prompt, earlier) gives the run-to-run noise: decisions agree 87%, P1 69%. Script: `scripts/checks/compare_hypothesis_checks.py`; table: `outputs/gpt4/hypothesis_checks/comparison.csv`.
+Three hypotheses for the two full-run problems (status-quo attrition, P1 depending on the rule shown), each drawn from a failure mode in the foundational notes. Each run used the same 60 holdout profiles under both rules (120 calls) and changed one thing (one `generate.py` hypothesis switch). Run 4 used the unchanged prompt and adds the retention check and P1-by-arm reporting; it is also the control. Check f (same prompt, earlier) gives the run-to-run noise: decisions agree 87%, P1 69%. Script: `scripts/checks/compare_hypothesis_checks.py`; table: `outputs/gpt4/hypothesis_checks/comparison.csv`.
 
 **Retention target (new).** CDS 2025-26: first-year retention 68.1% (B22) and six-year graduation 59% (2019 cohort). Students still enrolled after year 1 graduate at USU about 87% of the time (0.59 / 0.681), so about 4.7% of continuing students leave per year if the rest leave evenly over three more years. The band runs from 3% to 13.4% (13.4% = every remaining departure in one year). This is a derived figure, not an observed continuing-student rate.
 
@@ -273,7 +273,7 @@ The format bake-off also does **not** choose on trait-to-answer correlation (bac
 
 ## Exports for the continuity analyses
 
-`./venv/bin/python src/fidelity_export.py` writes `outputs/fidelity/`:
+`src/fidelity_export.py` writes `outputs/fidelity/`:
 
 - `continuity_ready.csv`: one row per answer from the main run, replicates and drift checks. It holds:
   - every profile attribute, trait levels and z-scores, and the audit demographics;

@@ -16,7 +16,8 @@ The two research questions:
 - **RQ2.** How might it affect their enrollment: whether they return and how many credits they take?
 
 Tables are in `outputs/policy_reports/` (`sample1_headline_deltas.csv`, `research_questions/`,
-`calibration_audit_summary.csv`, `tuition_breakdown/`, `university_rollup/`).
+`calibration_audit_summary.csv`, `tuition_breakdown/`). The university-scale totals are summarized in §5;
+the rollup's output tables are not committed.
 
 ---
 
@@ -277,9 +278,9 @@ Read this as:
 
 1. Recompute the return-rate change for residents only. Explain why residents drive the gain although nonresidents
    leave far more often.
-2. Use `university_rollup.py` (inputs in `outputs/policy_reports/university_rollup/inputs.csv`). Change the
-   recalibration target from 4.7% to 13.4% (the top of the band) and see whether the sign of the behavioral revenue
-   change flips.
+2. The rollup recalibrates status-quo leaving to 4.7%; its assumptions are in
+   `ASSUMPTIONS.md` §4d. Explain why the behavioral revenue change depends on this
+   target, and which way a target at the top of the band (13.4%) would push it.
 3. Compare P1 "given your bills" with the no-bill measure for the 467 students whose bill does not change. Which
    measure moves with the rule shown?
 4. Using `outputs/fidelity/run_agreement.csv` and the replicate files, estimate how much of the +3.9-point return

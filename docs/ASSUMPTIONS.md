@@ -4,7 +4,7 @@ This file records what the pipeline assumes where published data ran out. Each e
 `config.yaml` and the reports cite (`G18`, `Q6`, `D2` and so on), so you can trace any choice back here.
 
 It replaces the earlier `RESEARCH_OUTSTANDING.md`, which was the research request list used while building the
-pipeline. That file is still in git history (`git log --all -- RESEARCH_OUTSTANDING.md`). Every individual decision
+pipeline. That file is still in git history. Every individual decision
 the data-preparation and billing steps take is also logged with its ID in `data/billing/billing_audit_log.csv`.
 
 **Scope.** The pipeline now simulates continuing USU Logan undergraduates only (Sample 1, 1,000 students plus the
@@ -142,8 +142,8 @@ See [`FIDELITY.md`](FIDELITY.md) for the full design and how to read the results
 | F11 | Borrowing in the prompt | Dollar ceiling only; the debt_tolerance label is no longer shown and system rule 2 enforces the ceiling ("never plan to borrow more than the most you will borrow per year; a $0 ceiling means no new loans"). The toggle stays in the data and the analysis | decision (user, 2026-12-14) |
 | F12 | P1 "rule in effect" tag | Removed (holdout variant c: the tag did not drive the prefer-the-other-rule pattern) | decision (user, 2026-12-14) |
 | F13 | q_7 (cost certainty, reverse) | Reworded from "comfortable registering for classes without knowing exactly what my bill would be" to "would not mind if my bill went up or down somewhat from one semester to another". In holdout check e the moderate certainty anchor ("go ahead and enroll before every number is final") nearly answered the old item, so moderate students agreed more than low students and certainty alpha was 0.56. The new wording passes the overlap guard. Holdout check f: q_7 polarity −0.58, certainty alpha 0.75. The Run 2 start micro gate failed on q_7 polarity with 12 answers (+0.19); the main run went ahead on the check f evidence. In Run 3 the start gate failed on q_10 (+0.07, 12 answers) and the end gate passed; full-run polarity is negative for every reverse item in both runs | decision (user, 2026-12-14) |
-| F14 | Hypothesis checks after the full run | H1 (current bill counted as covered) removes the status-quo attrition (20% → 0%); H2 (exit friction) has a small effect; H3 (all three bills in P1) removes the arm effect but makes P1 a cheapest-bill choice (98%). Retention target: 4.7% status-quo leave (band 3–13.4%), derived from CDS B22 and six-year graduation. Variants are opt-in (`--hypothesis`); the production prompt is unchanged pending a decision | evidence (holdout checks, 2026-12-14) |
-| F15 | Budget consistency (h1) in production | Adopted briefly on 2026-12-14, then **reverted** the same day: the decision prompt stays as in the main run (+2.7-point return effect), and the level of leaving is reported against the retention benchmark (F18) instead. h1 remains an opt-in variant (`--hypothesis h1_budget`) | decision (user, 2026-12-14) |
+| F14 | Hypothesis checks after the full run | H1 (current bill counted as covered) removes the status-quo attrition (20% → 0%); H2 (exit friction) has a small effect; H3 (all three bills in P1) removes the arm effect but makes P1 a cheapest-bill choice (98%). Retention target: 4.7% status-quo leave (band 3–13.4%), derived from CDS B22 and six-year graduation. Variants are opt-in switches in `generate.py`; the production prompt is unchanged pending a decision | evidence (holdout checks, 2026-12-14) |
+| F15 | Budget consistency (h1) in production | Adopted briefly on 2026-12-14, then **reverted** the same day: the decision prompt stays as in the main run (+2.7-point return effect), and the level of leaving is reported against the retention benchmark (F18) instead. h1 remains an opt-in variant (`h1_budget`) | decision (user, 2026-12-14) |
 | F16 | P1 measured twice | (1) In the bill prompt, each arrangement lists the person's own net bill at the usual load under both plans (identical in both arms), so P1 reads as "preference given your bills". (2) A separate call with the persona and the two descriptions only, no bill (`src/p1_separate.py`, seeds 42 and 43), the "structure preference". Holdout evidence: bills in P1 removed the arm effect (h3); the separate call had no arm effect and was stable for per-credit vs not (kappa 0.71) | decision (user, 2026-12-14) |
 | F17 | Plans studied | Current Schedule vs Model A only, the two plans USU has published. Model B (pooled plateau) had no public USU source and was removed from prompts, design, schemas, config and analysis; the raw T1 rows are kept and dropped in `data_prep` | decision (user, 2026-12-14) |
 | F18 | Retention benchmark | Status-quo leave target 4.7% (band 3–13.4%): even yearly attrition after year 1 that reproduces CDS 2025-26 B22 first-year retention (68.1%) and the 59% six-year graduation rate; the upper bound puts all that attrition in one year. Reported in the calibration audit as a soft benchmark, not a gate; decisions are not tuned to it | decision (user, 2026-12-14) |
@@ -153,8 +153,8 @@ See [`FIDELITY.md`](FIDELITY.md) for the full design and how to read the results
 
 ## 4d. University-scale rollup (U), `src/university_rollup.py`
 
-Added 2026-12-15 after Run 3 (user choices in brackets). Every input, with its source or ASSUMED label, is also written
-to `outputs/policy_reports/university_rollup/inputs.csv`.
+Added 2026-12-15 after Run 3 (user choices in brackets). Every input, with its source or ASSUMED label, is listed below and in the `INPUTS` table of
+`src/university_rollup.py` (the rollup's output tables are not committed).
 
 | ID | Item | As built | Status |
 |---|---|---|---|

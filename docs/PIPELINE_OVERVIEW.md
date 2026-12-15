@@ -2,7 +2,7 @@
 
 This document covers the pipeline end to end: what goes in, what each stage does, and where results are written.
 The pipeline simulates **continuing USU Logan undergraduates only** (Sample 1); the spec's high-school senior sample
-has been removed throughout. The commands are in `README.md`. Assumptions and gap defaults (G1–G24, decisions D/Q, inputs R) are in
+has been removed throughout. Scope, design and research questions are summarized in `README.md`. Assumptions and gap defaults (G1–G24, decisions D/Q, inputs R) are in
 `docs/ASSUMPTIONS.md`. All settings are in `config.yaml`. Every full run, the changes between runs and the open issues
 are in `docs/RUN_HISTORY.md`. This page describes the pipeline as of Run 3 (2026-12-15).
 
@@ -50,7 +50,7 @@ are in `docs/RUN_HISTORY.md`. This page describes the pipeline as of Run 3 (2026
          alternative for the student's program.
    4. Validates every file contract, applies the approved corrections (logged to
       `data/billing/billing_audit_log.csv`) and freezes 12 artifacts as `data/profiles/*_frozen_v1.csv`. Frozen files
-      can only be overwritten with `--force`.
+      are never silently overwritten.
 
 2. **Constructs a database of profiles** (`src/generate_traits.py`, `src/build_profiles.py`, with seeds 42/42/123)
    1. Latent traits for every profile
@@ -104,8 +104,8 @@ are in `docs/RUN_HISTORY.md`. This page describes the pipeline as of Run 3 (2026
          - differentials (Current only)
       2. The signed **effective delta** (Model A minus Current at baseline load) is the figure the model must copy
          back exactly.
-      3. The A1–A6 oracle check must reproduce every hand-computed bill with zero mismatches. The input-schema gate
-         is `--validate-schema`.
+      3. The A1–A6 oracle check must reproduce every hand-computed bill with zero mismatches. Every ledger is also
+         checked against the input schema.
    2. Calculates the alternatives for comparison
       1. Each student gets one transfer alternative: the cheapest of the University of Utah, UVU and Weber State
          that fully offers the student's program (a "partial" offering such as a minor does not count), at full
@@ -145,17 +145,18 @@ are in `docs/RUN_HISTORY.md`. This page describes the pipeline as of Run 3 (2026
       2. A failed answer is re-asked with the validator's feedback, up to 3 attempts. Network errors retry with
          exponential backoff.
    5. Runs 4 concurrent workers. A token guard warns above 3,500 estimated prompt tokens and skips above 4,500.
-   6. Full-run stages, in order (commands in `README.md`):
-      1. `--drift-sentinel start`: the 12 micro calls, which also serve as the micro gate.
+   6. Full-run stages, in order:
+      1. Start drift check: the 12 micro calls, which also serve as the micro gate.
       2. The main paired run: 2,012 calls in a seeded random order, with each person's two rules adjacent.
-      3. `--replicates`: 200 profiles × 2 rules re-run with seed 43.
-      4. `--drift-sentinel end`: the same 12 calls again.
-      5. `src/p1_separate.py --seeds 42,43`: P1 asked with the persona and the two plan descriptions only, no bill.
+      3. Replicates: 200 profiles × 2 rules re-run with seed 43.
+      4. End drift check: the same 12 calls again.
+      5. Separate P1 call (`src/p1_separate.py`, seeds 42 and 43): P1 asked with the persona and the two plan
+         descriptions only, no bill.
 
       Each run folder stores a design fingerprint (templates, frozen items and anchors, ledger, config, format,
-      noise, seed). `generate.py` refuses to resume into a folder written under a different fingerprint unless given
-      `--allow-mixed-resume`.
-   7. Gate before the full run: `--micro` runs 6 trait-balanced paired profiles (12 calls), one from each college.
+      noise, seed). A run cannot be resumed into a folder whose answers were written under a different fingerprint,
+      so one results folder never mixes prompt or config versions.
+   7. Gate before the full run: the micro test runs 6 trait-balanced paired profiles (12 calls), one from each college.
       It must pass 6 gates:
       - scale bounds
       - positive-item mean ≤ 3.80
@@ -212,8 +213,8 @@ are in `docs/RUN_HISTORY.md`. This page describes the pipeline as of Run 3 (2026
       - seeds, item IDs and the parameters actually sent
       - completion counts, missing scenarios, token usage and estimated cost
    4. Errors are logged automatically to `gpt4_errors.csv`, one row per event: `api_error`, `parse_error`,
-      `billing_or_toggle_violation`, token-guard warnings or skips, and final failures. Re-running the same command
-      resumes only the incomplete scenarios.
+      `billing_or_toggle_violation`, token-guard warnings or skips, and final failures. An interrupted run resumes only
+      the incomplete scenarios.
    5. Tables are rebuilt from the raw stream at the end of each run:
       - `gpt4_full_responses.csv`: (rows, K+4) with synthetic_id, scenario_id, model, reasoning and q_1..q_15
       - `decisions/gpt4_full_decisions.csv`: decisions linked 1:1 to the responses
@@ -262,8 +263,8 @@ are in `docs/RUN_HISTORY.md`. This page describes the pipeline as of Run 3 (2026
       - behavioral: the load each student chose, and $0 for leavers.
 
       Totals are the unweighted sample scaled to 15,166.
-   8. `university_rollup.py` → `outputs/policy_reports/university_rollup/`: one-year totals for the 15,166 CDS
-      continuing undergraduates (USU-wide, so an upper bound for Logan).
+   8. `university_rollup.py`: one-year totals for the 15,166 CDS continuing undergraduates (USU-wide, so an upper
+      bound for Logan). Its output tables are not committed; the Run 3 totals are in `FIDELITY.md` and the results guide.
       - Weighting: post-stratified to college × residency cells.
       - Leave recalibration: one common log-odds shift brings the weighted status-quo leave rate to the 4.7%
         benchmark. Raw totals are kept alongside.
