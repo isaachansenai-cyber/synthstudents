@@ -1,0 +1,56 @@
+{
+ "n_students": 1000,
+ "period": "per semester unless stated; per year = 2 semesters",
+ "bill_definition": "net = tuition + mandatory fees + program differential - institutional gift aid - hold-harmless credit (Pell not subtracted); sticker = charges before any aid",
+ "scaled_population": 15166,
+ "scale_note": "USU-wide (all campuses), so an upper bound for Logan; the sample follows the CDS residency mix (70% resident, C1) and is unweighted",
+ "static_net": {
+  "mean_current_sem_usd": 5763.98,
+  "mean_model_a_sem_usd": 5960.61,
+  "mean_change_sem_usd": 196.63,
+  "mean_change_year_usd": 393.26,
+  "pct_change": 3.41,
+  "sample_total_change_sem_usd": 196631.81,
+  "scaled_change_year_usd": 5964236.0,
+  "scaled_change_year_ci95_low_usd": 3840576.0,
+  "scaled_change_year_ci95_high_usd": 8087896.0
+ },
+ "static_sticker": {
+  "mean_current_sem_usd": 6978.36,
+  "mean_model_a_sem_usd": 7681.46,
+  "mean_change_sem_usd": 703.11,
+  "mean_change_year_usd": 1406.21,
+  "pct_change": 10.08,
+  "sample_total_change_sem_usd": 703105.76,
+  "scaled_change_year_usd": 21326604.0,
+  "scaled_change_year_ci95_low_usd": 18743564.0,
+  "scaled_change_year_ci95_high_usd": 23909644.0
+ },
+ "behavioral_net": {
+  "mean_current_sem_usd": 3523.47,
+  "mean_model_a_sem_usd": 3622.82,
+  "mean_change_sem_usd": 99.36,
+  "mean_change_year_usd": 198.72,
+  "pct_change": 2.82,
+  "sample_total_change_sem_usd": 99357.81,
+  "scaled_change_year_usd": 3013721.0,
+  "scaled_change_year_ci95_low_usd": -2666673.0,
+  "scaled_change_year_ci95_high_usd": 8694115.0
+ },
+ "behavioral_sticker": {
+  "mean_current_sem_usd": 4599.69,
+  "mean_model_a_sem_usd": 5095.99,
+  "mean_change_sem_usd": 496.29,
+  "mean_change_year_usd": 992.59,
+  "pct_change": 10.79,
+  "sample_total_change_sem_usd": 496293.36,
+  "scaled_change_year_usd": 15053570.0,
+  "scaled_change_year_ci95_low_usd": 8467231.0,
+  "scaled_change_year_ci95_high_usd": 21639910.0
+ },
+ "figures": [
+  "fig1_usual_load_histogram.png",
+  "fig2_chosen_credits_by_plan.png",
+  "fig3_average_bill_by_band.png"
+ ]
+}

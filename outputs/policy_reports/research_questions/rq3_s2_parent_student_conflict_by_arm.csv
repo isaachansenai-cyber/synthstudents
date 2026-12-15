@@ -1,5 +1,0 @@
-group_dim,group,policy_model,parent_student_conflict_occurred,share,n
-ALL,ALL,Current_Schedule,False,0.9,1000
-ALL,ALL,Current_Schedule,True,0.1,1000
-ALL,ALL,Model_A_Per_Credit,False,0.912,1000
-ALL,ALL,Model_A_Per_Credit,True,0.088,1000

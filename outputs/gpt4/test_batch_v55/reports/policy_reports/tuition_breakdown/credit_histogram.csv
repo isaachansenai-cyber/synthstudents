@@ -1,0 +1,13 @@
+credits,usual_load,chosen_current,chosen_model_a,note
+0,0,12,11,0 = left USU Logan (transfer or stop-out); usual load is never 0
+8,0,1,1,
+9,5,6,5,
+10,4,3,2,
+11,7,4,6,
+12,5,7,12,
+13,3,2,1,
+14,3,3,3,
+15,23,14,12,
+16,4,2,4,
+17,4,4,2,
+18,2,2,1,

@@ -1,0 +1,2 @@
+timestamp,synthetic_id,scenario_id,attempt,error_type,detail
+2026-12-14T17:54:30+00:00,S1_CAS_H006,S1_CAS_H006|Current_Schedule|original_letter,1,billing_or_toggle_violation,dropped_one_course_or_15to12 must be false

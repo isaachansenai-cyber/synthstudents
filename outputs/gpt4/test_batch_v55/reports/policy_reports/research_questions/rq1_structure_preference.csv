@@ -1,0 +1,23 @@
+outcome,group_dim,group,n_pairs,current_schedule,model_a,delta,se,ci95_low,ci95_high
+share preferring Model A (given your bills),ALL,ALL,60,0.3,0.4333,0.1333,0.0502,0.0349,0.2318
+share preferring Model A (given your bills),bill_change_bin,decrease $0-500,3,1.0,1.0,0.0,0.0,0.0,0.0
+share preferring Model A (given your bills),bill_change_bin,decrease >$500,6,1.0,1.0,0.0,0.0,0.0,0.0
+share preferring Model A (given your bills),bill_change_bin,increase $0-250,5,0.0,0.0,0.0,0.0,0.0,0.0
+share preferring Model A (given your bills),bill_change_bin,increase $250-750,7,0.0,0.0,0.0,0.0,0.0,0.0
+share preferring Model A (given your bills),bill_change_bin,increase >$750,16,0.0,0.0,0.0,0.0,0.0,0.0
+share preferring Model A (given your bills),bill_change_bin,no change,23,0.3913,0.7391,0.3478,0.1194,0.1137,0.5819
+share preferring Model A (given your bills),baseline_load,12,5,0.4,0.4,0.0,0.0,0.0,0.0
+share preferring Model A (given your bills),baseline_load,13-14,6,0.0,0.0,0.0,0.0,0.0,0.0
+share preferring Model A (given your bills),baseline_load,15+,33,0.2121,0.3939,0.1818,0.0809,0.0233,0.3404
+share preferring Model A (given your bills),baseline_load,9-11 (part time),16,0.5625,0.6875,0.125,0.0854,-0.0424,0.2924
+share preferring Current (given your bills),ALL,ALL,60,0.7,0.5667,-0.1333,0.0502,-0.2318,-0.0349
+share preferring Current (given your bills),bill_change_bin,decrease $0-500,3,0.0,0.0,0.0,0.0,0.0,0.0
+share preferring Current (given your bills),bill_change_bin,decrease >$500,6,0.0,0.0,0.0,0.0,0.0,0.0
+share preferring Current (given your bills),bill_change_bin,increase $0-250,5,1.0,1.0,0.0,0.0,0.0,0.0
+share preferring Current (given your bills),bill_change_bin,increase $250-750,7,1.0,1.0,0.0,0.0,0.0,0.0
+share preferring Current (given your bills),bill_change_bin,increase >$750,16,1.0,1.0,0.0,0.0,0.0,0.0
+share preferring Current (given your bills),bill_change_bin,no change,23,0.6087,0.2609,-0.3478,0.1194,-0.5819,-0.1137
+share preferring Current (given your bills),baseline_load,12,5,0.6,0.6,0.0,0.0,0.0,0.0
+share preferring Current (given your bills),baseline_load,13-14,6,1.0,1.0,0.0,0.0,0.0,0.0
+share preferring Current (given your bills),baseline_load,15+,33,0.7879,0.6061,-0.1818,0.0809,-0.3404,-0.0233
+share preferring Current (given your bills),baseline_load,9-11 (part time),16,0.4375,0.3125,-0.125,0.0854,-0.2924,0.0424

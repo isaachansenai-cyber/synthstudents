@@ -1,0 +1,87 @@
+{
+ "H1_return_rate_delta": {
+  "metric": "H1_return_rate",
+  "group_dim": "ALL",
+  "group": "ALL",
+  "n_pairs": 60,
+  "current_schedule": 0.8,
+  "model_a": 0.8167,
+  "delta": 0.0167,
+  "se": 0.029,
+  "ci95_low": -0.0402,
+  "ci95_high": 0.0736
+ },
+ "H2_credits_delta_among_returners": {
+  "metric": "H2_credits_among_returners",
+  "group_dim": "ALL",
+  "group": "ALL",
+  "n_pairs": 47,
+  "current_schedule": 13.2766,
+  "model_a": 12.8298,
+  "delta": -0.4468,
+  "se": 0.2036,
+  "ci95_low": -0.8459,
+  "ci95_high": -0.0478
+ },
+ "weighting": {
+  "status": "suppressed",
+  "files": [],
+  "disclosure": "No ODA college headcounts in data/weights_optional/. Campus-wide weighted totals are suppressed; results are unweighted (colleges sampled in proportion to CDS 2025-26 enrollment, not weighted to ODA headcounts)."
+ },
+ "calibration": [
+  {
+   "target_id": "HS_ATTEMPT_GT12_REG",
+   "observed": 0.1277,
+   "within_tolerance": false,
+   "status": "pass_fail"
+  },
+  {
+   "target_id": "HS_ATTEMPT_GT12_RAW",
+   "observed": 0.1277,
+   "within_tolerance": false,
+   "status": "pass_fail"
+  },
+  {
+   "target_id": "HS_ATTEMPT_15P_RAW",
+   "observed": 0.1064,
+   "within_tolerance": true,
+   "status": "pass_fail"
+  },
+  {
+   "target_id": "HS_EARNED_NULL",
+   "observed": 0.4468,
+   "within_tolerance": true,
+   "status": "pass_fail"
+  },
+  {
+   "target_id": "DIAG_15_TO_12_DROP_RATE",
+   "observed": 0.1481,
+   "within_tolerance": NaN,
+   "status": "diagnostic_only"
+  },
+  {
+   "target_id": "CDS_NEED_GRANT_SHARE_ALL_FT",
+   "observed": 0.3667,
+   "within_tolerance": true,
+   "status": "calibrated_by_construction"
+  },
+  {
+   "target_id": "STATUS_QUO_LEAVE_RATE",
+   "observed": 0.2,
+   "within_tolerance": false,
+   "status": "soft_benchmark"
+  },
+  {
+   "target_id": "FORMAT_CLARITY_NO_LIFT",
+   "observed": NaN,
+   "within_tolerance": NaN,
+   "status": "not_run"
+  },
+  {
+   "target_id": "WEIGHTING_GUARDRAIL",
+   "observed": NaN,
+   "within_tolerance": NaN,
+   "status": "suppressed"
+  }
+ ]
+}

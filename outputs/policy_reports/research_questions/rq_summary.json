@@ -1,149 +1,127 @@
 {
  "n_profiles": {
-  "S1": 900,
-  "S2": 1000
+  "S1": 1000
  },
  "bill_change_distribution": {
   "S1": {
-   "decrease $0-500": 49,
-   "decrease >$500": 104,
-   "increase $0-250": 64,
-   "increase $250-750": 96,
-   "increase >$750": 180,
-   "no change": 407
-  },
-  "S2": {
-   "decrease $0-500": 0,
-   "decrease >$500": 0,
-   "increase $0-250": 0,
-   "increase $250-750": 63,
-   "increase >$750": 937,
-   "no change": 0
+   "no change": 467,
+   "increase >$750": 215,
+   "increase $0-250": 84,
+   "decrease >$500": 80,
+   "increase $250-750": 80,
+   "decrease $0-500": 74
   }
  },
  "RQ1_constructs_ALL": {
   "debt_aversion": {
    "group_dim": "ALL",
    "group": "ALL",
-   "n_pairs": 1900,
-   "current_schedule": 3.1786,
-   "model_a": 3.1814,
-   "delta": 0.0028,
-   "se": 0.0066,
-   "ci95_low": -0.0101,
-   "ci95_high": 0.0158
+   "n_pairs": 1000,
+   "current_schedule": 3.707,
+   "model_a": 3.7337,
+   "delta": 0.0267,
+   "se": 0.01,
+   "ci95_low": 0.007,
+   "ci95_high": 0.0464
   },
   "certainty_sensitivity": {
    "group_dim": "ALL",
    "group": "ALL",
-   "n_pairs": 1900,
-   "current_schedule": 3.1812,
-   "model_a": 3.1786,
-   "delta": -0.0026,
-   "se": 0.0056,
-   "ci95_low": -0.0136,
-   "ci95_high": 0.0084
-  },
-  "program_fit_priority": {
-   "group_dim": "ALL",
-   "group": "ALL",
-   "n_pairs": 1900,
-   "current_schedule": 3.5026,
-   "model_a": 3.5002,
-   "delta": -0.0025,
-   "se": 0.0055,
-   "ci95_low": -0.0133,
-   "ci95_high": 0.0083
+   "n_pairs": 1000,
+   "current_schedule": 3.673,
+   "model_a": 3.6243,
+   "delta": -0.0487,
+   "se": 0.0137,
+   "ci95_low": -0.0756,
+   "ci95_high": -0.0217
   },
   "fairness_sensitivity": {
    "group_dim": "ALL",
    "group": "ALL",
-   "n_pairs": 1900,
-   "current_schedule": 3.5582,
-   "model_a": 3.5425,
-   "delta": -0.0158,
-   "se": 0.0057,
-   "ci95_low": -0.0269,
-   "ci95_high": -0.0047
+   "n_pairs": 1000,
+   "current_schedule": 3.315,
+   "model_a": 3.3167,
+   "delta": 0.0017,
+   "se": 0.0128,
+   "ci95_low": -0.0235,
+   "ci95_high": 0.0268
   },
-  "usu_affinity": {
+  "credit_efficiency": {
    "group_dim": "ALL",
    "group": "ALL",
-   "n_pairs": 1900,
-   "current_schedule": 3.5991,
-   "model_a": 3.5968,
-   "delta": -0.0023,
-   "se": 0.0065,
-   "ci95_low": -0.0151,
-   "ci95_high": 0.0106
+   "n_pairs": 1000,
+   "current_schedule": 2.9733,
+   "model_a": 3.0857,
+   "delta": 0.1123,
+   "se": 0.0142,
+   "ci95_low": 0.0845,
+   "ci95_high": 0.1402
+  },
+  "planning_stress": {
+   "group_dim": "ALL",
+   "group": "ALL",
+   "n_pairs": 1000,
+   "current_schedule": 3.3957,
+   "model_a": 3.8163,
+   "delta": 0.4207,
+   "se": 0.0191,
+   "ci95_low": 0.3833,
+   "ci95_high": 0.4581
   }
  },
- "RQ1_preference_ALL": {
-  "share preferring Model A": {
+ "RQ1_preference_given_bills_ALL": {
+  "share preferring Model A (given your bills)": {
    "group_dim": "ALL",
    "group": "ALL",
-   "n_pairs": 1900,
-   "current_schedule": 0.2816,
-   "model_a": 0.0932,
-   "delta": -0.1884,
-   "se": 0.0129,
-   "ci95_low": -0.2136,
-   "ci95_high": -0.1632
+   "n_pairs": 1000,
+   "current_schedule": 0.36,
+   "model_a": 0.386,
+   "delta": 0.026,
+   "se": 0.0136,
+   "ci95_low": -0.0007,
+   "ci95_high": 0.0527
   },
-  "share preferring Current": {
+  "share preferring Current (given your bills)": {
    "group_dim": "ALL",
    "group": "ALL",
-   "n_pairs": 1900,
-   "current_schedule": 0.47,
-   "model_a": 0.3405,
-   "delta": -0.1295,
-   "se": 0.0113,
-   "ci95_low": -0.1516,
-   "ci95_high": -0.1073
+   "n_pairs": 1000,
+   "current_schedule": 0.64,
+   "model_a": 0.614,
+   "delta": -0.026,
+   "se": 0.0136,
+   "ci95_low": -0.0527,
+   "ci95_high": 0.0007
   }
+ },
+ "RQ1_preference_no_bill": {
+  "share_preferring_model_a": 0.25,
+  "n_persons": 1000,
+  "draws": [
+   42,
+   43
+  ],
+  "same_answer_across_draws": 0.778
  },
  "RQ2_return_rate": {
   "group_dim": "ALL",
   "group": "ALL",
-  "n_pairs": 900,
-  "current_schedule": 0.6867,
-  "model_a": 0.7556,
-  "delta": 0.0689,
-  "se": 0.0121,
-  "ci95_low": 0.0452,
-  "ci95_high": 0.0925
+  "n_pairs": 1000,
+  "current_schedule": 0.789,
+  "model_a": 0.828,
+  "delta": 0.039,
+  "se": 0.0115,
+  "ci95_low": 0.0165,
+  "ci95_high": 0.0615
  },
  "RQ2_credits_among_returners": {
   "group_dim": "ALL",
   "group": "ALL",
-  "n_pairs": 588,
-  "current_schedule": 14.2143,
-  "model_a": 13.8214,
-  "delta": -0.3929,
-  "se": 0.0513,
-  "ci95_low": -0.4934,
-  "ci95_high": -0.2923
- },
- "RQ3_logan_share": {
-  "group_dim": "ALL",
-  "group": "ALL",
-  "n_pairs": 1000,
-  "current_schedule": 0.446,
-  "model_a": 0.431,
-  "delta": -0.015,
-  "se": 0.0102,
-  "ci95_low": -0.0351,
-  "ci95_high": 0.0051
- },
- "RQ3_competitor_share": {
-  "group_dim": "ALL",
-  "group": "ALL",
-  "n_pairs": 1000,
-  "current_schedule": 0.485,
-  "model_a": 0.488,
-  "delta": 0.003,
-  "se": 0.0103,
-  "ci95_low": -0.0171,
-  "ci95_high": 0.0231
+  "n_pairs": 742,
+  "current_schedule": 13.1712,
+  "model_a": 12.7385,
+  "delta": -0.4326,
+  "se": 0.0457,
+  "ci95_low": -0.5222,
+  "ci95_high": -0.343
  }
 }

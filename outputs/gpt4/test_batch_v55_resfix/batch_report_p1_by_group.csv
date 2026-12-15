@@ -1,0 +1,16 @@
+dim,level,n,share_A_given_bills,share_A_no_bill
+load_band,12-14,11,0.182,0.318
+load_band,15+,33,0.348,0.152
+load_band,<12,16,0.656,0.812
+residency,Nonresident,14,0.214,0.429
+residency,Resident,41,0.463,0.329
+residency,WUE,5,0.4,0.4
+cheaper,Current_Schedule,28,0.018,0.232
+cheaper,Model_A_Per_Credit,9,1.0,0.611
+cheaper,tie,23,0.63,0.413
+college,CAS,10,0.45,0.4
+college,EEJ,10,0.4,0.3
+college,ENGR,10,0.45,0.55
+college,EXPL,10,0.15,0.05
+college,HSB,10,0.75,0.45
+college,QCANR,10,0.2,0.4

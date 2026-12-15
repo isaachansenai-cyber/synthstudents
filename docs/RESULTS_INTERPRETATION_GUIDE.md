@@ -1,423 +1,287 @@
-# Interpreting the Full-Run Results: A Mentoring Guide to RQ1–RQ3
+# Interpreting the Full-Run Results: A Guide to RQ1–RQ2 (Run 3)
 
-This guide uses the real numbers from the full paired run of 2026-12-06:
+This guide uses the real numbers from **Run 3** (2026-12-15), the current full run:
+- 1,000 continuing USU Logan undergraduates (Sample 1) under the Current Schedule and Model A: 2,012 paired scenarios
+  with archetypes A1–A6, which are excluded from every table;
+- gpt-6-luna, seed 42;
+- 200 profiles re-run with seed 43 (replicates);
+- P1 asked twice: in the bill prompt, and in a separate no-bill call with seeds 42 and 43.
 
-- 3,812 scenarios, 1,906 profiles × 2 tuition rules, gpt-6-luna
-- 900 continuing undergraduates (Sample 1, "S1") and 1,000 admitted Utah seniors (Sample 2, "S2"). The six archetypes are excluded from every table.
+Earlier runs and what changed between them are in [`RUN_HISTORY.md`](RUN_HISTORY.md). An earlier version of this guide
+covered Run 1, the retired two-sample run; it is in git history.
 
-It is written as a walkthrough. Each section shows how to read a table before saying what it means. Every figure here comes from a file in the repo, so you can check it and redo the reasoning yourself.
+The two research questions:
+- **RQ1.** How might the policy change affect attitudes among current undergraduates? This covers the five attitude
+  constructs and the preferred tuition structure (P1).
+- **RQ2.** How might it affect their enrollment: whether they return and how many credits they take?
 
-| What | Where |
-|---|---|
-| Research-question tables | `outputs/policy_reports/research_questions/` (headline numbers in `rq_summary.json`) |
-| Headline policy tables and calibration | `outputs/policy_reports/` |
-| Verification report | `outputs/gpt4/verified/verify_report_full.json` |
-| Reliability and bias audit | `outputs/metrics/`, `outputs/bias_audit/` |
-| Per-person answers (with rationales) | `outputs/gpt4/decisions/gpt4_full_decisions.csv`, `outputs/gpt4/gpt4_full_responses.csv` |
-| Every raw answer and the exact prompt behind it, in Excel | `outputs/gpt4/full_run_workbook.xlsx` |
-| Regenerate the RQ tables | `./venv/bin/python src/research_questions.py` |
+Tables are in `outputs/policy_reports/` (`sample1_headline_deltas.csv`, `research_questions/`,
+`calibration_audit_summary.csv`, `tuition_breakdown/`). The university-scale totals are summarized in §5;
+the rollup's output tables are not committed.
 
 ---
 
-## 1. Six reading skills to learn before looking at any result
+## 1. Six reading skills to use before looking at any result
 
 ### 1.1 A paired delta is a within-person comparison
-
-Every synthetic person was run twice: once with their Current Schedule bill and once with their Model A bill. These were kept fixed across the two runs:
-
-- traits
-- household finances
-- aid
-- answering style
-- competitor prices
-
-So for any outcome, the **delta = Model A value − Current value, averaged over people**. Because each person is compared with themselves, differences between people cancel out. What remains is the effect of the tuition rule plus the model's own randomness (see 1.3).
-
-Every row in the `rq*_paired_deltas.csv` files has these columns:
-
-| Column | Meaning |
-|---|---|
-| `n_pairs` | people in the group |
-| `current_schedule`, `model_a` | the group's average under each rule |
-| `delta` | the average within-person difference |
-| `se` | standard error of the delta (sd of the person-level differences ÷ √n) |
-| `ci95_low`, `ci95_high` | delta ± 1.96 × se |
-
-For a yes/no outcome such as "returns to Logan", the averages are shares, so the delta is in **percentage points (pp)**. For example, 0.0689 means +6.9 pp.
+Every student answers under both rules with the same profile, household, traits, answering style, item order and
+transfer option. "Model A − Current" is the change for the *same* person, which removes most between-person noise. A
+paired delta is not a comparison between two groups of students.
 
 ### 1.2 Read the confidence interval before the delta
+The return-rate change is +3.9 points with a 95% CI of 1.7 to 6.2. "Model A raises return" is supported; "by about
+4 points" is the point estimate, and anything from about 2 to 6 points fits the data. When a CI crosses zero, say
+"no detectable change", not "no change".
 
-Treat a result as a real difference only if its 95% CI excludes zero. If the CI straddles zero, say "no detectable change". Do not say "a small decrease": the data are consistent with no change, or with a change in either direction.
+### 1.3 The model's own randomness sets a floor
+The same model answering the same prompt with a different seed changes:
+- its decision 18% of the time (replicate agreement 0.818);
+- the return status 11.5% of the time.
 
-**Exercise.** Find the RQ3 headline row: Logan share delta −0.015, CI −0.035 to +0.005. Before reading on, decide what you can claim.
-*(Answer: no detectable change in whether seniors choose Logan. A drop of up to 3.5 pp or a rise of up to 0.5 pp would both be consistent with these data.)*
-
-### 1.3 The model's randomness, and gross versus net flows
-
-gpt-6-luna only runs at temperature 1, so the same prompt can get different answers. The two identical no-noise calibration runs (`outputs/gpt4/noise_calibration/`, 80 scenarios) measured how much answers change with nothing changed:
-
-| Outcome | Agreement between two identical runs |
-|---|---|
-| Enrolls at Logan or not | 97.5% |
-| Exact option chosen | 87.5% |
-| Preferred tuition structure (P1) | 67.5% |
-
-This randomness is already inside the standard errors: it adds variance to each person's difference, which widens the CI. It matters most when reading **transition tables** (current choice in rows, Model A choice in columns):
-
-- **Gross flows** (each off-diagonal cell) include randomness. Even with no policy change, roughly 1 in 8 people would land in a different cell.
-- **Net flows** are what the policy did: people moving A→B minus people moving B→A. Randomness moves people in both directions and largely cancels; a policy pushes mostly one way.
+These flips go both ways and roughly cancel in averages. Individual records flip often; group means are much more
+stable. A difference between two runs is only meaningful if it is larger than this noise or runs in one direction.
+Between Run 2 and Run 3, nonresident flips went 106 to return vs 14 to leave, so that difference is real.
 
 ### 1.4 Trust the differences more than the levels
-
-Absolute levels, such as "68.7% of continuing students return under the Current Schedule", depend on assumed inputs. These include household ability to pay, borrowing limits, and the scenario-assumed competitor prices. Even after the Pell estimate, 53% of S1 students had no fully covered Logan option under the Current Schedule. That is why the baseline return rate is lower than you would expect for continuing students.
-
-Paired differences are much less sensitive to those inputs, because the same inputs appear on both sides. **Report deltas and say that levels are not calibrated.**
+**Status-quo leave is 21.1%** (students who would transfer or stop out under the *current* schedule). The retention
+benchmark is 4.7% (band 3–13.4%), so the simulated level is too high, mostly from nonresidents (56%). The paired
+differences are less exposed: a bias that affects both rules equally cancels in "Model A − Current".
 
 ### 1.5 Many subgroups means some false alarms
-
-Each RQ table cuts the data dozens of ways: college, aid type, toggles, school, Pell and others. At 95% confidence, about 1 in 20 subgroup cells will exclude zero by chance alone.
-
-Put weight on a subgroup result only if:
-
-- it is large, or
-- it has a mechanism you can point to in the billing (see 1.6), or
-- it matches a neighbouring subgroup.
+The headline tables split by college, load, aid type, program structure and residency, about 25 cells. At 95%
+confidence, expect one or two "significant" cells by chance. Trust a subgroup result when:
+- its CI is far from zero;
+- it has a clear mechanism;
+- it holds in more than one run.
 
 ### 1.6 Know the size of each person's bill change first
+Under Model A at the student's usual load:
 
-You cannot interpret behaviour without knowing who faces what change. This is the most important table in the run (`rq_summary.json → bill_change_distribution`; the change is per semester, at the person's usual load):
+| Bill change | Students |
+|---|---|
+| No change | 467 |
+| Decrease of more than $500 | 80 |
+| Decrease of $0–500 | 74 |
+| Increase of $0–250 | 84 |
+| Increase of $250–750 | 80 |
+| Increase of more than $750 | 215 |
 
-| Bill change under Model A | S1 continuing (n=900) | S2 seniors at 15 credits (n=1,000) |
-|---|---|---|
-| decrease more than $500 | 104 | 0 |
-| decrease $0–500 | 49 | 0 |
-| no change | 407 | 0 |
-| increase $0–250 | 64 | 0 |
-| increase $250–750 | 96 | 63 |
-| increase more than $750 | 180 | 937 |
-
-**S1, continuing students, faces a mix:**
-
-- **No change (407).** This is almost entirely the two-year hold-harmless toggle: 394 of the 477 hold-harmless students see $0.
-- **Decreases (153).** Most are in the Huntsman School of Business (HSB). 98 of its 150 students save more than $500 a semester (median −$2,529), because pooling removes the business differential.
-- **Increases (340).** These are concentrated in CAS, EXPL and QCANR.
-- **Overall:** the mean change is +$60 a semester; the median is $0.
-
-**S2, admitted seniors, all face an increase at 15 credits.** The median is +$843 a semester; the average annual 15-credit price rises $1,630. The detail that drives RQ3 is the 12-credit price, from the ledger averages:
-
-| Annual price | Current Schedule | Model A |
-|---|---|---|
-| 15 credits | $15,316 | $16,946 (+$1,630) |
-| 12 credits | $15,293 | $15,424 (+$132) |
-
-Under the Current Schedule, 12 and 15 credits cost the same: that is the plateau. Under Model A, the extra three credits cost about $1,500 a year. **Keep this in mind for every RQ3 result.**
+Many "no change" students hold the hold-harmless credit. At their usual load the bill is identical, but dropping a
+course still saves money under per-credit pricing, so the marginal price changes even when the bill does not.
 
 ---
 
 ## 2. Check that the run is sound before interpreting it
 
-Before interpreting results, confirm the run is valid. Here is what to check and what this run shows.
+| Check | Run 3 | Read as |
+|---|---|---|
+| Completion | 2,012/2,012 valid (2,011 first try); 1 error-log row | complete |
+| Verify gates | 9 of 10 pass; all three hard stops pass (reverse polarity, billing drift, toggle fidelity) | sound |
+| Gate 4 (ceiling, soft) | 1 row answered 5 on more than 70% of items, from a scripted extreme or acquiescent answering style (G24) | documented side-effect |
+| Reverse items | all negative; q_10 weakest at −0.46 | items read correctly |
+| Cronbach's alpha | debt 0.96, certainty 0.78, fairness 0.92, credit efficiency 0.76, planning stress 0.77 | all above 0.70; debt slightly redundant |
+| Demographic arm vs headline arm | alphas within 0.03; bias audit 0 flags (max Cramér's V 0.13) | no stereotype signal |
+| Replicates (seed 43) | decision 82%, P1 90%, items within 1 point 97% | noise floor for §1.3 |
+| Hemelt–Stange calibration | 3 of 4 in band; the 15+ raw row is 0.136 vs a 0.135 limit | the credit response is in the empirical range |
+| Retention benchmark | 21.1% vs 4.7%: **fails** (soft benchmark, not a gate) | levels need care (§1.4) |
 
-1. **Completeness.**
-   - 3,812 of 3,812 scenarios, all valid after at most one retry.
-   - Only 7 answers needed a retry, all accepted on the second attempt: 6 had a code outside the allowed list and 1 had the wrong absorber for a competitor choice.
-   - The other 1,791 rows in `gpt4_errors.csv` are long-prompt warnings, not errors.
-2. **Verification: 9 of 10 gates pass**, including all three hard stops:
-   - billing drift: 100% of the 3,812 bill changes copied exactly
-   - toggle fidelity: 0 violations
-   - reverse-item polarity: all five reverse items correlate negatively (−0.61 to −0.85)
-
-   Gate 4 (ceiling) failed on **17 of 3,812 rows (0.45%)**. In those rows a person answered 5 on 11 or 12 of the 15 attitude items, past the spec's 70% limit. All 17 people had been assigned an *acquiescent* or *extreme* answering style. Producing that pattern is what those styles do (G24, `src/response_noise.py`), so this is a documented side-effect, not a defect in the decision data. The threshold was not loosened. The spec's remedy is to tighten the anti-circularity wording (`prompts/system_v5_1.txt`) or lower the extreme/acquiescent prevalence in `config.yaml → attitude_noise`.
-3. **Reliability** (`outputs/metrics/`). Cronbach's α by construct:
-
-   | Construct | α |
-   |---|---|
-   | certainty sensitivity | 0.86 |
-   | debt aversion | 0.90 |
-   | program fit priority | 0.92 |
-   | fairness sensitivity | 0.93 |
-   | USU affinity | 0.94 |
-
-   These are high but no longer near 1.0 (gpt-6-luna without noise gave 0.95–1.00). The items are coherent without simply echoing the trait text.
-4. **Leakage and bias** (`outputs/bias_audit/`).
-   - 555 demographic × answer pairs were tested and none were flagged. The largest Cramér's V was 0.13, under the 0.15 flag line.
-   - Sex, race/ethnicity and first-generation status never appear in a prompt, so this is a check on proxies (for example college or finances).
-5. **External calibration** (`outputs/policy_reports/calibration_audit_summary.csv`). This is the strongest external-validity check in the project.
-   - Hemelt & Stange (2016) studied real per-credit pricing. They found the share of students attempting more than 12 credits fell by about 7–12 pp.
-   - In this run, among continuing students who return under both rules, that share fell by **8.7 pp**, inside the range.
-   - The share at 15 or more credits fell 11.9 pp (target 7.1–13.5).
-   - The change in planned credits was −0.39, inside the "no large change in credits earned" tolerance. Planned credits stand in here, because credits actually earned are not simulated.
-
-   The CDS GPA-bin rows are diagnostic only: they are circular by construction.
-
-**What to say:** the run is complete and internally consistent, and its main credit-load response matches the best real-world estimate. One soft gate fails for a documented reason. The levels are not calibrated, and the results are unweighted.
+**What to say:** the run is complete and internally consistent. The credit-load response matches the empirical
+evidence. The level of leaving is too high, so lead with paired differences.
 
 ---
 
-## 3. RQ1: How might the policy change affect attitudes toward USU among current and potential future undergraduates?
+## 3. RQ1: attitudes
 
-### 3.1 The five attitude constructs barely move
+### 3.1 The five constructs: planning stress moves, the rest barely do
+Paired change, Model A − Current, on the 1–5 scale (n = 1,000):
 
-File: `rq1_attitude_construct_paired_deltas.csv`. Each construct is the mean of 3 items on a 1–5 scale, with reverse items flipped.
-
-| Construct | Current | Model A | Delta | 95% CI |
-|---|---|---|---|---|
-| USU affinity | 3.599 | 3.597 | −0.002 | −0.015 to +0.011 |
-| debt aversion | 3.179 | 3.181 | +0.003 | −0.010 to +0.016 |
-| certainty sensitivity | 3.181 | 3.179 | −0.003 | −0.014 to +0.008 |
-| program-fit priority | 3.503 | 3.500 | −0.003 | −0.013 to +0.008 |
-| **fairness sensitivity** | 3.558 | 3.543 | **−0.016** | **−0.027 to −0.005** |
-
-**How to read it.**
-
-- **USU affinity.** This is the direct measure of attitude toward USU, and it shows **no detectable change** overall or in either sample:
-
-  | Sample | Delta | 95% CI |
-  |---|---|---|
-  | S1 | +0.005 | −0.012 to +0.023 |
-  | S2 | −0.009 | −0.028 to +0.010 |
-
-- **Fairness sensitivity.** Only fairness sensitivity moves. Its delta is statistically real but tiny: 0.016 on a 3-item mean is about 1 person in 20 moving one item by one point.
-  - The movement comes from seniors (S2: −0.034, CI −0.049 to −0.018) and from people whose bill rises more than $750 (−0.034).
-  - People with no change move the other way (+0.035, CI +0.011 to +0.059).
-  - A plausible reading: when a person's own bill rises, the model rates the fairness-of-pricing items a little differently. That fits the system prompt's instruction that people may object to pricing changes on fairness grounds.
-
-**Why attitudes are so stable, and why that is partly by design.** Each person's attitude answers are anchored to fixed traits, and their answering style and item drifts are seeded identically in both arms (G24). The simulation therefore only detects attitude change if seeing a different bill changes how the model reads an item. It cannot detect slower processes that move real attitudes: word of mouth, news coverage, or a semester of paying the new bill. **A flat construct result means "no immediate framing effect", not "no attitude effect".** Say this explicitly when you present it.
-
-### 3.2 Where attitude does respond: preferred tuition structure
-
-File: `rq1_structure_preference.csv`. Question P1 asks every person which of three structures they would prefer for USU Logan:
-
-- **Current**: plateau plus separate fees
-- **Model A**: per-credit with pooled fees
-- **Model B**: plateau with pooled fees, never priced for the person
-
-Distribution by arm, from `decisions/gpt4_full_decisions.csv`:
-
-| Arm the person saw | Prefers Current | Prefers Model A | Prefers Model B |
+| Construct | Current | Model A | Change (95% CI) |
 |---|---|---|---|
-| S1 shown Current bill | 47.6% | 33.9% | 18.6% |
-| S1 shown Model A bill | 25.6% | 18.7% | 55.8% |
-| S2 shown Current bill | 46.5% | 23.0% | 30.5% |
-| S2 shown Model A bill | 41.7% | 0.9% | 57.4% |
+| Planning stress | 3.40 | 3.82 | **+0.42** (0.38 to 0.46) |
+| Credit efficiency | 2.97 | 3.09 | +0.11 (0.08 to 0.14) |
+| Debt aversion | 3.71 | 3.73 | +0.03 (0.01 to 0.05) |
+| Cost certainty | 3.67 | 3.62 | −0.05 (−0.08 to −0.02) |
+| Fairness | 3.32 | 3.32 | 0.00 (−0.02 to 0.03) |
 
-Support for Model A by bill change (paired deltas):
+The planning-stress change comes almost entirely from one item:
 
-| Bill change | Prefers Model A (Current arm → Model A arm) | Delta | 95% CI |
+| Item | Current | Model A | Change |
 |---|---|---|---|
-| decrease >$500 | 33.7% → 48.1% | +14.4 pp | −2.0 to +30.8 |
-| no change | 33.2% → 22.4% | −10.8 pp | −17.5 to −4.1 |
-| increase $0–250 | 45.3% → 0.0% | −45.3 pp | — |
-| increase $250–750 | 37.7% → 0.6% | −37.1 pp | — |
-| increase >$750 | 22.8% → 1.0% | −21.8 pp | — |
+| q_10 "could plan my class schedule without worrying about what each class costs" | 2.86 | 1.91 | **−0.94** |
+| q_15 "would spend a lot of time weighing whether each class is worth what it costs" | 3.48 | 3.74 | +0.26 |
+| q_14 "would drop or skip a minor or a second major to save money" | 3.33 | 3.48 | +0.15 |
+| q_9 "would still take classes outside my degree requirements just because they interest me" | 3.37 | 3.27 | −0.09 |
 
-**How to read it.**
+**Teaching point.** Per-credit pricing puts a price tag on each class, and students say so. The main attitudinal cost of
+Model A is the cognitive load of pricing every course, not a change in how fair or affordable the system feels.
 
-1. **Seeing your own Model A bill sharply lowers support for Model A.** The delta is −18.8 pp (CI −21.4 to −16.3). That is far larger than the random churn, even though this item agrees only 67.5% of the time between identical runs. Seniors go from 23% to 0.9%.
-2. **The response follows each person's own bill.** Among people with an increase, support collapses to about 0–1% at every size of increase. Among people with a large decrease, it rises to 48%, though the CI just includes zero.
-3. **The biggest winner is Model B, which nobody was billed under.** Read this carefully. Model B is described without a price, so once someone has seen a concrete Model A bill, it works as a "none of the above" option. **The jump to Model B is best read as "I don't like the Model A bill I was shown", not as informed support for Model B.** Running the optional `--secondary-sweeps` (which prices Model B) would test this.
-4. **"No change" people also move away from Model A** (−10.8 pp). They are mostly hold-harmless students. A plausible reading is that the prompt's fairness framing, or the knowledge that protection is temporary, lowers support even when today's bill is unchanged.
+### 3.2 Preferred tuition structure (P1): use the no-bill measure
+P1 is asked two ways, and they measure different things.
+
+**Given your bills (in the decision prompt).** Both arms' prompts list the student's own net bill under both plans:
+- 36% prefer Model A in the Current-schedule prompt and 39% in the Model A prompt;
+- the arm difference is +2.6 points (CI −0.1 to 5.3).
+
+This measure follows the bill almost entirely:
+- where Model A raises the bill, 0–4% prefer it;
+- where it lowers the bill, 93–100% prefer it.
+
+So it restates the bill difference; it is not a stable attitude.
+
+**Structure preference (separate call, no bill).** 25% prefer Model A. The same person gives the same answer across
+the two seeds 78% of the time. It follows the student's situation:
+
+| Group | Share preferring Model A |
+|---|---|
+| Part-time (9–11 credits) | **57%** |
+| 12 credits / 13–14 / 15+ | 25% / 22% / 16% |
+| ENGR / HSB (differentials pooled under Model A) | 48% / 43% |
+| CAS | 14% |
+| Bill falls under Model A (≤ $500 / > $500) | 59% / 48% |
+| Bill rises by more than $750 | 13% |
 
 ### 3.3 Answer to RQ1
+> In this simulation, Model A barely changes students' debt, fairness or cost-certainty attitudes, but it clearly
+> raises planning stress: under per-credit pricing students no longer feel they can plan classes without weighing each
+> one's cost. Without seeing a bill, a quarter of continuing students prefer the per-credit structure. Support is a
+> majority only among part-time students and those whose program differential would be pooled (engineering,
+> business), and lowest among full-time students whose bills would rise most.
 
-> In this simulation, Model A does not change how current students or admitted seniors feel about USU itself: USU affinity is flat in both groups. It does sharply change how they feel about the *pricing structure*. Once shown their own Model A bill, almost no one facing an increase prefers Model A, including nearly every admitted senior. Most shift to an unpriced pooled-plateau alternative. Students whose bills fall, mostly in business, become more favourable. Expect the redesign's reputational risk to centre on perceived pricing fairness, not on attachment to USU, and to be concentrated among prospective students.
-
-What you **cannot** claim from RQ1:
-
-- long-run attitude change
-- that Model B would actually be preferred once it is priced
-- campus-wide percentages (the results are unweighted)
+What the data do **not** show:
+- whether real students feel this planning stress (no item benchmarks exist; R11);
+- campus-wide opinion shares (see §5 for population scaling).
 
 ---
 
-## 4. RQ2: How might the policy change affect enrollment behaviour among current undergraduates?
+## 4. RQ2: enrollment
 
-There are two margins:
-
-- **Extensive:** does the student return to Logan at all?
-- **Intensive:** how many credits do returners plan?
-
-Always report both. Here they move in opposite directions.
-
-### 4.1 Return rate rises, which seems backwards at first
-
-`rq2_s1_enrollment_paired_deltas.csv`: return to Logan goes from **68.7% to 75.6%, +6.9 pp (CI +4.5 to +9.3)**.
-
-A policy that raises the average bill increased returns. Do not report that without explaining it. The explanation comes from the bill-change table (1.6) and the option menu:
-
-| Bill change | Return rate, Current → Model A | Delta | 95% CI |
+### 4.1 Return rate rises
+| Outcome | Current | Model A | Change (95% CI) |
 |---|---|---|---|
-| decrease >$500 | 50.0% → 80.8% | **+30.8 pp** | +21.5 to +40.1 |
-| decrease $0–500 | 77.6% → 83.7% | +6.1 pp | −0.7 to +12.9 |
-| no change | 73.2% → 79.9% | **+6.6 pp** | +3.3 to +10.0 |
-| increase $0–250 | 75.0% → 78.1% | +3.1 pp | −4.4 to +10.7 |
-| increase $250–750 | 74.0% → 74.0% | 0.0 pp | −7.1 to +7.1 |
-| increase >$750 | 61.7% → 60.6% | −1.1 pp | −5.7 to +3.5 |
+| Return rate (n = 1,000) | 78.9% | 82.8% | **+3.9 points** (1.7 to 6.2) |
 
-Three things drive the rise.
+Why does a price change that raises many bills *raise* return? The subgroups show where it comes from.
 
-1. **Large decreases bring students back.** These are mostly HSB students whose business differential disappears. HSB's own return rate goes from 49.3% to 73.3% (+24.0 pp).
-2. **Hold-harmless students get a cheaper lighter-load option.**
-   - The hold-harmless credit freezes the usual-load bill, but dropping one course becomes cheaper under per-credit pricing.
-   - Across S1, the one-course-fewer bill averages $5,012 under the Current Schedule and $4,544 under Model A.
-   - In the no-change group, net movement out of transfer and into Logan is +28 people: 37 moved transfer→Logan, 9 moved Logan→transfer.
-   - The model's own rationales say so, for example: *"$0.00 change; I would stay at Logan and drop the General education course, since it does not delay graduation and lowers my bill by $761 per semester."*
-   - Overall, the share of S1 students with at least one fully covered Logan option rises from 46.7% to 52.9%.
-3. **Large increases do not push students out on this margin.** For increases over $750, the change is −1.1 pp with a CI of ±4.6. In this simulation, students facing large increases adjust their load instead of leaving (4.2).
-
-**Teaching point.** The headline rise is a *composition* result: it depends on who gets decreases and on hold-harmless. If hold-harmless were dropped, or the HSB differential were not pooled, the sign could flip. Present the bill-change breakdown, not just the headline.
-
-### 4.2 Returners take fewer credits: the main effect of the increases
-
-Among the 588 students who return under both rules, planned credits go from **14.21 to 13.82, −0.39 (CI −0.49 to −0.29)**.
-
-| Subgroup | Delta in planned credits | 95% CI |
-|---|---|---|
-| increase >$750 | **−1.22** | −1.51 to −0.93 |
-| increase $250–750 | −0.55 | −0.89 to −0.22 |
-| decrease >$500 | +0.47 | +0.13 to +0.81 |
-| usual load 15+ | −0.59 | −0.73 to −0.45 |
-| usual load 12 | +0.02 | −0.06 to +0.11 |
-| debt-averse | **−0.62** | −0.78 to −0.46 |
-| comfortable with debt | −0.16 | −0.27 to −0.04 |
-| no hold-harmless | −0.57 | −0.73 to −0.40 |
-| hold-harmless | −0.25 | −0.37 to −0.13 |
-| Pell recipient | −0.50 | −0.68 to −0.32 |
-| no Pell | −0.34 | −0.45 to −0.22 |
-
-Note the comparison in each pair. Debt-averse students cut credits about four times as much as debt-tolerant students. Hold-harmless halves the cut. Students already at 12 credits cannot go lower without losing full-time status, so they do not.
-
-Transitions (`rq2_s1_choice_transitions.csv`): 94 people move from usual load to one course fewer, and 17 move back. The net flow toward a lighter load is 77, far beyond random churn. As shown in §2, the share planning more than 12 credits falls 8.7 pp, inside the Hemelt–Stange range. **This is the most externally validated finding in the run.**
-
-### 4.3 How students absorb increases
-
-`rq2_s1_how_increases_are_absorbed.csv`: 230 returners face a bill increase under Model A. Their main way of absorbing it:
-
-| Primary absorber | Share |
+| Group | Change in return rate |
 |---|---|
-| take fewer credits | 32.2% |
-| family pays more | 25.7% |
-| more student loans | 24.8% |
-| work more hours | 10.4% |
-| draw down emergency savings | 7.0% |
+| HSB (Model A removes the business differential) | **+17.2 points** (9.1 to 25.3) |
+| ENGR | +7.5 (0.7 to 14.2) |
+| CAS / EEJ / QCANR | +1.9 / +0.4 / 0.0 (CIs cross zero) |
+| Residents (leave 10.5% → 5.2%) | +5.2 points |
+| Nonresidents / WUE | +0.8 / +1.3 points |
+| Bill falls by more than $500 | **+26.3 points** (15.9 to 36.6) |
+| Bill unchanged at the usual load | +5.6 (2.4 to 8.7) |
+| Bill rises by more than $750 | −4.2 (−9.2 to +0.9) |
 
-92% name no secondary absorber.
+- **Most of the gain comes from students whose bill falls** (business and engineering) or for whom Model A makes a
+  lighter load cheaper. Students facing large increases return slightly less, but that CI crosses zero.
+- **The +5.6 points among students whose bill does not change** suggest the per-credit option (staying at one fewer
+  course for less money) keeps some would-be leavers. Status-quo leaving is high in this simulation, so this gain may
+  be overstated (§1.4).
 
-**How to read it:** about a third respond by cutting credits, which can delay graduation. Half shift the cost to family or debt. Roughly one in six cover it by working more or drawing down savings. That last group is at risk if a second shock follows.
+### 4.2 Returners take fewer credits: the main effect
+| Outcome | Current | Model A | Change (95% CI) |
+|---|---|---|---|
+| Credits among students who return under both rules (n = 742) | 13.17 | 12.74 | **−0.43** (−0.52 to −0.34) |
 
-### 4.4 What drives the decision
+The reduction is concentrated where per-credit pricing bites:
 
-`rq2_s1_binding_constraints_by_arm.csv`:
+| Group | Change in credits |
+|---|---|
+| Usual load 15+ | **−0.84** (−0.98 to −0.69) |
+| Usual load 12, and part-time | about 0 |
+| Bill rises by more than $750 | −1.22 (−1.49 to −0.95) |
+| Bill unchanged at the usual load | −0.44: the marginal course now has a price |
 
-| Binding constraint | Current | Model A |
-|---|---|---|
-| the increase broke the budget | 1.8% | **8.1%** |
-| a competitor's price or commute advantage | 29.9% | 21.3% |
-| no binding constraint (the preferred option is affordable) | 60.6% | 60.4% |
+This matches the Hemelt & Stange (2016) evidence on marginal pricing: 3 of the 4 calibration targets are in band.
 
-Under Model A, budget limits become the deciding reason more often, and competitor advantage less often. That matches 4.1: some students now have a cheap Logan option, and others are squeezed.
+### 4.3 Choice transitions (n = 1,000)
+
+| Current-schedule choice → Model A choice | Students |
+|---|---|
+| Usual load → one course fewer | 125 |
+| Transfer → stay at USU (45 at one fewer course, 31 at the usual load) | 76 |
+| Stop-out → stay at USU | 10 |
+| Usual load → transfer or stop-out | 30 |
+
+Under Model A, the transfer count falls from 140 to 95, and one-course-fewer rises from 135 to 275.
+
+### 4.4 How returners absorb an increase (277 returners whose bill rises)
+| Primary way of absorbing it | Share |
+|---|---|
+| Fewer credits | 41% |
+| More student loans | 21% |
+| More work hours | 18% |
+| Family contribution | 14% |
+| Emergency savings | 6.5% |
+
+Binding constraint under Model A vs Current:
+- "tuition increase breached the budget": 4.3% → 11.5%;
+- "competitor net price or commute advantage": 14.1% → 9.5%.
 
 ### 4.5 Answer to RQ2
-
-> In this simulation, Model A changes **how much** continuing students enroll more than **whether** they enroll. Returners plan about 0.4 fewer credits on average and about 1.2 fewer when their bill rises by more than $750. The size of the cut matches published evidence on per-credit pricing. Debt-averse students, Pell recipients and those without hold-harmless cut the most. The return rate rises by about 7 points. That comes from students whose bills fall (mainly in business) and from hold-harmless students who can take a cheaper, lighter load. It is not a sign that increases are harmless: for students facing large increases, the return rate does not improve, and their credits fall.
-
-Policy implications to flag:
-
-- The credit-load drop has a likely **time-to-degree cost**, which this model does not simulate (credits *earned*).
-- **Hold-harmless is doing a lot of work.** Its two-year expiry is a cliff worth modelling.
-- The HSB result depends on pooling the business differential.
+> In this simulation, Model A changes how much continuing students enroll more than whether they enroll. Returners
+> take 0.43 fewer credits on average, and about 0.8 fewer among students who usually take 15 or more, mostly by
+> dropping one course. Return rises about 4 points, driven by students whose bills fall (business, engineering)
+> and by students who use the cheaper lighter load to stay instead of leaving. Students facing the largest
+> increases return slightly less often, a difference the data cannot separate from zero.
 
 ---
 
-## 5. RQ3: How might the policy change affect school selection among admitted high-school seniors?
+## 5. Population scale (what it means for USU)
 
-### 5.1 Headline: no detectable change in choosing Logan
+`src/university_rollup.py` scales Run 3 to the 15,166 CDS 2025-26 continuing degree-seeking undergraduates. Two
+caveats apply first:
+- The 15,166 is USU-wide (all campuses), so these totals are an upper bound for Logan.
+- Leave rates are recalibrated to the 4.7% benchmark before scaling (assumptions U1–U10 in `ASSUMPTIONS.md`).
 
-`rq3_s2_selection_paired_deltas.csv`:
-
-| Outcome | Current | Model A | Delta | 95% CI |
-|---|---|---|---|---|
-| chooses USU Logan | 44.6% | 43.1% | −1.5 pp | −3.5 to +0.5 |
-| chooses a listed competitor | 48.5% | 48.8% | +0.3 pp | −1.7 to +2.3 |
-
-The CI includes zero. The defensible statement is: **at most a modest effect.** The data rule out a drop larger than about 3.5 points in Logan's share among these admitted seniors.
-
-Transitions (`rq3_s2_choice_transitions.csv`):
-
-- 60 seniors leave Logan: 52 to competitors (Weber State 19, Snow 14, SLCC 10, UVU 5, U of U 4), 7 to no college and 1 to deferral.
-- 45 move from a competitor or no college to Logan.
-- Net −15, the −1.5 pp.
-- Gross flows in both directions are expected (§1.3), so the net is the result.
-
-### 5.2 The main effect is how many credits seniors plan, not where they go
-
-The same transition table shows that **143 of the 445 seniors who chose Logan at 15 credits switch to Logan at 12 credits** under Model A. Planned credits among Logan enrollees fall from **14.99 to 13.87**.
-
-The reason is the 12-versus-15 price gap in §1.6: under Model A, the last three credits cost about $1,500 a year, while 12 credits costs almost the same as today. A typical rationale: *"+$874.58; I'd stay at USU Logan but take 12 credits to reduce the cost. Weber State costs $9,878.08 a year and requires moving 65 minutes away…"*
-
-**Teaching point.** If you look only at the Logan share, you'd conclude "no effect". The real effect is on the intensive margin. Per-credit pricing gives seniors a way to absorb the increase without leaving: enroll at Logan with a lighter load. For USU, this means tuition revenue and the pace of entering students' progress toward a degree change, even though headcount does not.
-
-### 5.3 Who is most sensitive
-
-| Subgroup | Logan share delta | 95% CI | Read as |
+| One year, Model A − Current | Static (usual loads) | Behavioral (recalibrated) | Behavioral, raw |
 |---|---|---|---|
-| Pell recipients (n=269) | **−4.1 pp** | −7.6 to −0.6 | lowest-resource seniors are most price-sensitive; their competitor share rises +2.2 pp |
-| no Pell | −0.6 pp | −3.0 to +1.9 | no detectable change |
-| not near a GPA cutoff | −2.5 pp | −5.0 to −0.1 | borderline |
-| within 0.03 of a GPA cutoff | +1.1 pp | −2.4 to +4.5 | no detectable change |
-| commutable to Logan (HS01–03) | −1.7 pp | −5.2 to +1.9 | no difference by distance |
-| would move to Logan | −1.4 pp | −3.9 to +1.0 | |
-| Sky View HS | −7.0 pp | −14.0 to −0.0 | one of 10 schools, borderline: treat as a lead, not a finding (§1.5) |
+| Net revenue (tuition + fees − institutional aid) | +$6.0M (4.4 to 7.6) | −$0.5M (−5.2 to +3.8) | +$3.4M |
+| Headcount | 0 | +108 (−10 to +206) | +606 |
+| Student credit hours per semester | 0 | −4,359 (−2.3%) | +3,098 |
+| Class sections / instructional faculty FTE per semester | 0 | about −51 / −15 | — |
 
-The Pell result is the subgroup finding to take forward: it is the largest, its CI excludes zero, and its mechanism is clear (least ability to pay). The GPA-cliff hypothesis — that seniors near a scholarship GPA cutoff would be especially sensitive — is **not supported**.
-
-### 5.4 Constraints and family dynamics
-
-`rq3_s2_binding_constraints_by_arm.csv` and `rq3_s2_parent_student_conflict_by_arm.csv`:
-
-| Constraint | Current | Model A |
-|---|---|---|
-| the increase broke the budget | 1.6% | **8.3%** |
-| no binding constraint (the preferred option is affordable) | 44.8% | 39.6% |
-| a competitor's price or commute advantage | 39.6% | 40.1% |
-| parent hard veto | 10.9% | 8.9% |
-
-Parent–student conflict: 10.0% under Current, 8.8% under Model A.
-
-Under Model A, budget limits decide far more seniors' choices, even though most still choose the same school, often at 12 credits.
-
-### 5.5 Answer to RQ3
-
-> In this simulation, Model A does not measurably change whether admitted Utah seniors choose USU Logan: −1.5 points, not statistically distinguishable from zero. It strongly changes how they plan to enroll: about a third of Logan-bound seniors plan 12 credits instead of 15, because per-credit pricing makes the extra credits cost about $1,500 a year. Pell-eligible seniors are the exception: their Logan share falls about 4 points, with small gains for Weber State, Snow and SLCC. Distance from Logan and closeness to a GPA cutoff make no detectable difference.
+Read this as:
+- **Pricing alone raises revenue.** At current loads, Model A brings in about $6M more a year.
+- **The credit response can erase it.** Once students take fewer credits, the net change is about zero and its sign
+  depends on the leave-rate assumption.
+- **Nonresidents pay more and HSB students less.** At usual loads, nonresidents pay about $1,900 more per student per
+  year; HSB students pay about $2,650 less.
 
 ---
 
-## 6. Putting it together: talking points
+## 6. Talking points
 
-1. **Model A affects how much students enroll more than whether they enroll.** Both continuing students and incoming seniors respond mainly by planning fewer credits. The continuing-student response matches the Hemelt–Stange evidence.
-2. **Who benefits and who pays depends on the billing details.** Business students (differential pooled) and hold-harmless students gain options. Students facing increases of $750 or more without hold-harmless absorb them through fewer credits, family money and loans.
-3. **Attitude toward USU holds; attitude toward the pricing does not.** Most people who see an increase reject Model A, and admitted seniors almost unanimously. Expect the communication challenge to centre on fairness.
-4. **Equity flag: Pell recipients.** They are the one group where seniors' Logan share clearly drops, and among continuing students they cut credits more than non-Pell students.
-
----
+1. **Model A mainly changes how many credits students take.** Among 15+ credit students, the average falls by almost a
+   full credit.
+2. **Return does not fall; it rises modestly.** The gain is concentrated where bills fall and where a lighter load
+   becomes a cheaper way to stay.
+3. **The attitudinal cost is planning stress.** Students no longer feel they can plan classes without weighing each
+   one's cost. Fairness and affordability attitudes barely move.
+4. **A quarter prefer per-credit pricing**, rising to a majority of part-time students. Full-time students facing
+   increases are the least supportive.
+5. **The revenue gain at current loads is largely offset by the credit response.**
 
 ## 7. Limitations to state whenever you present these results
 
-- **This is a simulation, not a forecast.** The answers come from an LLM role-playing synthetic people built from published data. They show how the policy *could* play out under stated assumptions, not what *will* happen.
-- **The results are unweighted.** Each college has 150 people and each feeder school 100. They are equal-group comparisons, not campus or statewide totals. Weighted totals stay suppressed until ODA headcounts and admit/yield weights are added.
-- **Levels are not calibrated; differences are better grounded.** Household finances, borrowing limits and competitor prices are partly scenario-assumed (`docs/ASSUMPTIONS.md`). Only the credit-load response has a published benchmark, and it passes.
-- **Pell is estimated** (G23). It goes to the lowest-capacity households at Common Data Set (CDS) need-grant shares, so the Pell share matches by construction.
-- **Attitude noise is assumed** (G24). Its parameters are scenario-assumed, and it causes the 17-row ceiling-gate failure.
-- **Temperature cannot be controlled.** gpt-6-luna runs only at temperature 1, so about 12% of exact choices would change on a rerun. The paired standard errors include this, but treat any single subgroup cell with care.
-- **Model B is unpriced**, so the preference shift toward it reflects reaction to the Model A bill, not an evaluated alternative.
-- **What is not simulated:** credits *earned*, time to degree, later semesters (including hold-harmless expiry), word of mouth, and the cost of the model (the token prices are unverified aggregator figures).
+- **Synthetic students.** This is a pre-pilot instrument (`FIDELITY.md`), not a survey of real USU students.
+- **Status-quo leaving is miscalibrated** (21.1% vs 4.7%). Return-rate levels and the retention part of any total are
+  the least reliable numbers.
+- **Household finances are assumed** (G5). They drive levels more than anything else.
+- **Results are unweighted** except the rollup. Colleges are sampled in CDS proportions; QCANR (37) and EXPL (80) are
+  small.
+- **One semester** of choices. Hold-harmless expiry, cumulative credits and time to degree are not simulated.
+- **The answering styles are scripted** (G24), so part of the attitude-item variance is injected.
 
----
+## 8. Exercises
 
-## 8. Exercises to build your judgment
-
-1. Open `rq2_s1_enrollment_paired_deltas.csv` and find the `college` rows. Explain why QCANR's return rate barely moves (97.3% → 95.3%) while HSB's jumps. *(Hint: look at `bill_change_distribution` by college in §1.6 and at QCANR's baseline level.)*
-2. In `rq3_s2_choice_transitions.csv`, compute the net flow for each competitor (column total − row total). Which school gains most from Model A, and is that gain larger than random churn would produce?
-3. Filter `decisions/gpt4_full_decisions.csv` to S1 students who move from usual load to one course fewer. Read 20 `reasoning` entries and check that the rationale matches the priced trade-off. This is a qualitative check that the model isn't just following a formula.
-4. Rerun `src/research_questions.py` after a second full run (or a `--no-attitude-noise` run into a different `--out`) and see which headline CIs overlap. If findings hold across runs, you can defend them.
-5. Run the secondary sweeps (`--secondary-sweeps`) to price Model B, then check whether the shift in preference toward Model B (§3.2) survives once people see a real Model B bill.
+1. Recompute the return-rate change for residents only. Explain why residents drive the gain although nonresidents
+   leave far more often.
+2. The rollup recalibrates status-quo leaving to 4.7%; its assumptions are in
+   `ASSUMPTIONS.md` §4d. Explain why the behavioral revenue change depends on this
+   target, and which way a target at the top of the band (13.4%) would push it.
+3. Compare P1 "given your bills" with the no-bill measure for the 467 students whose bill does not change. Which
+   measure moves with the rule shown?
+4. Using `outputs/fidelity/run_agreement.csv` and the replicate files, estimate how much of the +3.9-point return
+   change could be seed noise.

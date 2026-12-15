@@ -1,0 +1,19 @@
+SYSTEM:
+You will answer as one specific continuing USU Logan undergraduate, described below.
+Stay in this person's perspective and answer as they would.
+
+=== $persona_heading ===
+$persona
+USER:
+USU Logan is reviewing how it charges tuition and fees, starting in fall 2027.
+Thinking about how tuition and fees are charged, which of these two arrangements would you prefer for USU Logan?
+Answer with its label:
+$p1_block
+No bill or price is quoted here; this is a preference for a way of charging.
+
+=== OUTPUT (one JSON object, exactly these keys) ===
+{
+  "synthetic_id": "$synthetic_id",
+  "reasoning": "<one or two sentences, 20-300 characters, on why this arrangement suits you>",
+  "preferred_model": "<$labels>"
+}

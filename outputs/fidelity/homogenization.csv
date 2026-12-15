@@ -1,0 +1,15 @@
+demographic,value,decision_entropy_bits__demographic_conditioned,decision_entropy_bits__full_conditioned,mean_item_sd__demographic_conditioned,mean_item_sd__full_conditioned,n__demographic_conditioned,n__full_conditioned,item_sd_ratio_demo_vs_main,decision_entropy_diff_demo_minus_main
+age_band,25_plus,1.669,1.593,1.165,1.227,124,144,0.949,0.076
+age_band,under_25,1.578,1.49,1.339,1.329,876,856,1.008,0.088
+first_generation_status,no,1.594,1.533,1.341,1.317,708,730,1.018,0.061
+first_generation_status,yes,1.575,1.403,1.271,1.31,292,270,0.97,0.172
+race_ethnicity,aian_nhpi,1.68,0.371,1.174,1.185,26,14,0.991,1.309
+race_ethnicity,asian,0.918,1.0,0.984,0.189,6,2,5.206,-0.082
+race_ethnicity,black,1.325,0.0,0.959,1.45,12,4,0.661,1.325
+race_ethnicity,hispanic_latino,1.812,1.411,1.136,1.295,66,78,0.877,0.401
+race_ethnicity,nonresident_international,0.811,0.918,1.141,0.786,4,6,1.452,-0.107
+race_ethnicity,two_or_more,1.711,1.46,1.209,1.288,34,26,0.939,0.251
+race_ethnicity,unknown,1.63,1.21,1.269,1.363,58,56,0.931,0.42
+race_ethnicity,white,1.535,1.539,1.337,1.315,794,814,1.017,-0.004
+sex,female,1.595,1.534,1.344,1.333,510,534,1.008,0.061
+sex,male,1.585,1.471,1.295,1.296,490,466,0.999,0.114

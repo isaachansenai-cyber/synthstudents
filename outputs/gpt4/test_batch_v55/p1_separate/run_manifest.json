@@ -1,0 +1,27 @@
+{
+ "run_kind": "p1_separate",
+ "created_utc": "2026-12-15T00:10:34+00:00",
+ "git_commit": "9efba09",
+ "config_sha256": "efbf9c0f543da67d",
+ "ledger": "data/holdout_b/scenario_ledgers.jsonl",
+ "seeds": [
+  42,
+  43
+ ],
+ "persons": 60,
+ "answers_complete": 120,
+ "this_session": {
+  "ok": 120,
+  "failed": 0,
+  "first_try_ok": 120,
+  "prompt_tokens": 76972,
+  "completion_tokens": 37228,
+  "reasoning_tokens": 27659,
+  "calls": 120
+ },
+ "est_cost_usd_this_session": 0.0263,
+ "elapsed_sec_this_session": 110.9,
+ "prompt_format": "card",
+ "status": "complete",
+ "fatal_error": null
+}

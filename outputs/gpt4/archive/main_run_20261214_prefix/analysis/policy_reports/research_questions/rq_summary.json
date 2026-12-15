@@ -1,0 +1,118 @@
+{
+ "n_profiles": {
+  "S1": 1000
+ },
+ "bill_change_distribution": {
+  "S1": {
+   "no change": 467,
+   "increase >$750": 215,
+   "increase $0-250": 84,
+   "decrease >$500": 80,
+   "increase $250-750": 80,
+   "decrease $0-500": 74
+  }
+ },
+ "RQ1_constructs_ALL": {
+  "debt_aversion": {
+   "group_dim": "ALL",
+   "group": "ALL",
+   "n_pairs": 1000,
+   "current_schedule": 3.7173,
+   "model_a": 3.731,
+   "delta": 0.0137,
+   "se": 0.0104,
+   "ci95_low": -0.0067,
+   "ci95_high": 0.034
+  },
+  "certainty_sensitivity": {
+   "group_dim": "ALL",
+   "group": "ALL",
+   "n_pairs": 1000,
+   "current_schedule": 3.6737,
+   "model_a": 3.645,
+   "delta": -0.0287,
+   "se": 0.0141,
+   "ci95_low": -0.0564,
+   "ci95_high": -0.0009
+  },
+  "fairness_sensitivity": {
+   "group_dim": "ALL",
+   "group": "ALL",
+   "n_pairs": 1000,
+   "current_schedule": 3.368,
+   "model_a": 3.3333,
+   "delta": -0.0347,
+   "se": 0.0124,
+   "ci95_low": -0.0589,
+   "ci95_high": -0.0104
+  },
+  "credit_efficiency": {
+   "group_dim": "ALL",
+   "group": "ALL",
+   "n_pairs": 1000,
+   "current_schedule": 2.9697,
+   "model_a": 3.1003,
+   "delta": 0.1307,
+   "se": 0.0147,
+   "ci95_low": 0.1019,
+   "ci95_high": 0.1595
+  },
+  "planning_stress": {
+   "group_dim": "ALL",
+   "group": "ALL",
+   "n_pairs": 1000,
+   "current_schedule": 3.5007,
+   "model_a": 3.816,
+   "delta": 0.3153,
+   "se": 0.0164,
+   "ci95_low": 0.2833,
+   "ci95_high": 0.3474
+  }
+ },
+ "RQ1_preference_ALL": {
+  "share preferring Model A": {
+   "group_dim": "ALL",
+   "group": "ALL",
+   "n_pairs": 1000,
+   "current_schedule": 0.522,
+   "model_a": 0.239,
+   "delta": -0.283,
+   "se": 0.0172,
+   "ci95_low": -0.3167,
+   "ci95_high": -0.2493
+  },
+  "share preferring Current": {
+   "group_dim": "ALL",
+   "group": "ALL",
+   "n_pairs": 1000,
+   "current_schedule": 0.189,
+   "model_a": 0.351,
+   "delta": 0.162,
+   "se": 0.0184,
+   "ci95_low": 0.1259,
+   "ci95_high": 0.1981
+  }
+ },
+ "RQ2_return_rate": {
+  "group_dim": "ALL",
+  "group": "ALL",
+  "n_pairs": 1000,
+  "current_schedule": 0.737,
+  "model_a": 0.764,
+  "delta": 0.027,
+  "se": 0.0103,
+  "ci95_low": 0.0068,
+  "ci95_high": 0.0472
+ },
+ "RQ2_credits_among_returners": {
+  "group_dim": "ALL",
+  "group": "ALL",
+  "n_pairs": 697,
+  "current_schedule": 13.2669,
+  "model_a": 12.8623,
+  "delta": -0.4046,
+  "se": 0.0463,
+  "ci95_low": -0.4953,
+  "ci95_high": -0.3139
+ }
+}

@@ -1,0 +1,81 @@
+{
+ "H1_return_rate_delta": {
+  "metric": "H1_return_rate",
+  "group_dim": "ALL",
+  "group": "ALL",
+  "n_pairs": 1000,
+  "current_schedule": 0.737,
+  "model_a": 0.764,
+  "delta": 0.027,
+  "se": 0.0103,
+  "ci95_low": 0.0068,
+  "ci95_high": 0.0472
+ },
+ "H2_credits_delta_among_returners": {
+  "metric": "H2_credits_among_returners",
+  "group_dim": "ALL",
+  "group": "ALL",
+  "n_pairs": 697,
+  "current_schedule": 13.2669,
+  "model_a": 12.8623,
+  "delta": -0.4046,
+  "se": 0.0463,
+  "ci95_low": -0.4953,
+  "ci95_high": -0.3139
+ },
+ "weighting": {
+  "status": "suppressed",
+  "files": [],
+  "disclosure": "No ODA college headcounts in data/weights_optional/. Campus-wide weighted totals are suppressed; results are unweighted (colleges sampled in proportion to CDS 2025-26 enrollment, not weighted to ODA headcounts)."
+ },
+ "calibration": [
+  {
+   "target_id": "HS_ATTEMPT_GT12_REG",
+   "observed": 0.1019,
+   "within_tolerance": true,
+   "status": "pass_fail"
+  },
+  {
+   "target_id": "HS_ATTEMPT_GT12_RAW",
+   "observed": 0.1019,
+   "within_tolerance": true,
+   "status": "pass_fail"
+  },
+  {
+   "target_id": "HS_ATTEMPT_15P_RAW",
+   "observed": 0.1248,
+   "within_tolerance": true,
+   "status": "pass_fail"
+  },
+  {
+   "target_id": "HS_EARNED_NULL",
+   "observed": 0.4046,
+   "within_tolerance": true,
+   "status": "pass_fail"
+  },
+  {
+   "target_id": "DIAG_15_TO_12_DROP_RATE",
+   "observed": 0.1844,
+   "within_tolerance": NaN,
+   "status": "diagnostic_only"
+  },
+  {
+   "target_id": "CDS_NEED_GRANT_SHARE_ALL_FT",
+   "observed": 0.372,
+   "within_tolerance": true,
+   "status": "calibrated_by_construction"
+  },
+  {
+   "target_id": "FORMAT_CLARITY_NO_LIFT",
+   "observed": NaN,
+   "within_tolerance": NaN,
+   "status": "not_run"
+  },
+  {
+   "target_id": "WEIGHTING_GUARDRAIL",
+   "observed": NaN,
+   "within_tolerance": NaN,
+   "status": "suppressed"
+  }
+ ]
+}

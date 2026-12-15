@@ -72,7 +72,8 @@ def main():
 
     # 9: billing drift — decisions vs ledger, and ledger vs a fresh deterministic recomputation (stale-ledger guard)
     drift = (df.effective_delta_usd_confirmed - df.ledger_delta_usd).abs() >= 0.01
-    profiles = {p["synthetic_id"]: p for p in read_jsonl(PROFILES / "profiles.jsonl")}
+    prof_path = Path(args.ledger).parent / "profiles.jsonl" if args.ledger else PROFILES / "profiles.jsonl"
+    profiles = {p["synthetic_id"]: p for p in read_jsonl(prof_path)}
     stale = []
     for sc in df.scenario_id:
         sid, model, fmt = sc.split("|")
@@ -86,7 +87,7 @@ def main():
     # the recomputation above, option coherence) and confirm no pre-Fall-2027 graduates entered the frame
     viol = []
     for r in read_jsonl(files["raw"]):
-        _, errs = validate_response(json.dumps(r["output"]), ledger[r["scenario_id"]])
+        _, errs = validate_response(json.dumps(r["output"]), ledger[r["scenario_id"]], stored=True)
         viol += [(r["scenario_id"], d) for _, d in errs]
     pre = sorted(set(pre_fall_2027([ledger[s] for s in df.scenario_id])))
     g["10_toggle_fidelity_HARD_STOP"] = {"validator_violations": len(viol), "examples": viol[:10], "pre_fall_2027": pre[:20],

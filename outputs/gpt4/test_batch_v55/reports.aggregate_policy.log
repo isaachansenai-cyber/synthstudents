@@ -1,0 +1,41 @@
+{
+ "H1_return_rate_delta": {
+  "metric": "H1_return_rate",
+  "group_dim": "ALL",
+  "group": "ALL",
+  "n_pairs": 60,
+  "current_schedule": 0.8,
+  "model_a": 0.8167,
+  "delta": 0.0167,
+  "se": 0.029,
+  "ci95_low": -0.0402,
+  "ci95_high": 0.0736
+ },
+ "H2_credits_delta_among_returners": {
+  "metric": "H2_credits_among_returners",
+  "group_dim": "ALL",
+  "group": "ALL",
+  "n_pairs": 47,
+  "current_schedule": 13.2766,
+  "model_a": 12.8298,
+  "delta": -0.4468,
+  "se": 0.2036,
+  "ci95_low": -0.8459,
+  "ci95_high": -0.0478
+ },
+ "weighting": {
+  "status": "suppressed",
+  "files": [],
+  "disclosure": "No ODA college headcounts in data/weights_optional/. Campus-wide weighted totals are suppressed; results are unweighted (colleges sampled in proportion to CDS 2025-26 enrollment, not weighted to ODA headcounts)."
+ }
+}
+                  target_id  observed  tolerance_low  tolerance_high within_tolerance                     status
+        HS_ATTEMPT_GT12_REG    0.1277         0.0700          0.1200            False                  pass_fail
+        HS_ATTEMPT_GT12_RAW    0.1277         0.0840          0.1210            False                  pass_fail
+         HS_ATTEMPT_15P_RAW    0.1064         0.0710          0.1350             True                  pass_fail
+             HS_EARNED_NULL    0.4468        -0.5000          0.5000             True                  pass_fail
+    DIAG_15_TO_12_DROP_RATE    0.1481            NaN             NaN              NaN            diagnostic_only
+CDS_NEED_GRANT_SHARE_ALL_FT    0.3667         0.3615          0.3815             True calibrated_by_construction
+      STATUS_QUO_LEAVE_RATE    0.2000         0.0300          0.1340            False             soft_benchmark
+     FORMAT_CLARITY_NO_LIFT       NaN            NaN             NaN              NaN                    not_run
+        WEIGHTING_GUARDRAIL       NaN            NaN             NaN              NaN                 suppressed

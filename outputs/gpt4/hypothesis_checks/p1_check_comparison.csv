@@ -1,0 +1,10 @@
+,in bill prompt (run 4 control),"in bill prompt (check f, earlier)","in bill prompt, all bills shown (h3)","separate call (seeds 42,43)"
+n_answers,120,120,120,120
+share Current / A / B,0.36 / 0.27 / 0.38,0.31 / 0.27 / 0.42,0.48 / 0.31 / 0.22,0.30 / 0.13 / 0.57
+"same answer, same person, other rule's prompt",0.43,0.47,0.78,
+picks own cheapest rule (untied rows),0.47 (n=58; chance 0.33),0.41 (n=58; chance 0.33),0.98 (n=58; chance 0.33),0.24 (n=58; chance 0.33)
+Cramer's V with trait level,"{'debt_aversion': np.float64(0.18), 'certainty_sensitivity': np.float64(0.17), 'fairness_sensitivity': np.float64(0.17), 'credit_efficiency': np.float64(0.22), 'planning_stress': np.float64(0.17)}","{'debt_aversion': np.float64(0.21), 'certainty_sensitivity': np.float64(0.16), 'fairness_sensitivity': np.float64(0.22), 'credit_efficiency': np.float64(0.33), 'planning_stress': np.float64(0.25)}","{'debt_aversion': np.float64(0.17), 'certainty_sensitivity': np.float64(0.22), 'fairness_sensitivity': np.float64(0.15), 'credit_efficiency': np.float64(0.3), 'planning_stress': np.float64(0.24)}","{'debt_aversion': np.float64(0.2), 'certainty_sensitivity': np.float64(0.16), 'fairness_sensitivity': np.float64(0.06), 'credit_efficiency': np.float64(0.2), 'planning_stress': np.float64(0.17)}"
+share preferring A by usual load,"{'<12': np.float64(0.79), '12-14': np.float64(0.22), '15+': np.float64(0.19)}","{'<12': np.float64(0.86), '12-14': np.float64(0.19), '15+': np.float64(0.19)}","{'<12': np.float64(0.79), '12-14': np.float64(0.34), '15+': np.float64(0.2)}","{'<12': np.float64(0.93), '12-14': np.float64(0.09), '15+': np.float64(0.0)}"
+"same answer, same prompt, rerun (r4 vs f)",0.69,,,
+"same answer, same person, other seed",,,,0.63
+matches in-bill-prompt answer: current-bill / Model-A-bill prompt,,,,0.48 / 0.60

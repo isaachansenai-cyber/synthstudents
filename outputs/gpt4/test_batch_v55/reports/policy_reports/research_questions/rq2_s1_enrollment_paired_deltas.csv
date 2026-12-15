@@ -1,0 +1,69 @@
+outcome,group_dim,group,n_pairs,current_schedule,model_a,delta,se,ci95_low,ci95_high
+return_rate,ALL,ALL,60,0.8,0.8167,0.0167,0.029,-0.0402,0.0736
+return_rate,bill_change_bin,decrease $0-500,3,1.0,1.0,0.0,0.0,0.0,0.0
+return_rate,bill_change_bin,decrease >$500,6,0.5,0.8333,0.3333,0.2108,-0.0799,0.7465
+return_rate,bill_change_bin,increase $0-250,5,1.0,1.0,0.0,0.0,0.0,0.0
+return_rate,bill_change_bin,increase $250-750,7,0.8571,0.8571,0.0,0.0,0.0,0.0
+return_rate,bill_change_bin,increase >$750,16,0.625,0.625,0.0,0.0,0.0,0.0
+return_rate,bill_change_bin,no change,23,0.913,0.8696,-0.0435,0.0435,-0.1287,0.0417
+return_rate,college,CAS,10,0.8,0.7,-0.1,0.1,-0.296,0.096
+return_rate,college,EEJ,10,1.0,1.0,0.0,0.0,0.0,0.0
+return_rate,college,ENGR,10,0.8,0.8,0.0,0.0,0.0,0.0
+return_rate,college,EXPL,10,0.7,0.7,0.0,0.0,0.0,0.0
+return_rate,college,HSB,10,0.7,0.9,0.2,0.1333,-0.0613,0.4613
+return_rate,college,QCANR,10,0.8,0.8,0.0,0.0,0.0,0.0
+return_rate,program_structure,double_major,4,0.5,0.5,0.0,0.0,0.0,0.0
+return_rate,program_structure,major_only,37,0.8378,0.8378,0.0,0.0387,-0.0759,0.0759
+return_rate,program_structure,major_plus_minor,19,0.7895,0.8421,0.0526,0.0526,-0.0505,0.1558
+return_rate,aid_type,fixed_dollar,29,0.7931,0.8276,0.0345,0.0345,-0.0331,0.1021
+return_rate,aid_type,no_gift_aid,27,0.7778,0.7778,0.0,0.0534,-0.1046,0.1046
+return_rate,aid_type,percentage_of_eligible_tuition,2,1.0,1.0,0.0,0.0,0.0,0.0
+return_rate,aid_type,waiver,2,1.0,1.0,0.0,0.0,0.0,0.0
+return_rate,baseline_load,12,5,0.8,0.8,0.0,0.0,0.0,0.0
+return_rate,baseline_load,13-14,6,0.6667,0.6667,0.0,0.0,0.0,0.0
+return_rate,baseline_load,15+,33,0.8182,0.8788,0.0606,0.0422,-0.0221,0.1433
+return_rate,baseline_load,9-11 (part time),16,0.8125,0.75,-0.0625,0.0625,-0.185,0.06
+return_rate,toggle_transition_aid,hold_harmless_2yr_continuing,29,0.8621,0.8621,0.0,0.0496,-0.0973,0.0973
+return_rate,toggle_transition_aid,none,31,0.7419,0.7742,0.0323,0.0323,-0.031,0.0955
+return_rate,toggle_merit_waiver_cap,capped_at_12_credits,35,0.8,0.8571,0.0571,0.0398,-0.0209,0.1352
+return_rate,toggle_merit_waiver_cap,uncapped,25,0.8,0.76,-0.04,0.04,-0.1184,0.0384
+return_rate,toggle_shift_flexibility,fixed_shift,25,0.76,0.84,0.08,0.0554,-0.0285,0.1885
+return_rate,toggle_shift_flexibility,flexible_shift,35,0.8286,0.8,-0.0286,0.0286,-0.0846,0.0274
+return_rate,toggle_debt_tolerance,credit_tolerant,34,0.7941,0.8235,0.0294,0.0294,-0.0282,0.0871
+return_rate,toggle_debt_tolerance,debt_averse,26,0.8077,0.8077,0.0,0.0555,-0.1087,0.1087
+return_rate,pell_recipient,Pell,22,0.8636,0.8182,-0.0455,0.0455,-0.1345,0.0436
+return_rate,pell_recipient,no Pell,38,0.7632,0.8158,0.0526,0.0367,-0.0193,0.1246
+credits_among_returners,ALL,ALL,47,13.2766,12.8298,-0.4468,0.2036,-0.8459,-0.0478
+credits_among_returners,bill_change_bin,decrease $0-500,3,9.0,9.0,0.0,0.0,0.0,0.0
+credits_among_returners,bill_change_bin,decrease >$500,3,11.6667,12.6667,1.0,1.0,-0.96,2.96
+credits_among_returners,bill_change_bin,increase $0-250,5,11.4,11.4,0.0,0.0,0.0,0.0
+credits_among_returners,bill_change_bin,increase $250-750,6,13.0,12.5,-0.5,0.5,-1.48,0.48
+credits_among_returners,bill_change_bin,increase >$750,10,15.3,13.2,-2.1,0.4583,-2.9982,-1.2018
+credits_among_returners,bill_change_bin,no change,20,13.7,13.7,0.0,0.2176,-0.4266,0.4266
+credits_among_returners,college,CAS,7,14.2857,13.0,-1.2857,0.6061,-2.4737,-0.0978
+credits_among_returners,college,EEJ,10,13.3,13.0,-0.3,0.3,-0.888,0.288
+credits_among_returners,college,ENGR,8,12.5,12.875,0.375,0.375,-0.36,1.11
+credits_among_returners,college,EXPL,7,14.2857,13.4286,-0.8571,0.5533,-1.9416,0.2273
+credits_among_returners,college,HSB,7,11.5714,12.0,0.4286,0.4286,-0.4114,1.2686
+credits_among_returners,college,QCANR,8,13.75,12.625,-1.125,0.5489,-2.2009,-0.0491
+credits_among_returners,program_structure,double_major,2,15.5,15.5,0.0,0.0,0.0,0.0
+credits_among_returners,program_structure,major_only,30,13.2667,12.7667,-0.5,0.2526,-0.995,-0.005
+credits_among_returners,program_structure,major_plus_minor,15,13.0,12.6,-0.4,0.4,-1.184,0.384
+credits_among_returners,aid_type,fixed_dollar,23,13.2174,12.5652,-0.6522,0.2638,-1.1693,-0.1351
+credits_among_returners,aid_type,no_gift_aid,20,13.15,13.0,-0.15,0.3424,-0.8211,0.5211
+credits_among_returners,aid_type,percentage_of_eligible_tuition,2,15.5,14.0,-1.5,1.5,-4.44,1.44
+credits_among_returners,aid_type,waiver,2,13.0,13.0,0.0,0.0,0.0,0.0
+credits_among_returners,baseline_load,12,4,11.25,12.0,0.75,0.75,-0.72,2.22
+credits_among_returners,baseline_load,13-14,4,13.75,12.25,-1.5,0.866,-3.1974,0.1974
+credits_among_returners,baseline_load,15+,27,15.0741,14.4074,-0.6667,0.2924,-1.2397,-0.0937
+credits_among_returners,baseline_load,9-11 (part time),12,9.75,9.75,0.0,0.0,0.0,0.0
+credits_among_returners,toggle_transition_aid,hold_harmless_2yr_continuing,24,13.2083,13.3333,0.125,0.2196,-0.3055,0.5555
+credits_among_returners,toggle_transition_aid,none,23,13.3478,12.3043,-1.0435,0.3046,-1.6406,-0.4464
+credits_among_returners,toggle_merit_waiver_cap,capped_at_12_credits,28,12.8214,12.7143,-0.1071,0.2431,-0.5836,0.3693
+credits_among_returners,toggle_merit_waiver_cap,uncapped,19,13.9474,13.0,-0.9474,0.3287,-1.5916,-0.3031
+credits_among_returners,toggle_shift_flexibility,fixed_shift,19,12.5789,12.1053,-0.4737,0.3451,-1.1501,0.2028
+credits_among_returners,toggle_shift_flexibility,flexible_shift,28,13.75,13.3214,-0.4286,0.2542,-0.9268,0.0697
+credits_among_returners,toggle_debt_tolerance,credit_tolerant,27,13.2222,12.8889,-0.3333,0.2446,-0.8127,0.1461
+credits_among_returners,toggle_debt_tolerance,debt_averse,20,13.35,12.75,-0.6,0.3509,-1.2878,0.0878
+credits_among_returners,pell_recipient,Pell,18,11.8333,11.6667,-0.1667,0.2943,-0.7435,0.4101
+credits_among_returners,pell_recipient,no Pell,29,14.1724,13.5517,-0.6207,0.2737,-1.1571,-0.0842

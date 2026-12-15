@@ -1,5 +1,5 @@
 {
- "rows": 3812,
+ "rows": 2012,
  "mode1": "complete",
  "mode2": "skipped: data/benchmarks/research_benchmarks_frozen_v1.csv not present (Q7: no item-level benchmark distribution)"
 }

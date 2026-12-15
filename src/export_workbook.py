@@ -1,9 +1,9 @@
 """Export the full run's raw responses and prompt logs to one Excel workbook (outputs/gpt4/full_run_workbook.xlsx).
 
-The 3,812 logged prompts are about 53 MB of text, mostly repeated instructions. To keep the workbook small, every
+The 2,012 logged prompts (undergraduates only) are mostly repeated instructions. To keep the workbook small, every
 prompt is stored as a shared template plus the parts that differ per scenario:
 
-  * Prompt_Template: one row per piece, in order, per sample. A piece is either literal shared text or the name of
+  * Prompt_Template: one row per piece, in order. A piece is either literal shared text or the name of
     a variable column in Prompts.
   * Prompts: one row per scenario with only the varying text (one column per variable), plus a full_prompt column
     whose Excel formula rebuilds the exact prompt by joining the pieces.
@@ -35,10 +35,10 @@ from openpyxl.styles import Alignment, Font
 from openpyxl.utils import get_column_letter
 
 from canonical_schema import ALL_Q_IDS, ROOT, read_jsonl
-from prompt_builder import tpl
+from prompt_builder import system_static
 
 HEADER = re.compile(r"^=== .* ===$")
-SAMPLES = {"sample1_continuing_ug": "S1", "sample2_utah_admit_senior": "S2"}
+SAMPLES = {"sample1_continuing_ug": "S1"}   # undergraduates (Sample 1) only
 
 
 SECTION_NAMES = [("who you are", "who_you_are"), ("fall 2027 price and offer card", "price_card"), ("your options", "options"),
@@ -60,7 +60,8 @@ def sections(user: str) -> list[tuple[str, str]]:
     out, name, buf = [], "intro", []
     for line in user.split("\n"):
         if HEADER.match(line):
-            out.append((name, "\n".join(buf)))
+            if buf or out:   # v5.4: the text after the rules starts with a header, so there is no intro to keep
+                out.append((name, "\n".join(buf)))
             name, buf = slug(line), []
         buf.append(line)
     out.append((name, "\n".join(buf)))
@@ -86,6 +87,14 @@ def trim(values: list[str]) -> tuple[str, list[str], str]:
     suf = suf[cut:]  # start the shared text at a word boundary
     mids = [r[: len(r) - len(suf)] if suf else r for r in rest]
     return pre, mids, suf
+
+
+def template_tag(tag: str, names: tuple[str, ...]) -> str:
+    """Name a template by sample and block order (attitude items before or after the decision questions)."""
+    if "attitude_items" in names and "decision_questions" in names:
+        first = "attitudes_first" if names.index("attitude_items") < names.index("decision_questions") else "decisions_first"
+        return f"{tag}_{first}"
+    return f"{tag}_" + "-".join(n for n in names if n != "intro")
 
 
 def build_template(prompts: dict[str, str], tag: str):
@@ -241,29 +250,36 @@ def main():
     if missing:
         raise SystemExit(f"{len(missing)} answered scenarios have no logged prompt, e.g. {sorted(missing)[:3]}")
 
-    system = tpl("system_v5_1.txt")
+    system = system_static()   # v5.4: the rules part; the persona that follows varies by person
     order = sorted(raw, key=lambda s: (SAMPLES[raw[s]["sample_id"]], raw[s]["synthetic_id"], s))
-    pieces_all, vals_all = [], {}
+    pieces_all, vals_all, tmpl_of = [], {}, {}
     for samp, tag in SAMPLES.items():
         ids = [s for s in order if raw[s]["sample_id"] == samp]
         users = {}
         for s in ids:
             full = plog[s]["prompt"]
-            if not full.startswith(system + "\n"):
-                raise SystemExit(f"{s}: logged prompt does not start with prompts/system_v5_1.txt")
-            users[s] = full[len(system) + 1:]
-        pieces, vals = relabel(*build_template(users, tag))
-        pieces = [("system_message", "text", system), ("system_message", "text", "\n")] + pieces
-        pieces_all += [(tag, *p) for p in pieces]
-        vals_all.update(vals)
+            if not full.startswith(system):
+                raise SystemExit(f"{s}: logged prompt does not start with the prompts/system_v5_4.txt rules")
+            users[s] = full[len(system):]
+        # v5.4 counterbalances block order per person, so build one template per section order
+        groups = OrderedDict()
+        for s in ids:
+            groups.setdefault(tuple(n for n, _ in sections(users[s])), []).append(s)
+        for names, gids in groups.items():
+            ttag = template_tag(tag, names)
+            pieces, vals = relabel(*build_template({s: users[s] for s in gids}, ttag))
+            pieces = [("system_message", "text", system)] + pieces
+            pieces_all += [(ttag, *p) for p in pieces]
+            vals_all.update(vals)
+            tmpl_of.update({s: ttag for s in gids})
 
     var_names = list(OrderedDict.fromkeys(p[3] for p in pieces_all if p[2] == "var"))
-    by_sample = {tag: [(seg, kind, t) for (s, seg, kind, t) in pieces_all if s == tag] for tag in SAMPLES.values()}
+    tmpl_tags = list(OrderedDict.fromkeys(p[0] for p in pieces_all))
+    by_sample = {tag: [(seg, kind, t) for (s, seg, kind, t) in pieces_all if s == tag] for tag in tmpl_tags}
 
     # in-memory exactness check before writing anything
     for s in order:
-        tag = SAMPLES[raw[s]["sample_id"]]
-        if rebuild(by_sample[tag], vals_all[s]) != plog[s]["prompt"]:
+        if rebuild(by_sample[tmpl_of[s]], vals_all[s]) != plog[s]["prompt"]:
             raise SystemExit(f"template rebuild mismatch for {s}")
 
     wb = Workbook()
@@ -272,12 +288,12 @@ def main():
 
     # ---- Prompt_Template
     wt = wb.create_sheet("Prompt_Template")
-    hdr = ["sample", "piece_no", "section", "piece_type", "text_or_variable", "chars"]
+    hdr = ["template", "piece_no", "section", "piece_type", "text_or_variable", "chars"]
     for c, h in enumerate(hdr, 1):
         put(wt, 1, c, h).font = Font(bold=True)
     piece_row = {}
     r = 2
-    for tag in SAMPLES.values():
+    for tag in tmpl_tags:
         for n, (seg, kind, t) in enumerate(by_sample[tag], 1):
             put(wt, r, 1, tag)
             put(wt, r, 2, n)
@@ -294,23 +310,23 @@ def main():
 
     # ---- Prompts
     wp = wb.create_sheet("Prompts")
-    fixed = ["scenario_id", "sample", "synthetic_id", "policy_model", "est_prompt_tokens", "prompt_sha256", "full_prompt"]
+    fixed = ["scenario_id", "sample", "template", "synthetic_id", "policy_model", "est_prompt_tokens", "prompt_sha256", "full_prompt"]
     cols = fixed + var_names
     col_of = {c: i for i, c in enumerate(cols, 1)}
     for c, h in enumerate(cols, 1):
         put(wp, 1, c, h).font = Font(bold=True)
     for r, s in enumerate(order, 2):
         rr, tag = raw[s], SAMPLES[raw[s]["sample_id"]]
-        for name, v in [("scenario_id", s), ("sample", tag), ("synthetic_id", rr["synthetic_id"]),
+        for name, v in [("scenario_id", s), ("sample", tag), ("template", tmpl_of[s]), ("synthetic_id", rr["synthetic_id"]),
                         ("policy_model", rr["policy_model"]), ("est_prompt_tokens", plog[s]["est_prompt_tokens"]),
                         ("prompt_sha256", rr["prompt_sha256"])]:
             put(wp, r, col_of[name], v)
         for name, v in vals_all[s].items():
             put(wp, r, col_of[name], v)
         refs = []
-        for n, (seg, kind, t) in enumerate(by_sample[tag], 1):
+        for n, (seg, kind, t) in enumerate(by_sample[tmpl_of[s]], 1):
             if kind == "text":
-                refs.append(f"Prompt_Template!$E${piece_row[(tag, n)]}")
+                refs.append(f"Prompt_Template!$E${piece_row[(tmpl_of[s], n)]}")
             else:
                 refs.append(f"{get_column_letter(col_of[t])}{r}")
         wp.cell(row=r, column=col_of["full_prompt"], value="=" + "&".join(refs))
@@ -348,7 +364,8 @@ def main():
     write_df(wb.create_sheet("Profiles"), profs, widths={"synthetic_id": 16})
 
     # ---- Retries (validator feedback that triggered a second attempt; token-guard warnings excluded)
-    err = pd.read_csv(os.path.join(run, "gpt4_errors.csv"))
+    ep = os.path.join(run, "gpt4_errors.csv")   # absent when every call passed on the first attempt
+    err = pd.read_csv(ep) if os.path.exists(ep) else pd.DataFrame(columns=["scenario_id", "attempt", "error_type", "detail"])
     retries = err[~err.error_type.str.startswith("token_guard")].reset_index(drop=True)
     write_df(wb.create_sheet("Retries"), retries, widths={"scenario_id": 44, "detail": 100})
 
@@ -372,15 +389,17 @@ def main():
         ("Prompts", f"{len(order):,} rows. Only the parts of each prompt that differ between scenarios, one column per "
          "variable. full_prompt is an Excel formula that rebuilds the exact prompt sent to the model; click a cell "
          "and widen the column or copy it into a text editor to read it."),
-        ("Prompt_Template", "The shared text, stored once per sample (S1 continuing students, S2 high-school seniors). "
+        ("Prompt_Template", "The shared text, stored once per template (S1: continuing USU Logan undergraduates). "
+         "Each person sees the attitude items before or after the decision questions (counterbalanced), so there "
+         "is one template per block order; the Prompts column 'template' names the one each prompt uses. "
          "Read top to bottom: shared-text pieces are the literal text; variable pieces name the Prompts column "
          "inserted at that point. Piece 1 is the system message, piece 2 the newline joining it to the user "
          "message; everything after is the user message."),
-        ("Profiles", "Person-level inputs for all 1,906 profiles (school, credits, aid, household finances, Pell, "
+        ("Profiles", f"Person-level inputs for all {len(profs):,} undergraduate profiles (college, credits, aid, household finances, Pell, "
          "latent traits). audit_only_demographics.* are synthetic and never appear in a prompt; they are used only "
          "by the bias audit."),
-        ("Retries", "The validator feedback that sent an answer back for a second attempt. Every scenario succeeded "
-         "by attempt 2. The retry message (prompt plus feedback) is not in Prompts, which holds the first-attempt "
+        ("Retries", f"The validator feedback that sent an answer back for another attempt ({len(retries):,} rows). Every "
+         f"scenario succeeded by attempt {int(pd.to_numeric(resp['attempts'], errors='coerce').max())}. The retry message (prompt plus feedback) is not in Prompts, which holds the first-attempt "
          "prompt."),
         ("Run_Info", "run_manifest.json: model, effective call parameters, seeds, git commit, token totals."),
         ("", None),
@@ -414,7 +433,7 @@ def main():
     bad = 0
     for row in p.iter_rows(min_row=2, values_only=True):
         d = dict(zip(head, row))
-        txt = rebuild(tmpl[d["sample"]], {k: (v or "") for k, v in d.items()})
+        txt = rebuild(tmpl[d["template"]], {k: (v or "") for k, v in d.items()})
         sid = d["scenario_id"]
         if txt != plog[sid]["prompt"] or hashlib.sha256(txt.encode()).hexdigest()[:16] != raw[sid]["prompt_sha256"]:
             bad += 1

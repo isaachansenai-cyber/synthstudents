@@ -1,14 +1,17 @@
 """Research-question tables (run after generate.py; complements aggregate_policy.py).
 
-RQ1 How might the policy change affect attitudes toward USU among current and potential undergraduates?
-    -> paired change in each attitude construct (reverse-scored 1-5 means) and item, overall, by sample and by the
-       direction/size of the person's own bill change; structure preference (P1) shares by arm and bill change.
-RQ2 How might the policy change affect enrollment behaviour among current undergraduates (Sample 1)?
+Undergraduates (Sample 1: continuing USU Logan undergraduates) only.
+RQ1 How might the policy change affect students' attitudes toward the trade-offs it creates?
+    -> paired change in each attitude construct (reverse-scored 1-5 means: debt aversion, cost certainty, fairness,
+       credit efficiency = taking only the credits needed / fewer minors and second majors, planning stress) and item,
+       overall and by the person's own bill change, program structure and load. Two preference measures (2026-12-14):
+         * P1 given your bills: the bill prompt's final question, which lists the person's own bill under both plans
+           (reported by the plan in effect, which is the only difference between the arms);
+         * P1 without bills: a separate call per person with the persona and the two plan descriptions only
+           (src/p1_separate.py; read from <run-dir>/p1_separate if present), reported with seed-to-seed agreement.
+RQ2 How might the policy change affect enrollment behaviour among current undergraduates?
     -> Current-to-Model-A choice transitions; return and credit changes by bill-change bin, toggle and aid
        subgroup; how bill increases are absorbed; decisive constraints by arm.
-RQ3 How might the policy change affect school selection among admitted Utah seniors (Sample 2)?
-    -> Current-to-Model-A choice transitions; Logan share and switching by GPA cliff, Pell, home distance and
-       bill-change bin; decisive constraints and parent-student conflict by arm.
 
 Every comparison is paired within person (same profile, both arms), so the difference isolates the tuition rule.
 Archetypes A1-A6 are excluded. Output: outputs/policy_reports/research_questions/ (tables + rq_summary.json).
@@ -22,7 +25,7 @@ import pandas as pd
 
 from aggregate_policy import A, C, paired_stat
 from analysis_io import cli, load_frame, out_root
-from canonical_schema import ALL_Q_IDS, COMPETITORS, atomic_write_csv, atomic_write_json
+from canonical_schema import ALL_Q_IDS, atomic_write_csv, atomic_write_json
 from question_bank import construct_map, reverse_ids
 
 DELTA_BINS = [-np.inf, -500, -0.005, 0.005, 250, 750, np.inf]
@@ -42,6 +45,8 @@ def prepare(df: pd.DataFrame) -> pd.DataFrame:
     df["person_bill_change_usd"] = df.synthetic_id.map(d)
     df["bill_change_bin"] = pd.cut(df.person_bill_change_usd, DELTA_BINS, labels=DELTA_LABELS).astype(str)
     df["pell_recipient"] = np.where(df.pell_full_time_usd > 0, "Pell", "no Pell")
+    df["baseline_load"] = np.select([df.baseline_credits < 12, df.baseline_credits == 12, df.baseline_credits < 15],
+                                    ["9-11 (part time)", "12", "13-14"], "15+")
     df["enroll_logan"] = df.returns_or_enrolls_usu_logan.astype(float)
     df["prefers_model_a"] = (df.preferred_model == A).astype(float)
     df["prefers_current"] = (df.preferred_model == C).astype(float)
@@ -68,11 +73,6 @@ def s1_cat(o):
         o, "transfer" if str(o).startswith("XFER_") else o)
 
 
-def s2_cat(o):
-    return {"USU_15": "Logan 15 cr", "USU_12": "Logan 12 cr", "DEFER": "planned deferral", "NO_COLLEGE": "no college"}.get(
-        o, o if o in COMPETITORS else o)
-
-
 def share_by_arm(d, col, dims):
     rows = []
     for dim in ["ALL"] + dims:
@@ -88,20 +88,20 @@ def rq1(df):
     cons = [c for c in df.columns if c.startswith("construct_")]
     rows = []
     for c in cons:
-        rows += grouped(df, c, c.removeprefix("construct_"), ["sample", "bill_change_bin"])
+        rows += grouped(df, c, c.removeprefix("construct_"), ["bill_change_bin", "program_structure", "baseline_load"])
     items = []
     for q in ALL_Q_IDS:
-        items += [{"item": q, **r} for r in grouped(df, q, q, ["sample"])]
+        items += [{"item": q, **r} for r in grouped(df, q, q, ["program_structure"])]
     pref = []
-    for col, lab in [("prefers_model_a", "share preferring Model A"), ("prefers_current", "share preferring Current")]:
-        pref += grouped(df, col, lab, ["sample", "bill_change_bin"])
+    for col, lab in [("prefers_model_a", "share preferring Model A (given your bills)"),
+                     ("prefers_current", "share preferring Current (given your bills)")]:
+        pref += grouped(df, col, lab, ["bill_change_bin", "baseline_load"])
     return pd.DataFrame(rows), pd.DataFrame(items), pd.DataFrame(pref)
 
 
 def rq2(df):
     s1 = df[df["sample"] == "S1"].copy()
-    s1["baseline_load"] = np.where(s1.baseline_credits <= 12, "12", np.where(s1.baseline_credits < 15, "13-14", "15+"))
-    dims = ["bill_change_bin", "college", "aid_type", "baseline_load", "toggle_transition_aid", "toggle_merit_waiver_cap",
+    dims = ["bill_change_bin", "college", "program_structure", "aid_type", "baseline_load", "toggle_transition_aid", "toggle_merit_waiver_cap",
             "toggle_shift_flexibility", "toggle_debt_tolerance", "pell_recipient"]
     ret = grouped(s1, "enroll_logan", "return_rate", dims)
     both = s1[s1.groupby("synthetic_id").enroll_logan.transform("min") == 1]
@@ -113,15 +113,32 @@ def rq2(df):
     return pd.DataFrame(ret + cred), transitions(s1, s1_cat), absorb, share_by_arm(s1, "binding_constraint", [])
 
 
-def rq3(df):
-    s2 = df[df["sample"] == "S2"].copy()
-    s2["gpa_cliff"] = np.where(s2.gpa_cliff_flag.astype(bool), "within 0.03 of a GPA cutoff", "not near a cutoff")
-    s2["home_distance"] = np.where(s2.school_id.isin(["HS01", "HS02", "HS03"]), "commutable to Logan", "would move to Logan")
-    s2["switch_competitor"] = s2.chosen_option_id.isin(COMPETITORS).astype(float)
-    dims = ["bill_change_bin", "school_name", "gpa_cliff", "pell_recipient", "home_distance", "aid_type"]
-    rows = grouped(s2, "enroll_logan", "logan_share", dims) + grouped(s2, "switch_competitor", "competitor_share", dims)
-    return (pd.DataFrame(rows), transitions(s2, s2_cat), share_by_arm(s2, "binding_constraint", []),
-            share_by_arm(s2, "parent_student_conflict_occurred", []))
+def p1_no_bill(df: pd.DataFrame, run_dir) -> tuple[pd.DataFrame, dict] | tuple[None, None]:
+    """Separate-call P1 (no bill, no rule in effect): share preferring Model A per person (mean over draws), by group."""
+    from pathlib import Path
+    from canonical_schema import read_jsonl
+    p = Path(run_dir) / "p1_separate" / "responses_raw.jsonl"
+    if not p.exists():
+        return None, None
+    s = pd.DataFrame(read_jsonl(p))
+    s = s[s.synthetic_id.isin(set(df.synthetic_id))]
+    if s.empty:
+        return None, None
+    w = s.pivot_table(index="synthetic_id", columns="seed", values="preferred_model", aggfunc="first")
+    person = df[df.policy_model == A].drop_duplicates("synthetic_id").set_index("synthetic_id")
+    pa = s.assign(a=(s.preferred_model == A).astype(float)).groupby("synthetic_id").a.mean()
+    rows = []
+    for dim in ["ALL", "bill_change_bin", "baseline_load", "college", "program_structure"]:
+        groups = [("ALL", pa.index)] if dim == "ALL" else [(g, gi.index) for g, gi in person.loc[pa.index].groupby(dim)]
+        for g, ids in groups:
+            x = pa.loc[ids]
+            rows.append({"outcome": "share preferring Model A (no bill, separate call)", "group_dim": dim, "group": g,
+                         "n_persons": len(x), "share": round(float(x.mean()), 4),
+                         "se": round(float(x.std(ddof=1) / np.sqrt(len(x))), 4) if len(x) > 1 else np.nan})
+    seeds = list(w.columns)
+    agree = float((w[seeds[0]] == w[seeds[1]]).mean()) if len(seeds) > 1 else None
+    return pd.DataFrame(rows), {"share_preferring_model_a": round(float(pa.mean()), 4), "n_persons": int(len(pa)),
+                                "draws": seeds, "same_answer_across_draws": None if agree is None else round(agree, 4)}
 
 
 def main():
@@ -132,28 +149,26 @@ def main():
     atomic_write_csv(a_cons, out / "rq1_attitude_construct_paired_deltas.csv")
     atomic_write_csv(a_items, out / "rq1_attitude_item_paired_deltas.csv")
     atomic_write_csv(a_pref, out / "rq1_structure_preference.csv")
+    nb_rows, nb_summary = p1_no_bill(df, args.run_dir)
+    if nb_rows is not None:
+        atomic_write_csv(nb_rows, out / "rq1_structure_preference_no_bill.csv")
     b_rows, b_trans, b_abs, b_bind = rq2(df)
     atomic_write_csv(b_rows, out / "rq2_s1_enrollment_paired_deltas.csv")
     atomic_write_csv(b_trans.reset_index(), out / "rq2_s1_choice_transitions.csv")
     atomic_write_csv(b_abs.reset_index(names="absorber"), out / "rq2_s1_how_increases_are_absorbed.csv")
     atomic_write_csv(b_bind, out / "rq2_s1_binding_constraints_by_arm.csv")
-    c_rows, c_trans, c_bind, c_conf = rq3(df)
-    atomic_write_csv(c_rows, out / "rq3_s2_selection_paired_deltas.csv")
-    atomic_write_csv(c_trans.reset_index(), out / "rq3_s2_choice_transitions.csv")
-    atomic_write_csv(c_bind, out / "rq3_s2_binding_constraints_by_arm.csv")
-    atomic_write_csv(c_conf, out / "rq3_s2_parent_student_conflict_by_arm.csv")
     pick = lambda t, o, dim="ALL": t[(t.outcome == o) & (t.group_dim == dim)].drop(columns=["outcome"]).to_dict("records")
     summary = {
-        "n_profiles": {"S1": int(df[df["sample"] == "S1"].synthetic_id.nunique()), "S2": int(df[df["sample"] == "S2"].synthetic_id.nunique())},
-        "bill_change_distribution": df[df.policy_model == A].groupby("sample").bill_change_bin.value_counts().unstack(fill_value=0).to_dict("index"),
+        "n_profiles": {"S1": int(df.synthetic_id.nunique())},
+        "bill_change_distribution": {"S1": df[df.policy_model == A].bill_change_bin.value_counts().to_dict()},
         "RQ1_constructs_ALL": {c: pick(a_cons, c)[0] for c in a_cons.outcome.unique()},
-        "RQ1_preference_ALL": {o: pick(a_pref, o)[0] for o in a_pref.outcome.unique()},
+        "RQ1_preference_given_bills_ALL": {o: pick(a_pref, o)[0] for o in a_pref.outcome.unique()},
+        "RQ1_preference_no_bill": nb_summary or "not run (no <run-dir>/p1_separate)",
         "RQ2_return_rate": pick(b_rows, "return_rate")[0], "RQ2_credits_among_returners": pick(b_rows, "credits_among_returners")[0],
-        "RQ3_logan_share": pick(c_rows, "logan_share")[0], "RQ3_competitor_share": pick(c_rows, "competitor_share")[0],
     }
     atomic_write_json(summary, out / "rq_summary.json")
     print(json.dumps(summary, indent=1, default=str))
-    print("\nS1 transitions\n", b_trans, "\n\nS2 transitions\n", c_trans)
+    print("\nS1 transitions\n", b_trans)
 
 
 if __name__ == "__main__":

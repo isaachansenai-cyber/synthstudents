@@ -3,122 +3,79 @@
   "metric": "H1_return_rate",
   "group_dim": "ALL",
   "group": "ALL",
-  "n_pairs": 900,
-  "current_schedule": 0.6867,
-  "model_a": 0.7556,
-  "delta": 0.0689,
-  "se": 0.0121,
-  "ci95_low": 0.0452,
-  "ci95_high": 0.0925
+  "n_pairs": 1000,
+  "current_schedule": 0.789,
+  "model_a": 0.828,
+  "delta": 0.039,
+  "se": 0.0115,
+  "ci95_low": 0.0165,
+  "ci95_high": 0.0615
  },
  "H2_credits_delta_among_returners": {
   "metric": "H2_credits_among_returners",
   "group_dim": "ALL",
   "group": "ALL",
-  "n_pairs": 588,
-  "current_schedule": 14.2143,
-  "model_a": 13.8214,
-  "delta": -0.3929,
-  "se": 0.0513,
-  "ci95_low": -0.4934,
-  "ci95_high": -0.2923
- },
- "H3_logan_share_delta": {
-  "metric": "H3_share_choosing_logan",
-  "group_dim": "ALL",
-  "group": "ALL",
-  "n_pairs": 1000,
-  "current_schedule": 0.446,
-  "model_a": 0.431,
-  "delta": -0.015,
-  "se": 0.0102,
-  "ci95_low": -0.0351,
-  "ci95_high": 0.0051
+  "n_pairs": 742,
+  "current_schedule": 13.1712,
+  "model_a": 12.7385,
+  "delta": -0.4326,
+  "se": 0.0457,
+  "ci95_low": -0.5222,
+  "ci95_high": -0.343
  },
  "weighting": {
   "status": "suppressed",
   "files": [],
-  "disclosure": "No ODA headcounts or 3-cohort school admit/yield weights in data/weights_optional/. Campus-wide and statewide weighted totals are suppressed; results are unweighted equal-group comparisons (150 per college, 100 per feeder school)."
+  "disclosure": "No ODA college headcounts in data/weights_optional/. Campus-wide weighted totals are suppressed; results are unweighted (colleges sampled in proportion to CDS 2025-26 enrollment, not weighted to ODA headcounts)."
  },
- "pilot_mode": false,
  "calibration": [
   {
    "target_id": "HS_ATTEMPT_GT12_REG",
-   "observed": 0.0867,
+   "observed": 0.1092,
    "within_tolerance": true,
    "status": "pass_fail"
   },
   {
    "target_id": "HS_ATTEMPT_GT12_RAW",
-   "observed": 0.0867,
+   "observed": 0.1092,
    "within_tolerance": true,
    "status": "pass_fail"
   },
   {
    "target_id": "HS_ATTEMPT_15P_RAW",
-   "observed": 0.119,
-   "within_tolerance": true,
+   "observed": 0.1361,
+   "within_tolerance": false,
    "status": "pass_fail"
   },
   {
    "target_id": "HS_EARNED_NULL",
-   "observed": 0.3929,
+   "observed": 0.4326,
    "within_tolerance": true,
    "status": "pass_fail"
   },
   {
    "target_id": "DIAG_15_TO_12_DROP_RATE",
-   "observed": 0.1233,
+   "observed": 0.1995,
    "within_tolerance": NaN,
    "status": "diagnostic_only"
   },
   {
-   "target_id": "CDS_GPA_400",
-   "observed": 0.1457,
-   "within_tolerance": false,
-   "status": "diagnostic_only"
-  },
-  {
-   "target_id": "CDS_GPA_375_399",
-   "observed": 0.4058,
-   "within_tolerance": false,
-   "status": "diagnostic_only"
-  },
-  {
-   "target_id": "CDS_GPA_350_374",
-   "observed": 0.1166,
-   "within_tolerance": true,
-   "status": "diagnostic_only"
-  },
-  {
-   "target_id": "CDS_GPA_325_349",
-   "observed": 0.148,
-   "within_tolerance": false,
-   "status": "diagnostic_only"
-  },
-  {
-   "target_id": "CDS_NEED_GRANT_SHARE",
-   "observed": 0.269,
-   "within_tolerance": true,
-   "status": "calibrated_by_construction"
-  },
-  {
    "target_id": "CDS_NEED_GRANT_SHARE_ALL_FT",
-   "observed": 0.3711,
+   "observed": 0.372,
    "within_tolerance": true,
    "status": "calibrated_by_construction"
+  },
+  {
+   "target_id": "STATUS_QUO_LEAVE_RATE",
+   "observed": 0.211,
+   "within_tolerance": false,
+   "status": "soft_benchmark"
   },
   {
    "target_id": "FORMAT_CLARITY_NO_LIFT",
    "observed": NaN,
    "within_tolerance": NaN,
    "status": "not_run"
-  },
-  {
-   "target_id": "SENIOR_RCT_2025",
-   "observed": NaN,
-   "within_tolerance": NaN,
-   "status": "dropped_design_assertion"
   },
   {
    "target_id": "WEIGHTING_GUARDRAIL",

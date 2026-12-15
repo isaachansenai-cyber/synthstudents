@@ -1,0 +1,15 @@
+group,value,n,mean_item_sd,within_person_sd,share_3,share_1_or_5,decision_entropy_bits,decision_modal_share,p1_entropy_bits,p1_modal_share
+overall,all,2000,1.308,1.389,0.089,0.389,1.49,0.579,1.571,0.381
+conditioning_arm,demographic_conditioned,1000,1.31,1.394,0.088,0.394,1.515,0.545,1.574,0.389
+conditioning_arm,full_conditioned,1000,1.307,1.384,0.09,0.384,1.455,0.612,1.563,0.375
+college,CAS,864,1.308,1.38,0.09,0.385,1.445,0.597,1.571,0.382
+college,EEJ,470,1.295,1.372,0.094,0.376,1.489,0.585,1.581,0.357
+college,ENGR,188,1.321,1.413,0.089,0.41,1.366,0.58,1.581,0.356
+college,EXPL,160,1.313,1.396,0.085,0.38,1.44,0.6,1.516,0.469
+college,HSB,244,1.315,1.419,0.08,0.421,1.609,0.471,1.489,0.488
+college,QCANR,74,1.277,1.416,0.081,0.387,1.283,0.622,1.58,0.365
+policy_model,Current_Schedule,1000,1.32,1.386,0.086,0.386,1.352,0.631,1.461,0.522
+policy_model,Model_A_Per_Credit,1000,1.286,1.392,0.091,0.392,1.581,0.526,1.551,0.41
+block_order,attitudes_first,1022,1.328,1.398,0.086,0.398,1.512,0.572,1.578,0.373
+block_order,decision_first,978,1.288,1.38,0.092,0.38,1.464,0.585,1.559,0.389
+prompt_format,card,2000,1.308,1.389,0.089,0.389,1.49,0.579,1.571,0.381

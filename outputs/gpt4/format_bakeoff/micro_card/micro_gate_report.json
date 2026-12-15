@@ -1,0 +1,45 @@
+{
+ "1_scale_bounds": {
+  "out_of_range": 0,
+  "PASS": true
+ },
+ "2_anti_circularity": {
+  "positive_item_mean": 3.508,
+  "max": 3.8,
+  "PASS": true
+ },
+ "3_reverse_polarity": {
+  "q_6": -0.854,
+  "q_7": -0.049,
+  "q_8": -0.94,
+  "q_9": -0.886,
+  "q_10": -0.605,
+  "PASS": true
+ },
+ "4_zero_leakage": {
+  "prompts_scanned": {
+   "full_conditioned": 4,
+   "demographic_conditioned": 8
+  },
+  "prompts_with_demographic_tokens": 0,
+  "examples": [],
+  "demographic_arm_prompts_missing_demographics": 0,
+  "invalid_arm_records": 0,
+  "PASS": true
+ },
+ "5_billing_toggle_fidelity": {
+  "drift_or_fixed_shift_errors": 0,
+  "pre_fall_2027_profiles": [],
+  "error_type_rows_including_recovered_retries": 0,
+  "completed_scenarios": 12,
+  "PASS": true
+ },
+ "6_substantive_reasoning": {
+  "min_len": 156,
+  "cite_delta_share": 1.0,
+  "tradeoff_share": 1.0,
+  "failing": [],
+  "PASS": true
+ },
+ "ALL_PASS": true
+}
