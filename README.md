@@ -35,7 +35,19 @@ trade-offs the tuition rule creates (5 constructs × 3 items, 1 reverse each): d
 - **Drift logging:** served model and `system_fingerprint` are recorded, and drift-check calls run at the start and end.
 - **Analysis export:** a continuity-ready file for the team's own forward and backward continuity analyses.
 
-Full stage-by-stage description: [`docs/PIPELINE_OVERVIEW.md`](docs/PIPELINE_OVERVIEW.md). How to read the full-run
+**Current state (after Run 3, 2026-12-15).**
+- **Plans and prompt.** Current Schedule vs Model A only. P1 is asked twice: in the bill prompt with both of the
+  person's bills listed, and in a separate no-bill call.
+- **Transfer pricing.** Transfer alternatives are priced at each student's own residency.
+- **Run 3 status.** All 2,012 scenarios are valid and verify passes 9 of 10 gates (the soft ceiling gate flags 1 row).
+- **Headline effects.** Return rate +3.9 points (95% CI 1.7 to 6.2); credits among returners −0.43 (95% CI −0.52 to
+  −0.34).
+- **Open issue: status-quo leave.** It is still 21.1% against a 4.7% benchmark.
+- **Open issue: calibration.** One of four Hemelt–Stange targets is just out of band.
+
+Every full run, what changed between them and the open issues: [`docs/RUN_HISTORY.md`](docs/RUN_HISTORY.md).
+
+Full stage-by-stage description: [`docs/PIPELINE_OVERVIEW.md`](docs/PIPELINE_OVERVIEW.md). How to read the Run 3
 results against the two research questions: [`docs/RESULTS_INTERPRETATION_GUIDE.md`](docs/RESULTS_INTERPRETATION_GUIDE.md).
 
 Spec: `USU_Logan_Tuition_Redesign_Unified_Pipeline_Plan_v5.1.docx`. Assumptions, gap defaults and design decisions
@@ -90,10 +102,18 @@ done
 ./venv/bin/python src/format_bakeoff.py       # pre-registered selection rule -> bakeoff_report.json
 ```
 
-Full-run sequence: about 4,450 calls and $3.40 on gpt-6-luna (decision calls about 3.3k input and 1.8k output tokens,
-reasoning included, at unverified aggregator prices of $0.10/$0.50 per million), roughly 3–3.5 hours with 4 workers:
-the main paired run is 2,012 calls (about $2.45, 2–2.25 hours), the replicates 400 (about $0.50, 25–30 minutes), the
-two drift checks 12 each, and the no-bill P1 call 2,012 (1,006 people × seeds 42 and 43; about $0.40, 25–40 minutes). If a step is stopped part-way, re-run the same command: it resumes where it left off.
+Full-run sequence, as logged in Run 3 on gpt-6-luna with 4 workers: about 4,436 calls, $3.38 and 2.6 hours
+(9,425 s). Decision calls are about 3.3k input and 1.8k output tokens, reasoning included, at unverified aggregator
+prices of $0.10/$0.50 per million.
+
+| Step | Calls | Cost | Time |
+|---|---|---|---|
+| Main paired run | 2,012 | $2.43 | 1.7 h |
+| Replicates | 400 | $0.49 | |
+| Drift checks | 2 × 12 | $0.03 | |
+| No-bill P1 call (1,000 people × seeds 42 and 43) | 2,000 | $0.44 | 31 min |
+
+If a step is stopped part-way, re-run the same command: it resumes where it left off.
 Each run folder records a design fingerprint, and `generate.py` refuses to resume into a folder whose answers came
 from a different prompt or config version (`--allow-mixed-resume` overrides).
 
@@ -150,7 +170,14 @@ micro-test data:
 | `outputs/master_results.csv` | One row per item (K rows) |
 | `outputs/policy_reports/sample1_headline_deltas.csv` | Change in return rate (H1) and in credits among returners (H2), by college, load and aid_type |
 | `outputs/policy_reports/research_questions/` | RQ1–RQ2 tables: attitude and structure-preference deltas, enrollment and credits, choice transitions, absorbers, binding constraints |
-| `outputs/policy_reports/calibration_audit_summary.csv` | Hemelt–Stange targets, need-grant disclosure, 15-to-12 diagnostic, format assertion, weighting guardrail |
+| `outputs/policy_reports/calibration_audit_summary.csv` | Hemelt–Stange targets, need-grant disclosure, 15-to-12 diagnostic, status-quo leave vs the 4.7% retention benchmark, format assertion, weighting guardrail |
+| `outputs/policy_reports/headline_summary.json` | H1 and H2 with paired SEs and CIs (contains bare `NaN` literals: parse with Python's `json`, not a strict parser) |
+| `outputs/gpt4/replicates/`, `outputs/gpt4/drift_sentinel_{start,end}/` | Seed-43 re-runs of 200 profiles × 2 rules; the 12 micro calls at the start and end of the run, with their gate reports |
+| `outputs/gpt4/p1_separate/`, `outputs/policy_reports/p1_separate/` | P1 asked with no bill (structure preference), two seeds per person |
+| `outputs/fidelity/` | Continuity-ready export, spread and homogenization diagnostics, reliability by arm, replicate and drift agreement |
+| `outputs/policy_reports/tuition_breakdown/` | Credit histograms, bills by credit band × plan, total bill change (static and behavioral, unweighted × 15,166) |
+| `outputs/policy_reports/university_rollup/` | One-year totals post-stratified to 15,166 students: net revenue, fee line, headcount, SCH, sections, faculty FTE, graduation delay, with bootstrap CIs and a replicate-noise band; leave rates recalibrated to the benchmark |
+| `outputs/gpt4/archive/main_run_20261214_prefix/` | Run 2 (superseded), with its own analysis folder |
 
 ## Design notes
 
@@ -179,8 +206,14 @@ micro-test data:
   under both policy arms. Parameters are in `config.yaml` (`attitude_noise`). `generate.py --no-attitude-noise` gives
   a baseline for comparison.
 - **Weighting.** The college mix follows CDS 2025–26 J1 degree shares, so pooled results are roughly
-  population-shaped by college. QCANR has only 37 profiles, so its subgroup results are imprecise. No further
-  weighting is applied.
+  population-shaped by college. QCANR has only 37 profiles, so its subgroup results are imprecise. The headline
+  reports are unweighted.
+  - `university_rollup.py` alone post-stratifies, to college × residency cells of the 15,166 CDS continuing
+    undergraduates.
+  - That count is USU-wide, so the totals are an upper bound for Logan.
+  - No ODA headcounts are used.
 - **Transfer alternative.** Each undergraduate sees one transfer option: the cheapest program-available Utah 4-year
-  public (University of Utah, UVU or Weber State) at verified 2026–27 prices, with $0 grants. SLCC and Snow College
-  were removed along with the senior sample.
+  public (University of Utah, UVU or Weber State) at verified 2026–27 prices, with $0 grants.
+  - Prices follow the student's own residency (F20, `billing.transfer_price_by_residency`, used since Run 3):
+    nonresidents see the T4 nonresident price, and WUE students see the WUE line where T4 has one.
+  - SLCC and Snow College were removed along with the senior sample.

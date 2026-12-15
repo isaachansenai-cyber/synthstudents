@@ -3,7 +3,8 @@
 This document covers the pipeline end to end: what goes in, what each stage does, and where results are written.
 The pipeline simulates **continuing USU Logan undergraduates only** (Sample 1); the spec's high-school senior sample
 has been removed throughout. The commands are in `README.md`. Assumptions and gap defaults (G1–G24, decisions D/Q, inputs R) are in
-`docs/ASSUMPTIONS.md`. All settings are in `config.yaml`.
+`docs/ASSUMPTIONS.md`. All settings are in `config.yaml`. Every full run, the changes between runs and the open issues
+are in `docs/RUN_HISTORY.md`. This page describes the pipeline as of Run 3 (2026-12-15).
 
 1. **Processes publicly available data** (`src/data_prep.py`, reading `data/research/`)
    1. Current and proposed USU tuition rules and references
@@ -42,8 +43,9 @@ has been removed throughout. The commands are in `README.md`. Assumptions and ga
          about attachment to USU, and `data_prep.py` refuses any item that does.
       5. Pell estimate (G23): 2026–27 federal maximum $7,395 and minimum $740 (FSA GEN-26-01).
    3. Transfer alternatives
-      1. T4: verified 2026–27 resident tuition and fees, and housing costs, for the University of Utah, UVU and
-         Weber State (the Utah 4-year publics a continuing student could transfer to).
+      1. T4: verified 2026–27 resident and nonresident tuition and fees (plus WUE lines where published), and
+         housing costs, for the University of Utah, UVU and Weber State (the Utah 4-year publics a continuing
+         student could transfer to).
       2. T4b: program availability by college family, used to decide whether a transfer school is a real
          alternative for the student's program.
    4. Validates every file contract, applies the approved corrections (logged to
@@ -108,6 +110,11 @@ has been removed throughout. The commands are in `README.md`. Assumptions and ga
       1. Each student gets one transfer alternative: the cheapest of the University of Utah, UVU and Weber State
          that fully offers the student's program (a "partial" offering such as a minor does not count), at full
          time with away housing and $0 grants (competitor freshman awards do not apply to continuing transfers).
+         Prices follow the student's own residency (F20, `billing.transfer_price_by_residency: true`):
+         - out-of-state students stay out-of-state at any Utah public, so nonresidents see the T4 nonresident price;
+         - WUE students see the WUE line where T4 has one.
+
+         Run 2 and earlier priced every transfer at the Utah resident rate.
       2. Stop-out (take Fall 2027 off) is always offered.
    3. Every option shows Pell (prorated by credits/12) and the amount **uncovered**: the part of the tuition bill that
       Pell plus family willingness to pay plus borrowing does not cover, which must come from work or savings. (A
@@ -138,7 +145,17 @@ has been removed throughout. The commands are in `README.md`. Assumptions and ga
       2. A failed answer is re-asked with the validator's feedback, up to 3 attempts. Network errors retry with
          exponential backoff.
    5. Runs 4 concurrent workers. A token guard warns above 3,500 estimated prompt tokens and skips above 4,500.
-   6. Gate before the full run: `--micro` runs 6 trait-balanced paired profiles (12 calls), one from each college.
+   6. Full-run stages, in order (commands in `README.md`):
+      1. `--drift-sentinel start`: the 12 micro calls, which also serve as the micro gate.
+      2. The main paired run: 2,012 calls in a seeded random order, with each person's two rules adjacent.
+      3. `--replicates`: 200 profiles × 2 rules re-run with seed 43.
+      4. `--drift-sentinel end`: the same 12 calls again.
+      5. `src/p1_separate.py --seeds 42,43`: P1 asked with the persona and the two plan descriptions only, no bill.
+
+      Each run folder stores a design fingerprint (templates, frozen items and anchors, ledger, config, format,
+      noise, seed). `generate.py` refuses to resume into a folder written under a different fingerprint unless given
+      `--allow-mixed-resume`.
+   7. Gate before the full run: `--micro` runs 6 trait-balanced paired profiles (12 calls), one from each college.
       It must pass 6 gates:
       - scale bounds
       - positive-item mean ≤ 3.80
@@ -226,13 +243,34 @@ has been removed throughout. The commands are in `README.md`. Assumptions and ga
       2. H2: change in planned credits among students who return under both rules, by baseline load, aid type and
          college.
       3. Calibration (`calibration_audit_summary.csv`):
-         - Hemelt & Stange: drop in the share planning more than 12 credits, tolerance 0.07–0.12
+         - Hemelt & Stange: drop in the share planning more than 12 credits, tolerance 0.07–0.12 (plus the raw-gap,
+           15+ and earned-credit rows)
          - need-grant share (all full-time undergraduates): calibrated by construction
          - 15-to-12 drop rate among 15+ credit returners: diagnostic only
+         - status-quo leave rate against the retention benchmark (4.7%, band 3–13.4%; F18): soft, not a gate, and
+           decisions are not tuned to it
          - format-clarity assertion
          - weighting guardrail
-      4. Results are unweighted equal-group comparisons with paired standard errors. Weighted campus totals are
-         suppressed until weights are added to `data/weights_optional/`.
-   6. `research_questions.py` → `outputs/policy_reports/research_questions/`: RQ1 (attitudes and structure
-      preference) and RQ2 (enrollment and credits), all paired within person. `export_workbook.py` writes the raw
-      responses and exact prompts to `outputs/gpt4/full_run_workbook.xlsx`.
+      4. Results are paired comparisons with paired standard errors. They are unweighted, but colleges are sampled in
+         CDS proportions, so pooled figures are roughly population-shaped by college. Population totals come only
+         from `university_rollup.py` (below).
+   6. `research_questions.py` → `outputs/policy_reports/research_questions/`: RQ1 (attitudes and both P1
+      measures) and RQ2 (enrollment and credits), all paired within person.
+   7. `tuition_breakdown.py` → `outputs/policy_reports/tuition_breakdown/`: credit histograms, bills by credit band
+      and plan, and the total bill change. It has two views:
+      - static: every student at their usual load;
+      - behavioral: the load each student chose, and $0 for leavers.
+
+      Totals are the unweighted sample scaled to 15,166.
+   8. `university_rollup.py` → `outputs/policy_reports/university_rollup/`: one-year totals for the 15,166 CDS
+      continuing undergraduates (USU-wide, so an upper bound for Logan).
+      - Weighting: post-stratified to college × residency cells.
+      - Leave recalibration: one common log-odds shift brings the weighted status-quo leave rate to the 4.7%
+        benchmark. Raw totals are kept alongside.
+      - Totals reported: net revenue and the fee line, headcount, SCH, course drops and graduation delay.
+      - Conversions: SCH to student FTE, faculty FTE (CDS I-2) and class sections (CDS I-3).
+      - Housing and dining: a sensitivity over assumed on-campus shares.
+      - Uncertainty: stratified bootstrap CIs and a seed-43 replicate-noise band.
+      - Assumptions: listed in `inputs.csv` and in `ASSUMPTIONS.md` §4d.
+   9. `fidelity_export.py` → `outputs/fidelity/` (continuity-ready export and diagnostics; see `FIDELITY.md`).
+      `export_workbook.py` writes the raw responses and exact prompts to `outputs/gpt4/full_run_workbook.xlsx`.

@@ -28,7 +28,8 @@ billing:
   pay_floor_credits: 9               # RENEW_01
   transfer_price_by_residency: true  # adopted 2026-12-14 (user): nonresident students see each school's T4 nonresident price
                                      # (WUE: the school's WUE line where T4 has one, else nonresident). false = the pre-fix
-                                     # behavior (Utah resident transfer prices for everyone), used in the 2026-12-14 main run
+                                     # behavior (Utah resident transfer prices for everyone), used in Run 2 (2026-12-14).
+                                     # Run 3 (2026-12-15) used true (docs/RUN_HISTORY.md)
   pell:                              # G23 (scenario_assumed): federal Pell estimate; FSA GEN-26-01 (2026-01-30)
     enabled: true
     max_award_2026_27: 7395
@@ -72,7 +73,7 @@ fidelity:                          # v5.4 design (Argyle et al. 2023; pitfall au
   holdout_n_per_college: 10        # format bake-off profiles (60), drawn with holdout seeds, never in the main sample
   holdout_seed_offset: 1000
   test_batch_seed_offset: 2000     # second fresh 60-profile batch (2026-12-14, after the Model B removal); ids S1_<COL>_H101-H110, data/holdout_b/
-tuition_breakdown:                 # src/tuition_breakdown.py (end-of-run report; user request 2026-12-14)
+tuition_breakdown:                 # src/tuition_breakdown.py (end-of-run report; user request 2026-12-14); scale_population also read by src/university_rollup.py
   credit_bands: [[9, 11], [12, 14], [15, 18]]
   scale_population: 15166          # CDS 2025-26 B1: continuing degree-seeking undergraduates, full-time 12,615 + part-time 2,551
   scale_note: "USU-wide (all campuses), so an upper bound for Logan; the sample follows the CDS residency mix (70% resident, C1) and is unweighted"

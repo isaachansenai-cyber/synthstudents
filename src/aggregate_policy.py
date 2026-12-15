@@ -4,8 +4,9 @@ Headline 1 (S1): change in return rate, Model_A_Per_Credit minus Current_Schedul
             graduates are excluded upstream; re-asserted here).
 Headline 2 (S1): change in planned credits among students who return under both rules, by baseline load, all four
             aid_type mechanics and college.
-Undergraduates (Sample 1) only. All estimates are unweighted equal-group comparisons (150/college). Archetypes A1-A6 are oracles and are
-excluded from the headlines. Paired standard errors: sd(within-profile difference)/sqrt(n).
+Undergraduates (Sample 1) only. Estimates are unweighted: colleges are sampled in proportion to CDS 2025-26 J1 shares
+(1,000 students), so pooled results are roughly population-shaped by college; population totals are produced by
+src/university_rollup.py (post-stratified). Archetypes A1-A6 are oracles and are excluded from the headlines. Paired standard errors: sd(within-profile difference)/sqrt(n).
 """
 from __future__ import annotations
 
@@ -61,7 +62,8 @@ def weighting_guardrail():
                 "note": "weights present but weighted totals are not yet wired: report unweighted results until reviewed"}
     return {"status": "suppressed", "files": [],
             "disclosure": "No ODA college headcounts in data/weights_optional/. Campus-wide weighted totals are suppressed; "
-                          "results are unweighted (colleges sampled in proportion to CDS 2025-26 enrollment, not weighted to ODA headcounts)."}
+                          "results are unweighted (colleges sampled in proportion to CDS 2025-26 enrollment, not weighted to ODA headcounts). "
+                          "Population totals post-stratified to CDS shares: src/university_rollup.py."}
 
 
 def calibration(s1, df, targets):

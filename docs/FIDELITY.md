@@ -14,6 +14,7 @@ sycophancy, prompt/order sensitivity and drift, within-study contamination). It 
 - **Differences are more credible than levels.** Read the paired Current vs per-credit differences (same person, same orders, same answering-style plan) before absolute shares.
   - Levels depend on assumed household finances (G5) and on the model's priors.
 - **Subgroups under about 30 people are low confidence.** In the 500-student main arm, QCANR has 18 students and EXPL 40.
+- **The full-run history** (three runs, what changed, comparability) is in [`RUN_HISTORY.md`](RUN_HISTORY.md).
 
 ## Design elements
 
@@ -68,7 +69,7 @@ What these runs showed:
 **Full-run start check and check f (2026-12-14).** The start drift check (12 calls) failed micro gate 3: q_7 polarity +0.19 on 12 answers, because almost everyone disagreed with q_7 (mean about 2.2) and 4 of the 6 micro students are low-certainty yet rated q_2 at 4–5. Check f re-ran the 60 holdout profiles with the new q_7: q_7 polarity −0.58 (e: −0.24), certainty alpha 0.75 (e: 0.56), and moderate-certainty students now sit between low and high (2.70 / 3.83 / 4.57). The pre-agreed condition (q_7 negative and certainty alpha ≥ 0.60) was met, so the main run started with the micro gate overridden on that evidence (user decision). Debt alpha stays just above 0.95 (0.955).
 Settings carried into the full run: card format, original low-fairness anchor, softened high-fairness anchor, borrowing ceiling without the debt label, no P1 tag, item drift 10%.
 
-## Full run results, revised pipeline (2026-12-15)
+## Run 3: full run, revised pipeline (2026-12-15, current results)
 
 Current vs Model A only; P1 with both bills in the prompt plus a separate no-bill call; transfer options priced at each
 student's own residency. 1,000 students + 6 archetypes, gpt-6-luna, seed 42.
@@ -109,7 +110,37 @@ sticker +$703, +10.1%); +$394 for 15–18-credit students, −$59 for 9–11. Be
 +$99 a semester net (+2.8%). Scaled to 15,166 students (upper bound): +$6.0M a year net at usual loads (3.8–8.1M),
 +$3.0M behavioral (−2.7 to +8.7M).
 
-## Full run results (2026-12-14, superseded; archived in `outputs/gpt4/archive/main_run_20261214_prefix/`)
+University rollup (`outputs/policy_reports/university_rollup/`, `ASSUMPTIONS.md` §4d): post-stratified to college ×
+residency, with leave rates recalibrated to the 4.7% benchmark. Per year:
+
+| View | Net revenue change (95% CI) |
+|---|---|
+| Static (usual loads) | +$6.0M (4.4 to 7.6) |
+| Behavioral | −$0.5M (−5.2 to +3.8), replicate noise ±$0.8M |
+| Behavioral without recalibration | +$3.4M |
+
+Behavioral effects on enrollment and capacity:
+- Headcount +108 (−10 to +206).
+- −4,359 SCH a semester (−2.3%).
+- About −51 class sections and −15 instructional FTE.
+
+**Calibration.** 3 of the 4 Hemelt–Stange targets are inside their band. HS_ATTEMPT_15P_RAW is 0.136 against a
+0.135 limit; it was in band in Run 2 at 0.125. The 15-to-12 diagnostic is 0.200. Need-grant share 0.372 is
+calibrated by construction.
+
+**Issues to read before using Run 3**
+- **Status-quo leaving is still far above the benchmark** (21.1% vs 4.7%).
+  - Residents 10.5% (just inside the 3–13.4% band); nonresidents 56.4%; WUE 7.8%.
+  - Most of the Model A return gain comes from residents (10.5% → 5.2% leave) and HSB (+17 points, where Model A
+    removes the differential).
+  - Treat levels with caution. Paired differences are less exposed.
+- **P1 given bills follows the bill.** Report the no-bill structure preference (25% prefer Model A) as the attitude
+  measure.
+- **Replicate decision agreement is 82%, lower than Run 2's 87%.** Most of the drop is compositional: nonresidents
+  now sit near 50% leave, where repeat answers flip most (nonresident replicate flips 15% → 28%; residents 3% → 6%).
+  See `RUN_HISTORY.md`.
+
+## Run 2: full run (2026-12-14, superseded; archived in `outputs/gpt4/archive/main_run_20261214_prefix/`)
 
 Main run 2,012/2,012 (0 failures, 3 recovered retries), replicates 400/400, drift checks 12 + 12. About 2,436 calls, $2.93 at the configured prices.
 
