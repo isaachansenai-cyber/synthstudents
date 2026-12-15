@@ -130,6 +130,66 @@ For reference, the full run's seed-43 replicates agree with the main run at kapp
 - The persona now carries the current semester bill (budget fix), the same for both rules; it may anchor P1 slightly toward the status quo.
 - **After this check (user decisions, 2026-12-14):** Model B was removed (no public USU source), so P1 is now Current vs Model A, the per-credit vs not comparison that proved most stable here. The budget fix was reverted. P1 is now asked both ways: in the bill prompt with both of the person's bills listed, and in this separate no-bill call. See the test-batch section below.
 
+## Fresh test batch after the revisions (2026-12-14)
+
+After Model B was removed, the budget fix reverted and P1 asked both ways, a new batch of 60 profiles was run:
+S1_<COL>_H101–H110, new seeds (offset 2000), never in the main sample or the earlier holdout, 10 per college,
+41 resident / 14 nonresident / 5 WUE. Production prompt (seed 42), plus the no-bill P1 call with seeds 42 and 43
+(`scripts/checks/test_batch_v55_report.py`; files in `outputs/gpt4/test_batch_v55/`).
+
+| Check | Result | Main run (1,000) for reference |
+|---|---|---|
+| Valid answers, first try | 120/120 decisions, 120/120 no-bill P1 ($0.14 + $0.03) | 2,012/2,012 |
+| Verification gates | 10/10 pass | 9/10 (gate 4 soft) |
+| Alphas (debt, certainty, fairness, credit efficiency, planning stress) | 0.96, 0.84, 0.89, 0.72, 0.71 | 0.96, 0.78, 0.92, 0.78, 0.78 |
+| Reverse items all negative | yes (q_10 weakest, −0.30) | yes |
+| Return rate, Model A minus Current | +1.7 points (CI −4.0 to +7.4) | +2.7 (0.7 to 4.7) |
+| Credits among returners, Model A minus Current | −0.45 (−0.85 to −0.05); −0.67 at 15+ credits | −0.40 |
+| Planning stress, Model A minus Current | +0.43 (0.28 to 0.59) | |
+| Credit efficiency | +0.17 (0.02 to 0.31) | |
+| "Take classes just because they interest me" (q_9) | −0.13 (−0.25 to −0.01) | |
+| Status-quo leave rate (benchmark 4.7%, band 3–13.4%) | **20% (11.8–31.8): outside the band** | 26.3% |
+| … residents / nonresidents / WUE | 2% / 71% / 20% | 9% / 76% / 30% |
+
+**P1 given bills (in the bill prompt).** When the person's two bills differ (37 people), every answer picks the cheaper
+plan (100%). When they are equal (23 people, mostly hold-harmless), the answer follows the plan just shown: 39% prefer
+Model A after the Current bill, 74% after the Model A bill, and only 57% give the same answer in both arms. So this
+measure restates the bill difference; it is not a stable attitude.
+
+**P1 with no bill (separate call).** 36% prefer Model A. Same answer across seeds 78% (kappa 0.53). It follows the
+person's load: 81% of part-time (<12 credit) students prefer Model A, 32% at 12–14 and 15% at 15+. It agrees with the
+cheaper plan 73% of the time without seeing a bill. This is the measure to report as the structure preference
+(average the two seeds per person).
+
+**Status-quo leaving is a pricing artefact for out-of-state students.** The transfer alternative is priced at the Utah
+*resident* rate for everyone (`Competitors.tuition_fees_sem`), so a nonresident paying $13,255 a semester at USU is offered
+Weber State at about $3,400. Out-of-state students stay out-of-state at any Utah public school; T4 already holds the
+sourced nonresident prices (Weber $8,378–8,578, UVU $9,789, U of U $16,466 a semester). 10 of the 12 status-quo leavers
+cite a competitor's net price. Residents leave at 2% here and 9% in the main run, inside or near the benchmark band.
+The switch `billing.transfer_price_by_residency` prices transfers at the student's own residency (default off, the
+main-run behavior); a side check on the same 60 profiles follows.
+
+**Side check: transfers priced at the student's own residency** (`outputs/gpt4/test_batch_v55_resfix/`, 120 calls,
+$0.15, same seed; only the 16 nonresident and WUE profiles' prompts change):
+
+| | Resident prices for all (production) | Own-residency prices |
+|---|---|---|
+| Status-quo leave, all | 20.0% (11.8–31.8) | 18.3% (10.6–29.9) |
+| … nonresidents (n=14) | 71% | 50% |
+| … residents (n=41, prompts identical) | 2% | 7% |
+| Return rate, Model A minus Current | +1.7 points | +6.7 points |
+| Credits among returners | −0.45 | −0.38 |
+| Alphas | 0.71–0.96 | 0.72–0.95 |
+
+- 8 of the 16 nonresident transfers under the current schedule become returns, 7 of them at one fewer course: with a
+  realistic transfer price, the cheaper move is to drop a course and stay.
+- The resident rows show the run-to-run noise: identical prompts give the same decision 85% of the time (88% same P1).
+  Resident leaving at 2–7% is inside or near the benchmark band.
+- Nonresident leaving is still high (50%). The transfer option still shows full credit acceptance, no grants and no
+  timing cost, and Weber stays about $4,900 a semester cheaper than USU for an out-of-state student.
+- The return-rate effect is small and noisy at n = 60 (+1.7 to +6.7 points); the credit reduction and the attitude
+  effects are consistent across runs.
+
 ## What is deliberately not here
 
 The research team runs the forward and backward continuity checks after the full run. So the pipeline has:
