@@ -10,7 +10,7 @@ Usage (Linux sandbox; the network proxy injects the real key, OPENAI_API_KEY=pro
     ./venv/bin/python src/generate.py --dry-run            # render all prompts, token stats, no API calls
     ./venv/bin/python src/generate.py --micro              # 6-profile paired micro-test (12 calls) -> outputs/gpt4/micro/
     ./venv/bin/python src/generate.py                      # full primary paired run (2,012 calls)
-    ./venv/bin/python src/generate.py --secondary-sweeps   # Model B + gao_standardized sweeps (separate ledger)
+    ./venv/bin/python src/generate.py --secondary-sweeps   # gao_standardized offer-format sweep (separate ledger)
 v5.4 fidelity runs:
     ./venv/bin/python src/generate.py --micro --format backstory --out outputs/gpt4/format_bakeoff/micro_backstory
     ./venv/bin/python src/generate.py --ledger data/holdout/scenario_ledgers.jsonl --format interview \
@@ -326,7 +326,7 @@ def check_resume(out_dir: Path, fingerprint: str, allow_mixed: bool = False) -> 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--micro", action="store_true", help="6-profile paired micro-test (12 calls)")
-    ap.add_argument("--secondary-sweeps", action="store_true", help="run the secondary ledger (Model B, gao_standardized)")
+    ap.add_argument("--secondary-sweeps", action="store_true", help="run the secondary ledger (gao_standardized offer format)")
     ap.add_argument("--dry-run", action="store_true", help="render prompts and token stats only")
     ap.add_argument("--limit", type=int, default=0, help="first N profiles (both arms each)")
     ap.add_argument("--only", default="", help="comma-separated synthetic_ids")
@@ -341,7 +341,7 @@ def main():
     ap.add_argument("--keep-order", action="store_true", help="do not randomize processing order")
     ap.add_argument("--anchors-file", default="", help="variant run: alternative trait-anchor CSV (frozen file untouched)")
     ap.add_argument("--rule-tag", action="store_true", help="variant run: restore the [rule in effect] tag in P1 (off since v5.4)")
-    ap.add_argument("--hypothesis", default=None, choices=["h2_friction", "h3_p1_bills"],
+    ap.add_argument("--hypothesis", default=None, choices=["h1_budget", "h2_friction"],
                     help="hypothesis-test variant (2026-12-14); default = production prompt")
     ap.add_argument("--allow-mixed-resume", action="store_true",
                     help="resume into a folder whose answers came from a different prompt/config fingerprint")

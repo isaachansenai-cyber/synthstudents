@@ -36,7 +36,7 @@ def config_hash(cfg: dict) -> str:
 
 
 # ---------------------------------------------------------------- taxonomy
-POLICY_MODELS = ["Current_Schedule", "Model_A_Per_Credit", "Model_B_Pooled_Plateau"]
+POLICY_MODELS = ["Current_Schedule", "Model_A_Per_Credit"]   # USU-published only (Model B removed 2026-12-14)
 RESIDENCIES = ["Resident", "Nonresident", "WUE"]
 AID_TYPES = ["fixed_dollar", "percentage_of_eligible_tuition", "waiver", "no_gift_aid"]
 

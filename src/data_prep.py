@@ -39,24 +39,17 @@ def check(cond: bool, msg: str) -> None:
 def prep_tuition() -> pd.DataFrame:
     t = pd.read_excel(RAW / "T1_tuition_schedules.xlsx", sheet_name="tuition_schedules")
     t["credits"] = t["credits"].astype(int)
-    # G1 (revised after T10): Model B plateau is 12-18 for all residencies.
-    b = t.policy_model == "Model_B_Pooled_Plateau"
-    for res in ["Resident", "WUE"]:
-        ref = t[b & (t.residency == res) & (t.credits == 15)].iloc[0]
-        m = b & (t.residency == res) & (t.credits == 12)
-        old = float(t.loc[m, "total_pre_aid_usd"].iloc[0])
-        for c in ["tuition_usd", "mandatory_fees_usd", "model_fee_usd", "total_pre_aid_usd"]:
-            t.loc[m, c] = ref[c]
-        t.loc[m, "source_citation"] = "G1 correction: plateau 12-18 per T1 scenario text, NR rows and T10 P1 wording; " + str(ref["source_citation"])
-        log(f"Model_B {res} 12cr", f"{old} -> {ref['total_pre_aid_usd']}", "G1")
-    # contracts
+    # 2026-12-14: only USU-published plans. T1 still carries Model B (a spec-only construct with no public USU source;
+    # the raw file is left untouched); it is dropped here, so nothing downstream can price or describe it.
     check(len(t) == 189, "T1 must have 3 models x 3 residencies x 21 credits")
+    t = t[t.policy_model != "Model_B_Pooled_Plateau"].reset_index(drop=True)
+    log("T1 Model_B_Pooled_Plateau", "63 rows dropped (no public USU source)", "user decision 2026-12-14")
+    # contracts
+    check(len(t) == 126, "frozen T1 must have 2 models x 3 residencies x 21 credits")
     s = (t.tuition_usd + t.mandatory_fees_usd + t.model_fee_usd - t.total_pre_aid_usd).abs()
     check((s <= 0.011).all(), "T1 components do not sum to total")
     cur = t[(t.policy_model == "Current_Schedule") & t.credits.between(12, 18)]
     check(cur.groupby("residency").total_pre_aid_usd.nunique().eq(1).all(), "Current plateau not flat 12-18")
-    mb = t[(t.policy_model == "Model_B_Pooled_Plateau") & t.credits.between(12, 18)]
-    check(mb.groupby("residency").total_pre_aid_usd.nunique().eq(1).all(), "Model B plateau not flat 12-18")
     a = t[t.policy_model == "Model_A_Per_Credit"].sort_values("credits")
     check(a.groupby("residency").total_pre_aid_usd.apply(lambda x: x.is_monotonic_increasing).all(),
           "Model A not increasing in credits")

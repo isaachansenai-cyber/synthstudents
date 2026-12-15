@@ -15,7 +15,7 @@ import numpy as np
 import pandas as pd
 
 from analysis_io import cli, ledger_index, load_frame, out_root
-from canonical_schema import WEIGHTS, atomic_write_csv, atomic_write_json, frozen, read_csv_safe
+from canonical_schema import WEIGHTS, load_config, atomic_write_csv, atomic_write_json, frozen, read_csv_safe
 from gates import pre_fall_2027
 
 A, C = "Model_A_Per_Credit", "Current_Schedule"
@@ -98,6 +98,20 @@ def calibration(s1, df, targets):
     add("CDS_NEED_GRANT_SHARE_ALL_FT", pell_s1, "G23: S1 share with an estimated Pell Grant. Calibrated BY CONSTRUCTION (Pell is "
         "assigned to this share of lowest-capacity households), so this is a diagnostic, not evidence of fit",
         status="calibrated_by_construction")
+
+    rb = load_config().get("retention_benchmark")
+    sq = s1[s1.policy_model == C]
+    if rb and len(sq):
+        leave = 1 - float(sq.returns.mean())
+        led = ledger_index()
+        res = sq.scenario_id.map(lambda sc: led[sc]["financial_aid_and_billing"]["billed_residency"] if sc in led else "unknown")
+        by_res = "; ".join(f"{k} {1 - v.mean():.1%} (n={len(v)})" for k, v in sq.returns.groupby(res))
+        rows.append({"target_id": "STATUS_QUO_LEAVE_RATE", "target_value": rb["leave_target"], "tolerance_low": rb["leave_low"],
+                     "tolerance_high": rb["leave_high"], "observed": round(leave, 4) + 0.0,
+                     "within_tolerance": bool(rb["leave_low"] <= leave <= rb["leave_high"]), "status": "soft_benchmark",
+                     "note": f"share of S1 students leaving USU Logan under the current schedule (n={len(sq)}); a benchmark "
+                             f"for the level of leaving, not a gate. The paired policy deltas do not depend on it. By residency: {by_res}",
+                     "source": rb["source"]})
 
     fmt = df[~df.is_archetype].copy()
     fmt["enroll"] = fmt.returns_or_enrolls_usu_logan.astype(float)

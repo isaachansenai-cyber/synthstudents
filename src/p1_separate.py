@@ -3,7 +3,7 @@
 In the main prompt P1 comes after the person has worked through one rule's bill, and the preference followed that
 rule (holdout run 4: 38% prefer Model A after the current-schedule bill vs 15% after the Model A bill). Showing every
 rule's bill (h3) removed that but turned P1 into a cheapest-bill pick (98%). Here the call holds only the persona and the
-three structure descriptions, so no rule is "in effect" and no bill is shown ("separate chat per question").
+two structure descriptions, so no rule is "in effect" and no bill is shown ("separate chat per question").
 
   ./venv/bin/python src/p1_separate.py --ledger data/holdout/scenario_ledgers.jsonl --seeds 42,43 \
       --out outputs/gpt4/hypothesis_checks/p1_separate

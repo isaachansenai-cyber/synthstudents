@@ -8,9 +8,13 @@ has been removed throughout. The commands are in `README.md`. Assumptions and ga
 1. **Processes publicly available data** (`src/data_prep.py`, reading `data/research/`)
    1. Current and proposed USU tuition rules and references
       1. T1: 2026–27 Current Schedule (12–18-credit base-tuition plateau, with fees and differentials charged
-         separately), plus the draft Model A per-credit schedule and the Model B pooled plateau.
-         - Model A: $296.08/credit up to 12, $253.67 for credits 13–15, $192.67 above 15, plus the $193 building fee.
-         - The G1 correction is applied to Model B.
+         separately), plus the draft Model A per-credit schedule. Only these two USU-published plans are studied:
+         the spec's Model B (pooled plateau) has no public USU source and was removed on 2026-12-14 (data_prep drops
+         its 63 T1 rows).
+         - Model A: a $900 base charge plus $296.08/credit up to 12, $253.67 for credits 13–15, $192.67 above 15, plus
+           the $193 building fee (resident totals $4,646 at 12 credits, $5,407 at 15, $5,985 at 18).
+         - Program differentials are charged only under the Current Schedule; under Model A they are pooled into the
+           per-credit price (T3).
       2. T2: aid awards and rules. Four aid mechanics: fixed-dollar, percentage-of-eligible-tuition, waiver and
          no-gift-aid. Rules include the 9-credit pay floor, the HH_01 hold-harmless credit and the merit-waiver
          12-credit cap.
@@ -105,14 +109,12 @@ has been removed throughout. The commands are in `README.md`. Assumptions and ga
          that fully offers the student's program (a "partial" offering such as a minor does not count), at full
          time with away housing and $0 grants (competitor freshman awards do not apply to continuing transfers).
       2. Stop-out (take Fall 2027 off) is always offered.
-   3. Every option shows Pell (prorated by credits/12) and the amount **uncovered**: the tuition bill after Pell beyond
-      both what the student pays now and family willingness to pay plus borrowing. That uncovered amount must come from
-      work or savings. The persona states that the current 2026-27 bill is already covered (adopted 2026-12-14 after
-      hypothesis check h1: the sampled money limits could not cover the current bill for 58% of students, and every
-      status-quo exit came from that group).
+   3. Every option shows Pell (prorated by credits/12) and the amount **uncovered**: the part of the tuition bill that
+      Pell plus family willingness to pay plus borrowing does not cover, which must come from work or savings. (A
+      variant that counts the current bill as already covered, hypothesis h1, is opt-in only: the user chose on
+      2026-12-14 to keep the decision prompt as in the main run and report a retention benchmark instead.)
    4. Output: 2,012 scenario ledgers (1,006 profiles × 2 policies) in `data/billing/scenario_ledgers.jsonl`.
-      Optional secondary sweeps (Model B and the standardized "GAO" offer format) go to
-      `scenario_ledgers_secondary.jsonl`.
+      An optional secondary sweep (the standardized "GAO" offer format) goes to `scenario_ledgers_secondary.jsonl`.
 
 4. **API calling** (`src/generate.py`)
    1. Uses OpenAI **gpt-6-luna** (switched from gpt-4o on 2026-12-06) to run each profile twice, once under the
@@ -152,7 +154,7 @@ has been removed throughout. The commands are in `README.md`. Assumptions and ga
       - `user_v5_4.txt`: the price card, options, questions and output format (a separate message from the persona)
       - `decisions_s1_v5_4.txt` (decision questions U1–U6)
       - v5.4 counterbalancing (`src/design.py`): per-person item, option, P1-label and block order, identical under both
-        rules; P1 uses neutral labels Rule_1–Rule_3. See `docs/FIDELITY.md`.
+        rules; P1 uses neutral labels Rule_1 and Rule_2. See `docs/FIDELITY.md`.
       - the frozen 15-item question bank, with reverse items labelled `[REVERSE SCORED]`
    2. For each scenario: strip audit variables → inject the calculated costs → apply the scenario toggles → add the
       person's answering style → send the prompt within the boundaries below.

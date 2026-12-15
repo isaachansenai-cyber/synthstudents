@@ -34,7 +34,7 @@ class DecisionBlock(BaseModel):
     primary_absorber: str
     secondary_absorber: str
     binding_constraint: str
-    preferred_model: Literal["Current_Schedule", "Model_A_Per_Credit", "Model_B_Pooled_Plateau"]
+    preferred_model: Literal["Current_Schedule", "Model_A_Per_Credit"]
 
 
 class SimOutput(BaseModel):
@@ -69,7 +69,7 @@ def validate_response(text: str, ledger: dict, stored: bool = False):
     # v5.4: the prompt shows an opaque scenario token (the real id names the policy model); map the echo back
     if isinstance(obj, dict) and obj.get("scenario_id") == design.scenario_token(ledger["simulation_config"]["scenario_id"]):
         obj["scenario_id"] = ledger["simulation_config"]["scenario_id"]
-    # v5.4: P1 is answered with the person's neutral labels (Rule_1..Rule_3); map back to the structure before validating
+    # v5.4: P1 is answered with the person's neutral labels (Rule_1, Rule_2); map back to the structure before validating
     labels = design.label_to_model(ledger["synthetic_id"])
     db_raw = obj.get("decision_block") if isinstance(obj, dict) else None
     if isinstance(db_raw, dict) and "preferred_model" in db_raw:

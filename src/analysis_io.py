@@ -11,6 +11,7 @@ from canonical_schema import ALL_Q_IDS, BILLING, GPT, ROOT, SAMPLE_ID, read_json
 
 PRIMARY_LEDGER = BILLING / "scenario_ledgers.jsonl"
 SECONDARY_LEDGER = BILLING / "scenario_ledgers_secondary.jsonl"
+LEDGER_OVERRIDE: list[Path] = []   # set by cli(--ledger) for runs on another ledger (e.g. a holdout test batch)
 
 
 def cli(desc: str) -> argparse.Namespace:
@@ -18,14 +19,19 @@ def cli(desc: str) -> argparse.Namespace:
     ap.add_argument("--run-dir", default=str(GPT), help="generation output dir (default outputs/gpt4)")
     ap.add_argument("--tag", default="full", help="table tag: full | micro | secondary")
     ap.add_argument("--out-root", default="", help="override outputs/ root (for test runs on micro data)")
-    return ap.parse_args()
+    ap.add_argument("--ledger", default="", help="ledger the run used, if not the main one (e.g. data/holdout_b/scenario_ledgers.jsonl)")
+    args = ap.parse_args()
+    if args.ledger:
+        LEDGER_OVERRIDE[:] = [Path(args.ledger).resolve()]
+    return args
 
 
 def out_root(args) -> Path:
     return Path(args.out_root) if args.out_root else ROOT / "outputs"
 
 
-def ledger_index(paths=(PRIMARY_LEDGER, SECONDARY_LEDGER)) -> dict:
+def ledger_index(paths=None) -> dict:
+    paths = paths or LEDGER_OVERRIDE or (PRIMARY_LEDGER, SECONDARY_LEDGER)
     idx = {}
     for p in paths:
         if Path(p).exists():

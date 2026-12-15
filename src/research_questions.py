@@ -4,7 +4,11 @@ Undergraduates (Sample 1: continuing USU Logan undergraduates) only.
 RQ1 How might the policy change affect students' attitudes toward the trade-offs it creates?
     -> paired change in each attitude construct (reverse-scored 1-5 means: debt aversion, cost certainty, fairness,
        credit efficiency = taking only the credits needed / fewer minors and second majors, planning stress) and item,
-       overall and by the person's own bill change, program structure and load; structure preference (P1) shares.
+       overall and by the person's own bill change, program structure and load. Two preference measures (2026-12-14):
+         * P1 given your bills: the bill prompt's final question, which lists the person's own bill under both plans
+           (reported by the plan in effect, which is the only difference between the arms);
+         * P1 without bills: a separate call per person with the persona and the two plan descriptions only
+           (src/p1_separate.py; read from <run-dir>/p1_separate if present), reported with seed-to-seed agreement.
 RQ2 How might the policy change affect enrollment behaviour among current undergraduates?
     -> Current-to-Model-A choice transitions; return and credit changes by bill-change bin, toggle and aid
        subgroup; how bill increases are absorbed; decisive constraints by arm.
@@ -89,8 +93,9 @@ def rq1(df):
     for q in ALL_Q_IDS:
         items += [{"item": q, **r} for r in grouped(df, q, q, ["program_structure"])]
     pref = []
-    for col, lab in [("prefers_model_a", "share preferring Model A"), ("prefers_current", "share preferring Current")]:
-        pref += grouped(df, col, lab, ["bill_change_bin"])
+    for col, lab in [("prefers_model_a", "share preferring Model A (given your bills)"),
+                     ("prefers_current", "share preferring Current (given your bills)")]:
+        pref += grouped(df, col, lab, ["bill_change_bin", "baseline_load"])
     return pd.DataFrame(rows), pd.DataFrame(items), pd.DataFrame(pref)
 
 
@@ -108,6 +113,34 @@ def rq2(df):
     return pd.DataFrame(ret + cred), transitions(s1, s1_cat), absorb, share_by_arm(s1, "binding_constraint", [])
 
 
+def p1_no_bill(df: pd.DataFrame, run_dir) -> tuple[pd.DataFrame, dict] | tuple[None, None]:
+    """Separate-call P1 (no bill, no rule in effect): share preferring Model A per person (mean over draws), by group."""
+    from pathlib import Path
+    from canonical_schema import read_jsonl
+    p = Path(run_dir) / "p1_separate" / "responses_raw.jsonl"
+    if not p.exists():
+        return None, None
+    s = pd.DataFrame(read_jsonl(p))
+    s = s[s.synthetic_id.isin(set(df.synthetic_id))]
+    if s.empty:
+        return None, None
+    w = s.pivot_table(index="synthetic_id", columns="seed", values="preferred_model", aggfunc="first")
+    person = df[df.policy_model == A].drop_duplicates("synthetic_id").set_index("synthetic_id")
+    pa = s.assign(a=(s.preferred_model == A).astype(float)).groupby("synthetic_id").a.mean()
+    rows = []
+    for dim in ["ALL", "bill_change_bin", "baseline_load", "college", "program_structure"]:
+        groups = [("ALL", pa.index)] if dim == "ALL" else [(g, gi.index) for g, gi in person.loc[pa.index].groupby(dim)]
+        for g, ids in groups:
+            x = pa.loc[ids]
+            rows.append({"outcome": "share preferring Model A (no bill, separate call)", "group_dim": dim, "group": g,
+                         "n_persons": len(x), "share": round(float(x.mean()), 4),
+                         "se": round(float(x.std(ddof=1) / np.sqrt(len(x))), 4) if len(x) > 1 else np.nan})
+    seeds = list(w.columns)
+    agree = float((w[seeds[0]] == w[seeds[1]]).mean()) if len(seeds) > 1 else None
+    return pd.DataFrame(rows), {"share_preferring_model_a": round(float(pa.mean()), 4), "n_persons": int(len(pa)),
+                                "draws": seeds, "same_answer_across_draws": None if agree is None else round(agree, 4)}
+
+
 def main():
     args = cli("research-question tables")
     df = prepare(load_frame(args.run_dir))
@@ -116,6 +149,9 @@ def main():
     atomic_write_csv(a_cons, out / "rq1_attitude_construct_paired_deltas.csv")
     atomic_write_csv(a_items, out / "rq1_attitude_item_paired_deltas.csv")
     atomic_write_csv(a_pref, out / "rq1_structure_preference.csv")
+    nb_rows, nb_summary = p1_no_bill(df, args.run_dir)
+    if nb_rows is not None:
+        atomic_write_csv(nb_rows, out / "rq1_structure_preference_no_bill.csv")
     b_rows, b_trans, b_abs, b_bind = rq2(df)
     atomic_write_csv(b_rows, out / "rq2_s1_enrollment_paired_deltas.csv")
     atomic_write_csv(b_trans.reset_index(), out / "rq2_s1_choice_transitions.csv")
@@ -126,7 +162,8 @@ def main():
         "n_profiles": {"S1": int(df.synthetic_id.nunique())},
         "bill_change_distribution": {"S1": df[df.policy_model == A].bill_change_bin.value_counts().to_dict()},
         "RQ1_constructs_ALL": {c: pick(a_cons, c)[0] for c in a_cons.outcome.unique()},
-        "RQ1_preference_ALL": {o: pick(a_pref, o)[0] for o in a_pref.outcome.unique()},
+        "RQ1_preference_given_bills_ALL": {o: pick(a_pref, o)[0] for o in a_pref.outcome.unique()},
+        "RQ1_preference_no_bill": nb_summary or "not run (no <run-dir>/p1_separate)",
         "RQ2_return_rate": pick(b_rows, "return_rate")[0], "RQ2_credits_among_returners": pick(b_rows, "credits_among_returners")[0],
     }
     atomic_write_json(summary, out / "rq_summary.json")

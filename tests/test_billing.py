@@ -14,7 +14,7 @@ def test_spec_anchor_bills():
     assert u.total("Model_A_Per_Credit", "Resident", 12) == 4646.0
     assert u.total("Model_A_Per_Credit", "Resident", 15) == 5407.0
     assert u.total("Current_Schedule", "Resident", 15) == u.total("Current_Schedule", "Resident", 12) == 4532.42
-    assert u.total("Model_B_Pooled_Plateau", "Resident", 12) == u.total("Model_B_Pooled_Plateau", "Resident", 18) == 5407.0
+    assert not any(k[0] == "Model_B_Pooled_Plateau" for k in u.t)   # USU-published plans only
 
 
 def test_current_schedule_delta_zero_and_pairing():

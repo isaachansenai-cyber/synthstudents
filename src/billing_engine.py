@@ -7,7 +7,7 @@ lowest-cost program-available Utah 4-year public, verified 2026-27 prices, $0 gr
 option. Undergraduates (Sample 1) only.
 
     python src/billing_engine.py                    # default paired ledgers
-    python src/billing_engine.py --secondary-sweeps # + Model B and gao_standardized
+    python src/billing_engine.py --secondary-sweeps # + the gao_standardized offer format
     python src/billing_engine.py --validate-schema  # build + Step 5B gate
 """
 from __future__ import annotations
@@ -53,8 +53,7 @@ USU_T = USU()
 
 
 def differential(model, rate, dcredits):
-    # T3: undergraduate differential exists only under the current schedule (folded into the
-    # Model A base; pooled under Model B).
+    # T3: undergraduate differential exists only under the current schedule (folded into the Model A base).
     return rate * dcredits if model == "Current_Schedule" else 0.0
 
 
@@ -87,7 +86,7 @@ def net_bill(fin, model, res, credits, toggles, rate, dcredits_at):
 
 
 # ------------------------------------------------------------------------------ Sample 1
-def s1_billing(p, model, toggles=None):
+def _s1_context(p, toggles=None):
     toggles = toggles or p["simulation_config"]["toggles"]
     ac, fin = p["academic_and_school_context"], p["financial_aid_and_billing"]
     res, base = fin["billed_residency"], int(ac["baseline_credits"])
@@ -104,6 +103,27 @@ def s1_billing(p, model, toggles=None):
             return max(0, dc - B["minus_one_course_credits"])
         return min(dc, load)
 
+    return toggles, fin, res, base, m1, rate, dcredits_at
+
+
+def bill_at(p, model, credits, toggles=None) -> dict:
+    """Sticker (tuition + mandatory fees + differential, before any aid) and net bill (after institutional gift aid
+    and any hold-harmless transition credit) for one semester at an arbitrary credit load. Used by the tuition
+    breakdown report; s1_billing gives the same net values at the loads it prices (tested)."""
+    toggles, fin, res, base, m1, rate, dcredits_at = _s1_context(p, toggles)
+    credits = int(credits)
+    if credits <= 0:
+        return {"sticker_usd": 0.0, "net_usd": 0.0}
+    nb = lambda m, c: net_bill(fin, m, res, c, toggles, rate, dcredits_at)
+    credit = 0.0
+    if toggles["transition_aid"] == "hold_harmless_2yr_continuing" and model != "Current_Schedule":
+        credit = money(max(0.0, nb(model, base) - nb("Current_Schedule", base)))
+    return {"sticker_usd": money(charges(model, res, credits, rate, dcredits_at(credits))),
+            "net_usd": money(max(0.0, nb(model, credits) - credit))}
+
+
+def s1_billing(p, model, toggles=None):
+    toggles, fin, res, base, m1, rate, dcredits_at = _s1_context(p, toggles)
     nb = lambda m, c: net_bill(fin, m, res, c, toggles, rate, dcredits_at)
     cur_b, cur_m1 = nb("Current_Schedule", base), nb("Current_Schedule", m1)
     raw = {c: nb(model, c) for c in {base, m1, 12, 15}}

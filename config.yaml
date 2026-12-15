@@ -11,13 +11,13 @@ sampling:
   sample1_total_n: 1000            # allocated across colleges by the T5 college_share prior (CDS 2025-26 J1), largest remainder
   sample1_colleges: ["CAS", "QCANR", "HSB", "ENGR", "EEJ", "EXPL"]   # G11: 6 strata, Humanities = flag inside CAS
   include_archetypes_a1_a6: true
-  include_nonresident_extension: false   # T9 / R13
+  include_nonresident_extension: false   # T9 / R13; unused: profiles follow the CDS F1 residency mix (C1), so T9 prices are always on
   demographic_arm_share: 0.5       # v5.4: half of Sample 1 sees sex / race-ethnicity / first-gen / age in the prompt (stereotype test arm)
   demographic_arm_seed_offset: 21  # arm RNG = profile_seed + offset, stratified by college (other profile draws unchanged)
   major_field_seed_offset: 31      # field-of-study RNG (CDS J1 within college); separate stream
 experiment:
   default_policy_models: ["Current_Schedule", "Model_A_Per_Credit"]
-  secondary_policy_models: ["Model_B_Pooled_Plateau"]
+  secondary_policy_models: []     # Model B removed 2026-12-14 (no public USU source); only USU-published plans
   default_offer_format: "original_letter"
   secondary_offer_formats: ["gao_standardized"]
   hold_harmless_share_s1: 0.5        # D2: transition_aid randomized 50/50 across S1 profiles
@@ -68,6 +68,16 @@ fidelity:                          # v5.4 design (Argyle et al. 2023; pitfall au
   drift_sentinels: true            # the 12 micro calls re-run at the start and end of the full run
   holdout_n_per_college: 10        # format bake-off profiles (60), drawn with holdout seeds, never in the main sample
   holdout_seed_offset: 1000
+  test_batch_seed_offset: 2000     # second fresh 60-profile batch (2026-12-14, after the Model B removal); IDs S1_<COL>_T###
+tuition_breakdown:                 # src/tuition_breakdown.py (end-of-run report; user request 2026-12-14)
+  credit_bands: [[9, 11], [12, 14], [15, 18]]
+  scale_population: 15166          # CDS 2025-26 B1: continuing degree-seeking undergraduates, full-time 12,615 + part-time 2,551
+  scale_note: "USU-wide (all campuses), so an upper bound for Logan; the sample follows the CDS residency mix (70% resident, C1) and is unweighted"
+retention_benchmark:               # soft benchmark, reported in the calibration audit (not a gate; decisions are not tuned to it)
+  leave_target: 0.047              # 1 - (0.59/0.681)^(1/3): even yearly attrition after year 1 that reproduces CDS 2025-26
+  leave_low: 0.03                  #   B22 first-year retention 68.1% and the 59% six-year graduation rate
+  leave_high: 0.134                # 1 - 0.59/0.681: all post-year-1 attrition happening in one year (upper bound)
+  source: "USU CDS 2025-26 B22 (first-year retention 68.1%) and B4-B11 (six-year graduation 59%, 2019 cohort)"
   tuning_set_ids: ["S1_QCANR_0034", "S1_CAS_0005", "S1_HSB_0057", "S1_ENGR_0005", "S1_EEJ_0016", "S1_EXPL_0003"]
 attitude_noise:                      # G24 (scenario_assumed): documented human response deviations, see src/response_noise.py
   enabled: true

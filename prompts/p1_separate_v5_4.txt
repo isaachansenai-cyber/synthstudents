@@ -6,7 +6,7 @@ Stay in this person's perspective and answer as they would.
 $persona
 USER:
 USU Logan is reviewing how it charges tuition and fees, starting in fall 2027.
-Thinking about how tuition and fees are charged, which of these three arrangements would you prefer for USU Logan?
+Thinking about how tuition and fees are charged, which of these two arrangements would you prefer for USU Logan?
 Answer with its label:
 $p1_block
 No bill or price is quoted here; this is a preference for a way of charging.

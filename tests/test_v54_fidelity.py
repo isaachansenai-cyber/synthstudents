@@ -92,7 +92,7 @@ def test_counterbalancing_is_roughly_balanced(profiles):
     first_item = collections.Counter(design.plan(s)["item_order"][0] for s in sids)
     assert len(first_item) == 15 and max(first_item.values()) < 110
     first_label = collections.Counter(design.plan(s)["rule_labels"]["Rule_1"] for s in sids)
-    assert len(first_label) == 3 and min(first_label.values()) > 280
+    assert len(first_label) == 2 and min(first_label.values()) > 440          # two published plans
 
 
 def test_no_status_quo_or_anchor_cues(recs):
@@ -109,7 +109,7 @@ def test_neutral_label_round_trip():
     from models import validate_response
     rec = read_jsonl(BILLING / "scenario_ledgers.jsonl")[0]
     labels = design.label_to_model(rec["synthetic_id"])
-    assert sorted(labels) == ["Rule_1", "Rule_2", "Rule_3"] and sorted(labels.values()) == sorted(design.POLICY_MODELS)
+    assert sorted(labels) == ["Rule_1", "Rule_2"] and sorted(labels.values()) == sorted(design.POLICY_MODELS)
     assert design.model_to_label(rec["synthetic_id"])[labels["Rule_2"]] == "Rule_2"
     bad = json.dumps({"decision_block": {"preferred_model": "Current_Schedule"}})
     _, errs = validate_response(bad, rec)
@@ -262,16 +262,42 @@ def test_h1_status_quo_is_never_uncovered_and_h3_bills_match_both_arms():
             assert abs(bc[model] - rec["financial_aid_and_billing"]["billing_deterministic"]["active_net_bill_baseline"]) < 0.005
 
 
-def test_budget_line_in_every_format_and_p1_separate_has_no_bill():
+def test_budget_line_only_under_h1_and_p1_lists_both_bills_and_p1_separate_has_no_bill():
+    import billing_engine
     import prompt_builder as pb
-    r = next(iter(_holdout_pairs().values()))["Model_A_Per_Credit"]
-    for fmt in pb.FORMATS:
-        full = pb.build_messages(r, fmt=fmt)[1]
-        assert "2026-27 bill now" in full and "beyond what you pay now" in full
+    pair = next(iter(_holdout_pairs().values()))
+    r = pair["Model_A_Per_Credit"]
+    try:
+        for fmt in pb.FORMATS:
+            full = pb.build_messages(r, fmt=fmt)[1]
+            assert "2026-27 bill now" not in full and "beyond what you pay now" not in full   # production: budget fix off
+        pb.set_hypothesis("h1_budget")
+        assert all("2026-27 bill now" in pb.build_messages(r, fmt=f)[1] for f in pb.FORMATS)
+    finally:
+        pb.set_hypothesis(None)
+    # P1 in the bill prompt lists the person's own net bill under BOTH plans, identical whichever plan is in effect
+    blocks = {m: pb.p1_block(rec) for m, rec in pair.items()}
+    assert blocks["Current_Schedule"] == blocks["Model_A_Per_Credit"]
+    for m in pb.P1_DESC:
+        assert pb.usd(billing_engine.s1_billing(r, m)["active_net_bill_baseline"]) in blocks[m]
+    assert set(pb.P1_DESC) == {"Current_Schedule", "Model_A_Per_Credit"} and "Model_B" not in blocks[m]
     msgs, full = pb.build_p1_messages(r)
-    assert "Rule_1" in full and "OPTIONS" not in full and "PRICE AND OFFER CARD" not in full
+    assert "Rule_1" in full and "Rule_2" in full and "Rule_3" not in full
+    assert "OPTIONS" not in full and "PRICE AND OFFER CARD" not in full and "net bill" not in full
+    assert "$" not in msgs[1]["content"]                     # the question part quotes no price at all
     assert "effective_delta" not in full and "rule in effect" not in full.lower()
-    assert pb.build_p1_messages(r)[1] == pb.build_p1_messages(_holdout_pairs()[r["synthetic_id"]]["Current_Schedule"])[1]
+    assert pb.build_p1_messages(r)[1] == pb.build_p1_messages(pair["Current_Schedule"])[1]
+
+
+def test_bill_at_matches_ledger_bills():
+    import billing_engine
+    for pair in list(_holdout_pairs().values())[:20]:
+        for m, r in pair.items():
+            b = r["financial_aid_and_billing"]["billing_deterministic"]
+            assert billing_engine.bill_at(r, m, b["baseline_credits"])["net_usd"] == b["active_net_bill_baseline"]
+            assert billing_engine.bill_at(r, m, 12)["net_usd"] == b["scenario_12cr_net_price"]
+            assert billing_engine.bill_at(r, m, 0) == {"sticker_usd": 0.0, "net_usd": 0.0}
+            assert billing_engine.bill_at(r, m, 15)["sticker_usd"] >= billing_engine.bill_at(r, m, 15)["net_usd"]
 
 
 def test_p1_separate_validator():

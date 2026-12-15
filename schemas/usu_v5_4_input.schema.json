@@ -51,8 +51,7 @@
     "policy_model": {
      "enum": [
       "Current_Schedule",
-      "Model_A_Per_Credit",
-      "Model_B_Pooled_Plateau"
+      "Model_A_Per_Credit"
      ]
     },
     "offer_format": {

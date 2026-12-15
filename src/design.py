@@ -3,7 +3,9 @@
 Pitfall audit (prompt / order sensitivity, status-quo cues, within-call contamination):
   * item_order       : the 15 attitude items in a per-person random order
   * option_rank      : the USU / transfer options in a per-person random order (STOPOUT always last)
-  * rule_labels      : P1 shows neutral labels Rule_1..Rule_3 mapped to the three structures in a per-person random order
+  * rule_labels      : P1 shows neutral labels Rule_1, Rule_2 mapped to the two USU-published structures in a per-person
+                       random order (Model B removed 2026-12-14; the shuffle still draws three slots so the RNG stream,
+                       and with it every person's block order, is unchanged)
   * block_order      : decision_first or attitudes_first (fidelity.block_order_attitudes_first_share)
 Every factor is keyed to synthetic_id only (sha256(profile_seed + design_seed_offset | id)), so a person sees the same
 orders and labels under every policy arm: the paired Current vs Model A difference is never confounded by order, and
@@ -39,7 +41,7 @@ def plan(synthetic_id: str) -> dict:
     # draw every factor unconditionally so switching one off never changes the others
     item_perm = [ALL_Q_IDS[i] for i in rng.permutation(len(ALL_Q_IDS))]
     opt_keys = rng.random(8).tolist()
-    rule_perm = [POLICY_MODELS[i] for i in rng.permutation(len(POLICY_MODELS))]
+    rule_perm = [POLICY_MODELS[i] for i in rng.permutation(3) if i < len(POLICY_MODELS)]   # 3 = legacy slot count
     attitudes_first = bool(rng.random() < float(f["block_order_attitudes_first_share"]))
     return {
         "item_order": item_perm if f["randomize_item_order"] else list(ALL_Q_IDS),

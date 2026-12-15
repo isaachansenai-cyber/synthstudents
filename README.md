@@ -29,7 +29,7 @@ trade-offs the tuition rule creates (5 constructs × 3 items, 1 reverse each): d
 - **Persona formats:** three were tested in a holdout bake-off (card / first-person backstory / interview); **card** is in use. The persona sits in the system message and the questions in the user message.
 - **Holdout tuning:** anchor, borrowing-label, P1-tag and noise changes were checked on 60 holdout profiles, never on the main sample (results in `docs/FIDELITY.md`).
 - **Personality wording:** described as behavior, with no trait labels.
-- **Neutral labels:** P1 uses Rule_1–Rule_3.
+- **Neutral labels:** P1 uses Rule_1 and Rule_2 (order randomized per person).
 - **Counterbalancing:** item, option and block order vary per person.
 - **Replicates:** 200 profiles × 2 rules are re-run with seed 43.
 - **Drift logging:** served model and `system_fingerprint` are recorded, and drift-check calls run at the start and end.
@@ -105,7 +105,7 @@ from a different prompt or config version (`--allow-mixed-resume` overrides).
 ./venv/bin/python src/fidelity_export.py      # -> outputs/fidelity/ (continuity-ready file + diagnostics)
 ```
 
-The optional secondary sweeps add Model B and the gao_standardized offer format.
+The optional secondary sweep adds the gao_standardized offer format (Model B was removed on 2026-12-14: no public USU source).
 
 ```bash
 ./venv/bin/python src/billing_engine.py --secondary-sweeps && ./venv/bin/python src/generate.py --secondary-sweeps

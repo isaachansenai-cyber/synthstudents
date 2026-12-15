@@ -34,7 +34,7 @@ freezes them to `data/profiles/*_frozen_v1.csv`.
 
 | ID | Input | Status | Effect on results |
 |---|---|---|---|
-| R1 | USU tuition schedules: Current, Model A, Model B | Delivered (T1). Model B corrected (G1) | — |
+| R1 | USU tuition schedules: Current and Model A | Delivered (T1). T1 also carries the spec's Model B; it is dropped in `data_prep` (F17) | — |
 | R2 | USU aid rules and awards | Delivered (T2) | — |
 | R3 | Differential tuition and fees by college | Delivered (T3) | — |
 | R4 | Transfer-school prices (U of U, UVU, Weber State) | Delivered (T4, T4b). SLCC and Snow College removed with the senior sample | — |
@@ -46,13 +46,13 @@ freezes them to `data/profiles/*_frozen_v1.csv`.
 | R10 | Calibration targets | Delivered (T8): the Hemelt & Stange targets. Senior-only targets (CDS GPA bins, first-year need-grant share, 2025 Senior RCT) removed | Calibration report |
 | R11 | Item-level Likert benchmarks | **Not available.** Mode 2 metrics, ACI and the regression step are skipped (Q7) | No external check on attitude distributions |
 | R12 | Weights (ODA college headcounts) | **Not available.** Weighted campus totals are suppressed | All results are unweighted equal-group comparisons |
-| R13 | Nonresident / WUE extension | Delivered (T9). Off by default (`include_nonresident_extension: false`) | Residents only |
+| R13 | Nonresident / WUE extension | Delivered (T9) and in use: profiles follow the CDS F1 residency mix (C1: 70% resident, 23% nonresident, 7% WUE). The `include_nonresident_extension` flag is unused | Nonresident and WUE students carry larger bills |
 
 ## 2. Gaps and the defaults adopted (G)
 
 | ID | Gap | What the pipeline does | Label |
 |---|---|---|---|
-| G1 | Model B's published rows disagreed on where the plateau starts | Plateau 12–18 credits for every residency. Model B is only used in the optional secondary sweep and in the P1 wording | corrected |
+| G1 | Model B's published rows disagreed on where the plateau starts | Moot: Model B was removed on 2026-12-14 (F17) | retired |
 | G2 | USU housing: $9,746 (sourced 2025-26) vs. $9,874 (spec) | $9,746 | verified |
 | G3 | Presidential award listed as a percentage award | Treated as a waiver | corrected |
 | G4 | No ACT/SAT prior for index- or test-gated awards | Index awards excluded. (The competitor GPA-only grant proxies were senior-only and are retired) | scenario_assumed |
@@ -143,8 +143,11 @@ See [`FIDELITY.md`](FIDELITY.md) for the full design and how to read the results
 | F12 | P1 "rule in effect" tag | Removed (holdout variant c: the tag did not drive the prefer-the-other-rule pattern) | decision (user, 2026-12-14) |
 | F13 | q_7 (cost certainty, reverse) | Reworded from "comfortable registering for classes without knowing exactly what my bill would be" to "would not mind if my bill went up or down somewhat from one semester to another". In holdout check e the moderate certainty anchor ("go ahead and enroll before every number is final") nearly answered the old item, so moderate students agreed more than low students and certainty alpha was 0.56. The new wording passes the overlap guard. Holdout check f: q_7 polarity −0.58, certainty alpha 0.75. The full-run start micro gate failed on q_7 polarity with 12 answers (+0.19); the main run went ahead on the check f evidence | decision (user, 2026-12-14) |
 | F14 | Hypothesis checks after the full run | H1 (current bill counted as covered) removes the status-quo attrition (20% → 0%); H2 (exit friction) has a small effect; H3 (all three bills in P1) removes the arm effect but makes P1 a cheapest-bill choice (98%). Retention target: 4.7% status-quo leave (band 3–13.4%), derived from CDS B22 and six-year graduation. Variants are opt-in (`--hypothesis`); the production prompt is unchanged pending a decision | evidence (holdout checks, 2026-12-14) |
-| F15 | Budget consistency (h1) in production | The persona states that the current 2026-27 bill is already covered; "uncovered" counts only what goes beyond both the current bill and family + borrowing. Adopted after hypothesis check h1 | decision (user, 2026-12-14) |
-| F16 | P1 asked in a separate call | Tested (`src/p1_separate.py`): no arm effect by design, not a cheapest-bill pick, per-credit vs plateau kappa 0.71; Current vs pooled plateau weakly identified. Not yet wired into the main run or the analysis | evidence (holdout check, 2026-12-14) |
+| F15 | Budget consistency (h1) in production | Adopted briefly on 2026-12-14, then **reverted** the same day: the decision prompt stays as in the main run (+2.7-point return effect), and the level of leaving is reported against the retention benchmark (F18) instead. h1 remains an opt-in variant (`--hypothesis h1_budget`) | decision (user, 2026-12-14) |
+| F16 | P1 measured twice | (1) In the bill prompt, each arrangement lists the person's own net bill at the usual load under both plans (identical in both arms), so P1 reads as "preference given your bills". (2) A separate call with the persona and the two descriptions only, no bill (`src/p1_separate.py`, seeds 42 and 43), the "structure preference". Holdout evidence: bills in P1 removed the arm effect (h3); the separate call had no arm effect and was stable for per-credit vs not (kappa 0.71) | decision (user, 2026-12-14) |
+| F17 | Plans studied | Current Schedule vs Model A only, the two plans USU has published. Model B (pooled plateau) had no public USU source and was removed from prompts, design, schemas, config and analysis; the raw T1 rows are kept and dropped in `data_prep` | decision (user, 2026-12-14) |
+| F18 | Retention benchmark | Status-quo leave target 4.7% (band 3–13.4%): even yearly attrition after year 1 that reproduces CDS 2025-26 B22 first-year retention (68.1%) and the 59% six-year graduation rate; the upper bound puts all that attrition in one year. Reported in the calibration audit as a soft benchmark, not a gate; decisions are not tuned to it | decision (user, 2026-12-14) |
+| F19 | P1 wording | Each arrangement states its mechanism and who pays: under Model A most fees and all undergraduate program differentials are pooled into the per-credit price, so every program pays the same rate and the former differentials are shared by all students | decision (user, 2026-12-14) |
 | F9 | Removed | Ablation arm, blind inference judge, economic-rules scorecard (the team runs continuity checks itself) | decision (user) |
 
 ## 5. Open items that would most strengthen the results
@@ -152,5 +155,5 @@ See [`FIDELITY.md`](FIDELITY.md) for the full design and how to read the results
 1. **Enrollment by college, class standing, minors and double majors (R12).** The CDS publishes degree shares only. ODA headcounts by college, standing and program structure would replace C6, the class-standing placeholder and P1.
 2. **Household finances (G5).** These drive absolute return and enrollment rates more than anything else. Survey or FAFSA-based distributions would make levels interpretable, not just differences.
 3. **Item benchmarks (R11).** A real distribution of answers to the 15 attitude items would enable the Mode 2 checks and a test of the answering-style assumptions (G24).
-4. **Model B pricing.** P1 asks about Model B without a bill. Running `--secondary-sweeps` prices it.
+4. **Confirmation that Model A folds every undergraduate differential.** T3 says the differentials are folded into the Model A base; the wording says "all undergraduate program differentials". If USU keeps some (e.g. LAEP), the Model A bills for those programs are too low.
 5. **Multi-semester effects.** Hold-harmless expiry, credits earned and time to degree are not simulated.

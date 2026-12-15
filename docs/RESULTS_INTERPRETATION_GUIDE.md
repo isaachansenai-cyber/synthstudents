@@ -4,7 +4,11 @@
 > the high-school sample was removed, the profiles were re-anchored on the CDS 2025–26 with 1,000 undergraduates and
 > a program structure, and the attitude items were replaced with policy trade-off constructs (credit efficiency,
 > planning stress). Schema 5.4 added the fidelity design in [`FIDELITY.md`](FIDELITY.md): a 50/50 demographic test arm
-> (read headline results from the `full_conditioned` arm), neutral P1 labels Rule_1–Rule_3, and randomized orders.
+> (read headline results from the `full_conditioned` arm), neutral P1 labels, and randomized orders.
+> On 2026-12-14 Model B (no public USU source) was removed everywhere: the study compares the Current Schedule with
+> Model A only. P1 is now measured twice: in the bill prompt, with the person's own net bill under both plans listed
+> ("preference given your bills"), and in a separate call with no bill ("structure preference"). The Model B results
+> in §3.2 and the Model B limitation and exercise below no longer apply.
 > None of the numbers below apply to the current pipeline. The guide will be rewritten after the next full run.
 
 This guide uses the real numbers from the full paired run of 2026-12-06:
