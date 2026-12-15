@@ -26,9 +26,9 @@ billing:
   housing_usu_logan_yr: 9746         # G2; equals CDS 2025-26 G5 food & housing (on campus) $9,746
   minus_one_course_credits: 3
   pay_floor_credits: 9               # RENEW_01
-  transfer_price_by_residency: false # false = main-run behavior: transfer options priced at Utah RESIDENT rates for everyone.
-                                     # true = nonresident students see each school's nonresident price (T4; WUE students the
-                                     # school's WUE price where T4 has one, else nonresident). Found 2026-12-14; awaiting user decision
+  transfer_price_by_residency: true  # adopted 2026-12-14 (user): nonresident students see each school's T4 nonresident price
+                                     # (WUE: the school's WUE line where T4 has one, else nonresident). false = the pre-fix
+                                     # behavior (Utah resident transfer prices for everyone), used in the 2026-12-14 main run
   pell:                              # G23 (scenario_assumed): federal Pell estimate; FSA GEN-26-01 (2026-01-30)
     enabled: true
     max_award_2026_27: 7395

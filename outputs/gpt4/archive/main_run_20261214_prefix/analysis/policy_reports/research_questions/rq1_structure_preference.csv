@@ -1,0 +1,15 @@
+outcome,group_dim,group,n_pairs,current_schedule,model_a,delta,se,ci95_low,ci95_high
+share preferring Model A,ALL,ALL,1000,0.522,0.239,-0.283,0.0172,-0.3167,-0.2493
+share preferring Model A,bill_change_bin,decrease $0-500,74,0.6757,0.473,-0.2027,0.0638,-0.3277,-0.0777
+share preferring Model A,bill_change_bin,decrease >$500,80,0.625,0.525,-0.1,0.0725,-0.2421,0.0421
+share preferring Model A,bill_change_bin,increase $0-250,84,0.631,0.1667,-0.4643,0.0547,-0.5716,-0.357
+share preferring Model A,bill_change_bin,increase $250-750,80,0.425,0.0375,-0.3875,0.0603,-0.5057,-0.2693
+share preferring Model A,bill_change_bin,increase >$750,215,0.4977,0.0186,-0.4791,0.0341,-0.546,-0.4121
+share preferring Model A,bill_change_bin,no change,467,0.4882,0.3019,-0.1863,0.0238,-0.2329,-0.1397
+share preferring Current,ALL,ALL,1000,0.189,0.351,0.162,0.0184,0.1259,0.1981
+share preferring Current,bill_change_bin,decrease $0-500,74,0.1622,0.0676,-0.0946,0.0515,-0.1956,0.0064
+share preferring Current,bill_change_bin,decrease >$500,80,0.1875,0.05,-0.1375,0.0526,-0.2406,-0.0344
+share preferring Current,bill_change_bin,increase $0-250,84,0.131,0.4881,0.3571,0.0602,0.2391,0.4752
+share preferring Current,bill_change_bin,increase $250-750,80,0.2,0.7,0.5,0.0641,0.3743,0.6257
+share preferring Current,bill_change_bin,increase >$750,215,0.2093,0.7907,0.5814,0.0368,0.5093,0.6535
+share preferring Current,bill_change_bin,no change,467,0.1927,0.1606,-0.0321,0.0229,-0.0771,0.0128

@@ -3,7 +3,7 @@
 Profiles S1_<COL>_H101-H110 (data/holdout_b/, never used before), production prompt (Current vs Model A, P1 lists both
 of the person's bills), plus the separate no-bill P1 call with seeds 42 and 43. Run from src with PYTHONPATH=. :
 
-  ../venv/bin/python ../scripts/checks/test_batch_v55_report.py [run_dir ledger]   # default: the batch itself
+  ../venv/bin/python ../scripts/checks/batch_v55_report.py [run_dir ledger]   # default: the batch itself
   (side check with residency-priced transfers: outputs/gpt4/test_batch_v55_resfix data/holdout_b_resfix/scenario_ledgers.jsonl)
 
 Writes outputs/gpt4/test_batch_v55/batch_report.json and batch_report_p1_by_group.csv.

@@ -135,7 +135,7 @@ For reference, the full run's seed-43 replicates agree with the main run at kapp
 After Model B was removed, the budget fix reverted and P1 asked both ways, a new batch of 60 profiles was run:
 S1_<COL>_H101–H110, new seeds (offset 2000), never in the main sample or the earlier holdout, 10 per college,
 41 resident / 14 nonresident / 5 WUE. Production prompt (seed 42), plus the no-bill P1 call with seeds 42 and 43
-(`scripts/checks/test_batch_v55_report.py`; files in `outputs/gpt4/test_batch_v55/`).
+(`scripts/checks/batch_v55_report.py`; files in `outputs/gpt4/test_batch_v55/`).
 
 | Check | Result | Main run (1,000) for reference |
 |---|---|---|
@@ -166,8 +166,8 @@ cheaper plan 73% of the time without seeing a bill. This is the measure to repor
 Weber State at about $3,400. Out-of-state students stay out-of-state at any Utah public school; T4 already holds the
 sourced nonresident prices (Weber $8,378–8,578, UVU $9,789, U of U $16,466 a semester). 10 of the 12 status-quo leavers
 cite a competitor's net price. Residents leave at 2% here and 9% in the main run, inside or near the benchmark band.
-The switch `billing.transfer_price_by_residency` prices transfers at the student's own residency (default off, the
-main-run behavior); a side check on the same 60 profiles follows.
+The switch `billing.transfer_price_by_residency` prices transfers at the student's own residency; it was **adopted for
+the full run** (user decision, 2026-12-14) after the side check below.
 
 **Side check: transfers priced at the student's own residency** (`outputs/gpt4/test_batch_v55_resfix/`, 120 calls,
 $0.15, same seed; only the 16 nonresident and WUE profiles' prompts change):

@@ -145,10 +145,10 @@ def test_prompt_builder_refuses_other_samples():
 
 
 def test_transfer_price_by_residency_switch():
-    """Default (main-run behavior): every student sees the Utah resident transfer price. With the switch on, an
-    out-of-state student sees each school's T4 nonresident price (WUE: the school's WUE line where one exists)."""
+    """Adopted 2026-12-14: an out-of-state student sees each school's T4 nonresident price (WUE: the school's WUE line
+    where one exists). Residents keep the resident price."""
     import billing_engine as be
-    assert not be.B.get("transfer_price_by_residency")
+    assert be.B.get("transfer_price_by_residency") is True
     c = be.COMP
     assert c.tuition_fees_sem("Weber_State", 15) == c.tuition_fees_sem("Weber_State", 15, residency="Resident")
     assert c.tuition_fees_sem("UVU", 12, residency="Nonresident") == 9454.00 + 334.55
@@ -159,3 +159,16 @@ def test_transfer_price_by_residency_switch():
     assert c.tuition_fees_sem("UVU", 15, residency="WUE") == c.tuition_fees_sem("UVU", 15, residency="Nonresident")
     for inst in ("U_of_U", "UVU", "Weber_State"):
         assert c.tuition_fees_sem(inst, 15, residency="Nonresident") > c.tuition_fees_sem(inst, 15)
+
+
+def test_ledger_transfer_prices_follow_residency():
+    import billing_engine as be
+    from canonical_schema import BILLING, read_jsonl
+    for r in read_jsonl(BILLING / "scenario_ledgers.jsonl")[:400]:
+        x = [o for o in r["decision_options"] if o["option_id"].startswith("XFER_")]
+        if not x:
+            continue
+        res, inst = r["financial_aid_and_billing"]["billed_residency"], x[0]["option_id"][5:]
+        upper = bool(r["academic_and_school_context"].get("completed_credits_over_60"))
+        base = int(r["academic_and_school_context"]["baseline_credits"])
+        assert x[0]["tuition_fees_sem_usd"] == be.money(be.COMP.tuition_fees_sem(inst, base, upper=upper, residency=res))
