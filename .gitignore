@@ -10,3 +10,5 @@ logs/
 data/billing/scenario_ledgers*.jsonl
 outputs/gpt4/**/prompt_log.jsonl
 outputs/gpt4/dry_run/
+outputs/survey/**/prompt_log.jsonl
+outputs/survey/**/dry_run/

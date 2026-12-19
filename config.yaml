@@ -93,3 +93,11 @@ io_hygiene:
   csv_read_encoding: "utf-8-sig"
   file_write_encoding: "utf-8"
   atomic_writes: true
+survey:                            # survey pre-test branch (2026-12-19): marketing survey fielded verbatim; src/survey_run.py
+  bank: "data/survey/survey_bank.json"     # frozen by src/survey_parse.py from the Qualtrics Word export
+  template: "survey_v1.txt"
+  respondents: "sample1_all"       # the 1,000 Run 3 Sample 1 profiles, one survey each (archetypes excluded)
+  drift_per_college: 2             # 12 drift-check respondents: per college, one per conditioning arm
+  answering_style: true            # G24 styles and item drifts on the survey's 22 rating rows (Run 3 setting)
+  prompt_token_hard_skip: 7000     # survey prompts are ~4.1k-5.6k tokens (the persona plus the full survey)
+  coding_template: "survey_coding_v1.txt"
