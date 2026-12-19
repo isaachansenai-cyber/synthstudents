@@ -1,0 +1,29 @@
+{
+ "1_completion": {
+  "valid": 12,
+  "expected": 12,
+  "first_try": 12,
+  "PASS": true
+ },
+ "2_zero_demographic_leakage": {
+  "headline_prompts_with_tokens": 0,
+  "demographic_prompts_missing": 0,
+  "examples": [],
+  "PASS": true
+ },
+ "3_no_straightlining": {
+  "respondents_all_22_ratings_identical": 0,
+  "PASS": true
+ },
+ "4_rating_spread": {
+  "rating_rows_with_more_than_one_value": 21,
+  "of": 22,
+  "PASS": true
+ },
+ "5_open_text_substantive": {
+  "distinct_S_Q14": 12,
+  "of": 12,
+  "PASS": true
+ },
+ "ALL_PASS": true
+}

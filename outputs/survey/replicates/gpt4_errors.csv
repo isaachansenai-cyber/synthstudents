@@ -1,0 +1,3 @@
+timestamp,synthetic_id,scenario_id,attempt,error_type,detail
+2026-12-19T06:44:56+00:00,S1_QCANR_0034,S1_QCANR_0034|survey_v1|replicates,1,parse_error,P_Q3: a Nonresident student is not from Utah
+2026-12-19T06:47:21+00:00,S1_QCANR_0032,S1_QCANR_0032|survey_v1|replicates,1,parse_error,P_Q3: a Nonresident student is not from Utah

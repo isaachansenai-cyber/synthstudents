@@ -1,0 +1,47 @@
+{
+ "run_kind": "survey_drift_end",
+ "created_utc": "2026-12-19T06:56:57+00:00",
+ "git_commit": "6408417",
+ "config_sha256": "c3a571b1ac55a926",
+ "design_fingerprint": "b5f844ed8cf3d41d",
+ "survey_bank": "data/survey/survey_bank.json",
+ "template": "survey_v1.txt",
+ "ledger": "data/billing/scenario_ledgers.jsonl",
+ "model_id": "gpt-6-luna",
+ "effective_call_params": {
+  "model": "gpt-6-luna",
+  "response_format": {
+   "type": "json_object"
+  },
+  "max_completion_tokens": 8000,
+  "reasoning_effort": "medium",
+  "seed": 42,
+  "temperature": "api_default_1 (configured 0.2/0.4 not sent: unsupported by model)"
+ },
+ "llm_seed": 42,
+ "answering_style_applied": true,
+ "prompt_format": "card",
+ "respondents_selected": 12,
+ "respondents_complete": 12,
+ "missing_ids": [],
+ "this_session": {
+  "ok": 12,
+  "failed": 0,
+  "skipped_tokens": 0,
+  "first_try_ok": 12,
+  "prompt_tokens": 56171,
+  "completion_tokens": 24424,
+  "reasoning_tokens": 17816,
+  "calls": 12
+ },
+ "est_cost_usd_this_session": 0.0178,
+ "served_models": [
+  "gpt-6-luna"
+ ],
+ "system_fingerprints": [
+  "None"
+ ],
+ "elapsed_sec_this_session": 59.0,
+ "status": "complete",
+ "fatal_error": null
+}

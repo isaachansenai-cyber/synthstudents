@@ -1,0 +1,23 @@
+{
+ "run_kind": "survey_coding_drift_start",
+ "created_utc": "2026-12-19T04:52:33+00:00",
+ "git_commit": "6527fc4",
+ "design_fingerprint": "258c0207e3dc74ec",
+ "template": "survey_coding_v1.txt",
+ "model_id": "gpt-6-luna",
+ "respondents_to_code": 12,
+ "respondents_coded": 12,
+ "this_session": {
+  "ok": 12,
+  "failed": 0,
+  "skipped_tokens": 0,
+  "first_try_ok": 12,
+  "prompt_tokens": 14473,
+  "completion_tokens": 3550,
+  "reasoning_tokens": 2695,
+  "calls": 12
+ },
+ "est_cost_usd_this_session": 0.0032,
+ "status": "complete",
+ "fatal_error": null
+}
