@@ -1,0 +1,2444 @@
+{
+ "title": "Student Feedback on Proposed Increased Tuition Rates",
+ "source_file": "survey.docx",
+ "items": [
+  {
+   "id": "INTRO",
+   "block": "intro",
+   "type": "info",
+   "source": "shown",
+   "stem": "USU central administration is proposing a new tuition model for Fall 2028 with the goals to improve transparency and student value. The idea currently includes: \n- all course-specific fees are all averaged across all students and classes (examples could include things like a $120 art ceramics fee, a $250 JCOM newscast fee, a $100 Material Science Laboratory fee, a $100 chemistry lab fee, a $87 engineering lab materials fees, etc.--these would all be averaged across all students)\n- all differential tuition of the past is spread across all students, so 117 non-business school majors would pay more while 9 business school majors would pay less versus what they pay today. (Note: the business school administration is opposed this proposal).\n- elimination of the normal college full tuition plateau where 12 to 18 credits are the same price; instead every credit hour would be an additional cost (12cr=$4645, 13cr=$4899, 14cr=$5153, 15cr=$5407, 16cr=$5599, 17cr=$5792, 18cr=$5984 versus todays price of $4,532 for 12 to 18 credits).  Some students, faculty, alumni, and other stakeholders have already started sharing thoughts and concerns on what might happen in different scenarios under that proposed new tuition model.  This is a survey for current USU undergraduate students.  The survey is two pages long. It takes about 10 minutes based on pre-testing. You will not receiving anything for taking the survey. The survey is anonymous. We will not ask for anything identifiable.You can stop it at any time.  We value and need your thoughts.  Note: If you are an alumni (already graduated), you can click here instead to take the alumni version of the survey.   Note: If you are a parent of a student, you can click here instead to take a parent of a student version of the survey.",
+   "options": [],
+   "rows": [],
+   "columns": [],
+   "formatting_notes": [
+    "bullet and paragraph line breaks restored (flattened in the Word export)",
+    "export tag 'Q16' removed from the displayed stem"
+   ]
+  },
+  {
+   "id": "CONSENT",
+   "block": "intro",
+   "type": "single",
+   "source": "skipped",
+   "stem": "By clicking below to proceed, you are agreeing that you: 1. Are at least 18 years old2. Consent to take the survey",
+   "options": [
+    {
+     "code": 1,
+     "label": "Yes, I want to take the survey"
+    },
+    {
+     "code": 2,
+     "label": "No, I want to leave the survey"
+    }
+   ],
+   "rows": [],
+   "columns": [],
+   "formatting_notes": [
+    "export tag 'Q35' removed from the displayed stem"
+   ]
+  },
+  {
+   "id": "P_INTRO",
+   "block": "profile",
+   "type": "info",
+   "source": "shown",
+   "stem": "We first have 11 quick questions about your school demographics (background, location, major, etc.) so we can determine if answers on tuition questions vary depending on those things.",
+   "options": [],
+   "rows": [],
+   "columns": [],
+   "formatting_notes": [
+    "export tag 'Q38' removed from the displayed stem"
+   ]
+  },
+  {
+   "id": "P_Q1",
+   "block": "profile",
+   "type": "single",
+   "source": "profile",
+   "stem": "Q1. Are you a first generation college student?",
+   "options": [
+    {
+     "code": 1,
+     "label": "No"
+    },
+    {
+     "code": 2,
+     "label": "Yes"
+    }
+   ],
+   "rows": [],
+   "columns": [],
+   "formatting_notes": [
+    "export tag '1stgen' removed from the displayed stem"
+   ]
+  },
+  {
+   "id": "P_Q2",
+   "block": "profile",
+   "type": "single",
+   "source": "profile",
+   "stem": "Q2. What is your current residency status for tuition for next semester?",
+   "options": [
+    {
+     "code": 1,
+     "label": "Utah resident"
+    },
+    {
+     "code": 2,
+     "label": "Nonresident"
+    },
+    {
+     "code": 3,
+     "label": "Western Undergraduate Exchange (WUE)"
+    },
+    {
+     "code": 4,
+     "label": "Not sure"
+    }
+   ],
+   "rows": [],
+   "columns": [],
+   "formatting_notes": [
+    "export tag 'residenc' removed from the displayed stem"
+   ]
+  },
+  {
+   "id": "P_Q3",
+   "block": "profile",
+   "type": "single",
+   "source": "model",
+   "stem": "Q3. Where are you from?",
+   "options": [
+    {
+     "code": 1,
+     "label": "Outside the USA"
+    },
+    {
+     "code": 2,
+     "label": "Alabama"
+    },
+    {
+     "code": 3,
+     "label": "Alaska"
+    },
+    {
+     "code": 4,
+     "label": "Arizona"
+    },
+    {
+     "code": 5,
+     "label": "Arkansas"
+    },
+    {
+     "code": 6,
+     "label": "California"
+    },
+    {
+     "code": 7,
+     "label": "Colorado"
+    },
+    {
+     "code": 8,
+     "label": "Connecticut"
+    },
+    {
+     "code": 9,
+     "label": "Delaware"
+    },
+    {
+     "code": 10,
+     "label": "Florida"
+    },
+    {
+     "code": 11,
+     "label": "Georgia"
+    },
+    {
+     "code": 12,
+     "label": "Hawaii"
+    },
+    {
+     "code": 13,
+     "label": "Idaho"
+    },
+    {
+     "code": 14,
+     "label": "Illinois"
+    },
+    {
+     "code": 15,
+     "label": "Indiana"
+    },
+    {
+     "code": 16,
+     "label": "Iowa"
+    },
+    {
+     "code": 17,
+     "label": "Kansas"
+    },
+    {
+     "code": 18,
+     "label": "Kentucky"
+    },
+    {
+     "code": 19,
+     "label": "Louisiana"
+    },
+    {
+     "code": 20,
+     "label": "Maine"
+    },
+    {
+     "code": 21,
+     "label": "Maryland"
+    },
+    {
+     "code": 22,
+     "label": "Massachusetts"
+    },
+    {
+     "code": 23,
+     "label": "Michigan"
+    },
+    {
+     "code": 24,
+     "label": "Minnesota"
+    },
+    {
+     "code": 25,
+     "label": "Mississippi"
+    },
+    {
+     "code": 26,
+     "label": "Missouri"
+    },
+    {
+     "code": 27,
+     "label": "Montana"
+    },
+    {
+     "code": 28,
+     "label": "Nebraska"
+    },
+    {
+     "code": 29,
+     "label": "Nevada"
+    },
+    {
+     "code": 30,
+     "label": "New Hampshire"
+    },
+    {
+     "code": 31,
+     "label": "New Jersey"
+    },
+    {
+     "code": 32,
+     "label": "New Mexico"
+    },
+    {
+     "code": 33,
+     "label": "New York"
+    },
+    {
+     "code": 34,
+     "label": "North Carolina"
+    },
+    {
+     "code": 35,
+     "label": "North Dakota"
+    },
+    {
+     "code": 36,
+     "label": "Ohio"
+    },
+    {
+     "code": 37,
+     "label": "Oklahoma"
+    },
+    {
+     "code": 38,
+     "label": "Oregon"
+    },
+    {
+     "code": 39,
+     "label": "Pennsylvania"
+    },
+    {
+     "code": 40,
+     "label": "Rhode Island"
+    },
+    {
+     "code": 41,
+     "label": "South Carolina"
+    },
+    {
+     "code": 42,
+     "label": "South Dakota"
+    },
+    {
+     "code": 43,
+     "label": "Tennessee"
+    },
+    {
+     "code": 44,
+     "label": "Texas"
+    },
+    {
+     "code": 45,
+     "label": "Utah"
+    },
+    {
+     "code": 46,
+     "label": "Vermont"
+    },
+    {
+     "code": 47,
+     "label": "Virginia"
+    },
+    {
+     "code": 48,
+     "label": "Washington"
+    },
+    {
+     "code": 49,
+     "label": "West Virginia"
+    },
+    {
+     "code": 50,
+     "label": "Wisconsin"
+    },
+    {
+     "code": 51,
+     "label": "Wyoming"
+    }
+   ],
+   "rows": [],
+   "columns": [],
+   "formatting_notes": [
+    "export tag 'home' removed from the displayed stem"
+   ]
+  },
+  {
+   "id": "P_Q4",
+   "block": "profile",
+   "type": "single",
+   "source": "profile",
+   "stem": "Q4. On which campus do you take most of your classes?",
+   "options": [
+    {
+     "code": 1,
+     "label": "Logan"
+    },
+    {
+     "code": 2,
+     "label": "Price"
+    },
+    {
+     "code": 3,
+     "label": "Moab"
+    },
+    {
+     "code": 4,
+     "label": "Blanding"
+    },
+    {
+     "code": 5,
+     "label": "Brigham City"
+    },
+    {
+     "code": 6,
+     "label": "Salt Lake City"
+    },
+    {
+     "code": 7,
+     "label": "Tooele"
+    },
+    {
+     "code": 8,
+     "label": "Uintah Basin (Vernal or Roosevelt)"
+    },
+    {
+     "code": 9,
+     "label": "USU Online"
+    }
+   ],
+   "rows": [],
+   "columns": [],
+   "formatting_notes": [
+    "export tag 'campus' removed from the displayed stem"
+   ]
+  },
+  {
+   "id": "P_Q5",
+   "block": "profile",
+   "type": "single",
+   "source": "profile",
+   "stem": "Q5. What is your college and major?  (Or intended, if you are exploratory)",
+   "options": [
+    {
+     "code": 1,
+     "label": "Arts and Science"
+    },
+    {
+     "code": 2,
+     "label": "Arts and Science ~ Aerospace Studies (Air Force ROTC) (ND)"
+    },
+    {
+     "code": 3,
+     "label": "Arts and Science ~ Anthropology (BA, BS)"
+    },
+    {
+     "code": 4,
+     "label": "Arts and Science ~ Art (BFA, BA, BS)"
+    },
+    {
+     "code": 5,
+     "label": "Arts and Science ~ Art History (BA)"
+    },
+    {
+     "code": 6,
+     "label": "Arts and Science ~ Asian Studies (BA)"
+    },
+    {
+     "code": 7,
+     "label": "Arts and Science ~ Biochemistry (BS)"
+    },
+    {
+     "code": 8,
+     "label": "Arts and Science ~ Biological Science (Composite Teaching) (BS, BA)"
+    },
+    {
+     "code": 9,
+     "label": "Arts and Science ~ Biology (BS, BA)"
+    },
+    {
+     "code": 10,
+     "label": "Arts and Science ~ Chemistry (BA, BS)"
+    },
+    {
+     "code": 11,
+     "label": "Arts and Science ~ Chemistry Teaching (BS)"
+    },
+    {
+     "code": 12,
+     "label": "Arts and Science ~ Communication Studies (BA, BS)"
+    },
+    {
+     "code": 13,
+     "label": "Arts and Science ~ Criminal Justice (BA, BS)"
+    },
+    {
+     "code": 14,
+     "label": "Arts and Science ~ Data Science (BS)"
+    },
+    {
+     "code": 15,
+     "label": "Arts and Science ~ English (BS, BA)"
+    },
+    {
+     "code": 16,
+     "label": "Arts and Science ~ Global Communication (BA)"
+    },
+    {
+     "code": 17,
+     "label": "Arts and Science ~ History (BA, BS)"
+    },
+    {
+     "code": 18,
+     "label": "Arts and Science ~ Interdisciplinary Studies (BS, BA)"
+    },
+    {
+     "code": 19,
+     "label": "Arts and Science ~ Interior Architecture and Design (BIAD)"
+    },
+    {
+     "code": 20,
+     "label": "Arts and Science ~ International Studies (BA)"
+    },
+    {
+     "code": 21,
+     "label": "Arts and Science ~ Law and Constitutional Studies (BS, BA)"
+    },
+    {
+     "code": 22,
+     "label": "Arts and Science ~ Liberal Arts (BA)"
+    },
+    {
+     "code": 23,
+     "label": "Arts and Science ~ Mathematics (BS, BA)"
+    },
+    {
+     "code": 24,
+     "label": "Arts and Science ~ Mathematics Education (BS, BA)"
+    },
+    {
+     "code": 25,
+     "label": "Arts and Science ~ Mathematics/Statistics (Composite) (BS, BA)"
+    },
+    {
+     "code": 26,
+     "label": "Arts and Science ~ Mathematics/Statistics Education (Composite) (BS, BA)"
+    },
+    {
+     "code": 27,
+     "label": "Arts and Science ~ Military Science (Army ROTC Commission) (ND)"
+    },
+    {
+     "code": 28,
+     "label": "Arts and Science ~ Music (BM)"
+    },
+    {
+     "code": 29,
+     "label": "Arts and Science ~ Music (BA)"
+    },
+    {
+     "code": 30,
+     "label": "Arts and Science ~ Music Therapy (BS)"
+    },
+    {
+     "code": 31,
+     "label": "Arts and Science ~ Philosophy (BA, BS)"
+    },
+    {
+     "code": 32,
+     "label": "Arts and Science ~ Physical Science (Composite Teaching) (BS)"
+    },
+    {
+     "code": 33,
+     "label": "Arts and Science ~ Physics (BS, BA)"
+    },
+    {
+     "code": 34,
+     "label": "Arts and Science ~ Physics Teaching (BS)"
+    },
+    {
+     "code": 35,
+     "label": "Arts and Science ~ Political Science (BS, BA)"
+    },
+    {
+     "code": 36,
+     "label": "Arts and Science ~ Public Health (BS)"
+    },
+    {
+     "code": 37,
+     "label": "Arts and Science ~ Public Relations, Social Media, and Journalism (BS, BA)"
+    },
+    {
+     "code": 38,
+     "label": "Arts and Science ~ Religious Studies (BS, BA)"
+    },
+    {
+     "code": 39,
+     "label": "Arts and Science ~ Secondary Science Composite Teaching (BA, BS)"
+    },
+    {
+     "code": 40,
+     "label": "Arts and Science ~ Social Work (BS, BA)"
+    },
+    {
+     "code": 41,
+     "label": "Arts and Science ~ Sociology (BS, BA)"
+    },
+    {
+     "code": 42,
+     "label": "Arts and Science ~ Statistics (BS, BA)"
+    },
+    {
+     "code": 43,
+     "label": "Arts and Science ~ Technical Communication and Rhetoric (BA, BS)"
+    },
+    {
+     "code": 44,
+     "label": "Arts and Science ~ Theatre Arts (BFA, BA)"
+    },
+    {
+     "code": 45,
+     "label": "Arts and Science ~ World Languages and Cultures"
+    },
+    {
+     "code": 46,
+     "label": "Engineering"
+    },
+    {
+     "code": 47,
+     "label": "Engineering ~ Biological Engineering (BS)"
+    },
+    {
+     "code": 48,
+     "label": "Engineering ~ Civil Engineering (BS)"
+    },
+    {
+     "code": 49,
+     "label": "Engineering ~ Computer Engineering (BS)"
+    },
+    {
+     "code": 50,
+     "label": "Engineering ~ Computer Science (BS)"
+    },
+    {
+     "code": 51,
+     "label": "Engineering ~ Data Science (BS)"
+    },
+    {
+     "code": 52,
+     "label": "Engineering ~ Electrical Engineering (BS)"
+    },
+    {
+     "code": 53,
+     "label": "Engineering ~ Energy Engineering (BS)"
+    },
+    {
+     "code": 54,
+     "label": "Engineering ~ Mechanical Engineering (B"
+    },
+    {
+     "code": 55,
+     "label": "Education, Health, and Human Sciences"
+    },
+    {
+     "code": 56,
+     "label": "Education, Health, and Human Sciences ~ Behavioral Neuroscience (BA, BS)"
+    },
+    {
+     "code": 57,
+     "label": "Education, Health, and Human Sciences ~ Early Childhood Education (BS, BA)"
+    },
+    {
+     "code": 58,
+     "label": "Education, Health, and Human Sciences ~ Early Childhood Education and Special Education (Composite) (BS, BA)"
+    },
+    {
+     "code": 59,
+     "label": "Education, Health, and Human Sciences ~ Elementary Education (BS, BA)"
+    },
+    {
+     "code": 60,
+     "label": "Education, Health, and Human Sciences ~ Elementary Education and Special Education (Composite) (BS, BA)"
+    },
+    {
+     "code": 61,
+     "label": "Education, Health, and Human Sciences ~ Health Science (BS)"
+    },
+    {
+     "code": 62,
+     "label": "Education, Health, and Human Sciences ~ Human Development and Family Studies (BS, BA)"
+    },
+    {
+     "code": 63,
+     "label": "Education, Health, and Human Sciences ~ Human Experience Design and Interaction (BS)"
+    },
+    {
+     "code": 64,
+     "label": "Education, Health, and Human Sciences ~ Interdisciplinary Studies (BS, BA)"
+    },
+    {
+     "code": 65,
+     "label": "Education, Health, and Human Sciences ~ Kinesiology (BS)"
+    },
+    {
+     "code": 66,
+     "label": "Education, Health, and Human Sciences ~ Nursing (BSN)"
+    },
+    {
+     "code": 67,
+     "label": "Education, Health, and Human Sciences ~ Nursing - RN to BSN (BSN)"
+    },
+    {
+     "code": 68,
+     "label": "Education, Health, and Human Sciences ~ Psychology (BS, BA)"
+    },
+    {
+     "code": 69,
+     "label": "Education, Health, and Human Sciences ~ Recreation Administration (BS)"
+    },
+    {
+     "code": 70,
+     "label": "Education, Health, and Human Sciences ~ Secondary Education (2nd BS, 2nd BA)"
+    },
+    {
+     "code": 71,
+     "label": "Education, Health, and Human Sciences ~ Social Studies (Composite Teaching) (BS, BA)"
+    },
+    {
+     "code": 72,
+     "label": "Education, Health, and Human Sciences ~ Special Education (BS, BA)"
+    },
+    {
+     "code": 73,
+     "label": "Education, Health, and Human Sciences ~ Speech and Hearing Sciences (BS, BA)"
+    },
+    {
+     "code": 74,
+     "label": "Education, Health, and Human Sciences ~ Speech and Hearing Sciences (Online 2nd BS) (2nd BS)"
+    },
+    {
+     "code": 75,
+     "label": "School of Business"
+    },
+    {
+     "code": 76,
+     "label": "School of Business ~ Accounting (BS, BA)"
+    },
+    {
+     "code": 77,
+     "label": "School of Business ~ Data Analytics (BS, BA)"
+    },
+    {
+     "code": 78,
+     "label": "School of Business ~ Economics (BS, BA)"
+    },
+    {
+     "code": 79,
+     "label": "School of Business ~ Finance (BS, BA)"
+    },
+    {
+     "code": 80,
+     "label": "School of Business ~ Information Systems (BA, BS)"
+    },
+    {
+     "code": 81,
+     "label": "School of Business ~ Management (BA, BS)"
+    },
+    {
+     "code": 82,
+     "label": "School of Business ~ Marketing (BS, BA)"
+    },
+    {
+     "code": 83,
+     "label": "School of Business ~ Professional Sales (BS)"
+    },
+    {
+     "code": 84,
+     "label": "Agriculture & Natural Resources"
+    },
+    {
+     "code": 85,
+     "label": "Agriculture & Natural Resources ~ Agribusiness (BS)"
+    },
+    {
+     "code": 86,
+     "label": "Agriculture & Natural Resources ~ Agricultural Education (BS)"
+    },
+    {
+     "code": 87,
+     "label": "Agriculture & Natural Resources ~ Agricultural Systems Technology (BS)"
+    },
+    {
+     "code": 88,
+     "label": "Agriculture & Natural Resources ~ Agricultural Systems Technology and Agribusiness (Composite) (BS)"
+    },
+    {
+     "code": 89,
+     "label": "Agriculture & Natural Resources ~ Animal and Dairy Sciences (BS)"
+    },
+    {
+     "code": 90,
+     "label": "Agriculture & Natural Resources ~ Applied Economics (BS)"
+    },
+    {
+     "code": 91,
+     "label": "Agriculture & Natural Resources ~ Aviation Technology - Aviation Management (BS)"
+    },
+    {
+     "code": 92,
+     "label": "Agriculture & Natural Resources ~ Aviation Technology - Maintenance Management (BS)"
+    },
+    {
+     "code": 93,
+     "label": "Agriculture & Natural Resources ~ Aviation Technology - Professional Pilot (BS)"
+    },
+    {
+     "code": 94,
+     "label": "Agriculture & Natural Resources ~ Business Education (7-12 Teaching License) (BS)"
+    },
+    {
+     "code": 95,
+     "label": "Agriculture & Natural Resources ~ Climate Science (BS)"
+    },
+    {
+     "code": 96,
+     "label": "Agriculture & Natural Resources ~ Conservation and Restoration Ecology (BS)"
+    },
+    {
+     "code": 97,
+     "label": "Agriculture & Natural Resources ~ Dietetics (BS)"
+    },
+    {
+     "code": 98,
+     "label": "Agriculture & Natural Resources ~ Earth Science Teaching (BA, BS)"
+    },
+    {
+     "code": 99,
+     "label": "Agriculture & Natural Resources ~ Engineering Technology (BAS)"
+    },
+    {
+     "code": 100,
+     "label": "Agriculture & Natural Resources ~ Environmental Geoscience (BA, BS)"
+    },
+    {
+     "code": 101,
+     "label": "Agriculture & Natural Resources ~ Environmental Planning (BS)"
+    },
+    {
+     "code": 102,
+     "label": "Agriculture & Natural Resources ~ Environmental Science and Sustainability (BS)"
+    },
+    {
+     "code": 103,
+     "label": "Agriculture & Natural Resources ~ Environmental Studies (BS)"
+    },
+    {
+     "code": 104,
+     "label": "Agriculture & Natural Resources ~ Equine Science and Management (BS)"
+    },
+    {
+     "code": 105,
+     "label": "Agriculture & Natural Resources ~ Family and Consumer Sciences Education (BS, BA)"
+    },
+    {
+     "code": 106,
+     "label": "Agriculture & Natural Resources ~ Fisheries and Aquatic Sciences (BS)"
+    },
+    {
+     "code": 107,
+     "label": "Agriculture & Natural Resources ~ Food Science (BS)"
+    },
+    {
+     "code": 108,
+     "label": "Agriculture & Natural Resources ~ Forest Ecology and Management (BS)"
+    },
+    {
+     "code": 109,
+     "label": "Agriculture & Natural Resources ~ Freshwater and Marine Ecology (BS)"
+    },
+    {
+     "code": 110,
+     "label": "Agriculture & Natural Resources ~ Geography (BS)"
+    },
+    {
+     "code": 111,
+     "label": "Agriculture & Natural Resources ~ Geology (BS, BA)"
+    },
+    {
+     "code": 112,
+     "label": "Agriculture & Natural Resources ~ Horticulture (BS)"
+    },
+    {
+     "code": 113,
+     "label": "Agriculture & Natural Resources ~ Interdisciplinary Studies (BS, BA)"
+    },
+    {
+     "code": 114,
+     "label": "Agriculture & Natural Resources ~ Landscape Architecture (BLA)"
+    },
+    {
+     "code": 115,
+     "label": "Agriculture & Natural Resources ~ Management and Restoration of Aquatic Ecosystems (BS)"
+    },
+    {
+     "code": 116,
+     "label": "Agriculture & Natural Resources ~ Natural Resource Economics (BS)"
+    },
+    {
+     "code": 117,
+     "label": "Agriculture & Natural Resources ~ Nutrition Science (BS)"
+    },
+    {
+     "code": 118,
+     "label": "Agriculture & Natural Resources ~ Outdoor Product Design and Development (BS)"
+    },
+    {
+     "code": 119,
+     "label": "Agriculture & Natural Resources ~ Planning and Design Technologies (BS)"
+    },
+    {
+     "code": 120,
+     "label": "Agriculture & Natural Resources ~ Plant Science (BS)"
+    },
+    {
+     "code": 121,
+     "label": "Agriculture & Natural Resources ~ Ranch Management Economics (BS)"
+    },
+    {
+     "code": 122,
+     "label": "Agriculture & Natural Resources ~ Rangeland Ecology and Management (BS)"
+    },
+    {
+     "code": 123,
+     "label": "Agriculture & Natural Resources ~ Recreation Resource Management (BS)"
+    },
+    {
+     "code": 124,
+     "label": "Agriculture & Natural Resources ~ Residential Landscape Design and Construction (BS)"
+    },
+    {
+     "code": 125,
+     "label": "Agriculture & Natural Resources ~ Robotics, Automation, and Control Systems (BS)"
+    },
+    {
+     "code": 126,
+     "label": "Agriculture & Natural Resources ~ Soils and Sustainable Land Systems (BS, BA)"
+    },
+    {
+     "code": 127,
+     "label": "Agriculture & Natural Resources ~ Technology Systems (BS)"
+    },
+    {
+     "code": 128,
+     "label": "Agriculture & Natural Resources ~ Technology and Engineering Education (BS)"
+    },
+    {
+     "code": 129,
+     "label": "Agriculture & Natural Resources ~ Veterinary Science (BS)"
+    },
+    {
+     "code": 130,
+     "label": "Agriculture & Natural Resources ~ Wildlife Ecology and Management (BS)"
+    }
+   ],
+   "rows": [],
+   "columns": [],
+   "formatting_notes": [
+    "export tag 'college_major' removed from the displayed stem"
+   ],
+   "sub_prompts": [
+    "Please select your college (1)",
+    "Please select your major (2)"
+   ]
+  },
+  {
+   "id": "P_Q6",
+   "block": "profile",
+   "type": "single",
+   "source": "model",
+   "stem": "Q6.  If you are hoping to double major, what is the name of the second major in the double major?  Note: Skip if this does not apply to you.",
+   "options": [
+    {
+     "code": 1,
+     "label": "Arts and Science"
+    },
+    {
+     "code": 2,
+     "label": "Arts and Science ~ Aerospace Studies (Air Force ROTC) (ND)"
+    },
+    {
+     "code": 3,
+     "label": "Arts and Science ~ Anthropology (BA, BS)"
+    },
+    {
+     "code": 4,
+     "label": "Arts and Science ~ Art (BFA, BA, BS)"
+    },
+    {
+     "code": 5,
+     "label": "Arts and Science ~ Art History (BA)"
+    },
+    {
+     "code": 6,
+     "label": "Arts and Science ~ Asian Studies (BA)"
+    },
+    {
+     "code": 7,
+     "label": "Arts and Science ~ Biochemistry (BS)"
+    },
+    {
+     "code": 8,
+     "label": "Arts and Science ~ Biological Science (Composite Teaching) (BS, BA)"
+    },
+    {
+     "code": 9,
+     "label": "Arts and Science ~ Biology (BS, BA)"
+    },
+    {
+     "code": 10,
+     "label": "Arts and Science ~ Chemistry (BA, BS)"
+    },
+    {
+     "code": 11,
+     "label": "Arts and Science ~ Chemistry Teaching (BS)"
+    },
+    {
+     "code": 12,
+     "label": "Arts and Science ~ Communication Studies (BA, BS)"
+    },
+    {
+     "code": 13,
+     "label": "Arts and Science ~ Criminal Justice (BA, BS)"
+    },
+    {
+     "code": 14,
+     "label": "Arts and Science ~ Data Science (BS)"
+    },
+    {
+     "code": 15,
+     "label": "Arts and Science ~ English (BS, BA)"
+    },
+    {
+     "code": 16,
+     "label": "Arts and Science ~ Global Communication (BA)"
+    },
+    {
+     "code": 17,
+     "label": "Arts and Science ~ History (BA, BS)"
+    },
+    {
+     "code": 18,
+     "label": "Arts and Science ~ Interdisciplinary Studies (BS, BA)"
+    },
+    {
+     "code": 19,
+     "label": "Arts and Science ~ Interior Architecture and Design (BIAD)"
+    },
+    {
+     "code": 20,
+     "label": "Arts and Science ~ International Studies (BA)"
+    },
+    {
+     "code": 21,
+     "label": "Arts and Science ~ Law and Constitutional Studies (BS, BA)"
+    },
+    {
+     "code": 22,
+     "label": "Arts and Science ~ Liberal Arts (BA)"
+    },
+    {
+     "code": 23,
+     "label": "Arts and Science ~ Mathematics (BS, BA)"
+    },
+    {
+     "code": 24,
+     "label": "Arts and Science ~ Mathematics Education (BS, BA)"
+    },
+    {
+     "code": 25,
+     "label": "Arts and Science ~ Mathematics/Statistics (Composite) (BS, BA)"
+    },
+    {
+     "code": 26,
+     "label": "Arts and Science ~ Mathematics/Statistics Education (Composite) (BS, BA)"
+    },
+    {
+     "code": 27,
+     "label": "Arts and Science ~ Military Science (Army ROTC Commission) (ND)"
+    },
+    {
+     "code": 28,
+     "label": "Arts and Science ~ Music (BM)"
+    },
+    {
+     "code": 29,
+     "label": "Arts and Science ~ Music (BA)"
+    },
+    {
+     "code": 30,
+     "label": "Arts and Science ~ Music Therapy (BS)"
+    },
+    {
+     "code": 31,
+     "label": "Arts and Science ~ Philosophy (BA, BS)"
+    },
+    {
+     "code": 32,
+     "label": "Arts and Science ~ Physical Science (Composite Teaching) (BS)"
+    },
+    {
+     "code": 33,
+     "label": "Arts and Science ~ Physics (BS, BA)"
+    },
+    {
+     "code": 34,
+     "label": "Arts and Science ~ Physics Teaching (BS)"
+    },
+    {
+     "code": 35,
+     "label": "Arts and Science ~ Political Science (BS, BA)"
+    },
+    {
+     "code": 36,
+     "label": "Arts and Science ~ Public Health (BS)"
+    },
+    {
+     "code": 37,
+     "label": "Arts and Science ~ Public Relations, Social Media, and Journalism (BS, BA)"
+    },
+    {
+     "code": 38,
+     "label": "Arts and Science ~ Religious Studies (BS, BA)"
+    },
+    {
+     "code": 39,
+     "label": "Arts and Science ~ Secondary Science Composite Teaching (BA, BS)"
+    },
+    {
+     "code": 40,
+     "label": "Arts and Science ~ Social Work (BS, BA)"
+    },
+    {
+     "code": 41,
+     "label": "Arts and Science ~ Sociology (BS, BA)"
+    },
+    {
+     "code": 42,
+     "label": "Arts and Science ~ Statistics (BS, BA)"
+    },
+    {
+     "code": 43,
+     "label": "Arts and Science ~ Technical Communication and Rhetoric (BA, BS)"
+    },
+    {
+     "code": 44,
+     "label": "Arts and Science ~ Theatre Arts (BFA, BA)"
+    },
+    {
+     "code": 45,
+     "label": "Arts and Science ~ World Languages and Cultures"
+    },
+    {
+     "code": 46,
+     "label": "Engineering"
+    },
+    {
+     "code": 47,
+     "label": "Engineering ~ Biological Engineering (BS)"
+    },
+    {
+     "code": 48,
+     "label": "Engineering ~ Civil Engineering (BS)"
+    },
+    {
+     "code": 49,
+     "label": "Engineering ~ Computer Engineering (BS)"
+    },
+    {
+     "code": 50,
+     "label": "Engineering ~ Computer Science (BS)"
+    },
+    {
+     "code": 51,
+     "label": "Engineering ~ Data Science (BS)"
+    },
+    {
+     "code": 52,
+     "label": "Engineering ~ Electrical Engineering (BS)"
+    },
+    {
+     "code": 53,
+     "label": "Engineering ~ Energy Engineering (BS)"
+    },
+    {
+     "code": 54,
+     "label": "Engineering ~ Mechanical Engineering (B"
+    },
+    {
+     "code": 55,
+     "label": "Education, Health, and Human Sciences"
+    },
+    {
+     "code": 56,
+     "label": "Education, Health, and Human Sciences ~ Behavioral Neuroscience (BA, BS)"
+    },
+    {
+     "code": 57,
+     "label": "Education, Health, and Human Sciences ~ Early Childhood Education (BS, BA)"
+    },
+    {
+     "code": 58,
+     "label": "Education, Health, and Human Sciences ~ Early Childhood Education and Special Education (Composite) (BS, BA)"
+    },
+    {
+     "code": 59,
+     "label": "Education, Health, and Human Sciences ~ Elementary Education (BS, BA)"
+    },
+    {
+     "code": 60,
+     "label": "Education, Health, and Human Sciences ~ Elementary Education and Special Education (Composite) (BS, BA)"
+    },
+    {
+     "code": 61,
+     "label": "Education, Health, and Human Sciences ~ Health Science (BS)"
+    },
+    {
+     "code": 62,
+     "label": "Education, Health, and Human Sciences ~ Human Development and Family Studies (BS, BA)"
+    },
+    {
+     "code": 63,
+     "label": "Education, Health, and Human Sciences ~ Human Experience Design and Interaction (BS)"
+    },
+    {
+     "code": 64,
+     "label": "Education, Health, and Human Sciences ~ Interdisciplinary Studies (BS, BA)"
+    },
+    {
+     "code": 65,
+     "label": "Education, Health, and Human Sciences ~ Kinesiology (BS)"
+    },
+    {
+     "code": 66,
+     "label": "Education, Health, and Human Sciences ~ Nursing (BSN)"
+    },
+    {
+     "code": 67,
+     "label": "Education, Health, and Human Sciences ~ Nursing - RN to BSN (BSN)"
+    },
+    {
+     "code": 68,
+     "label": "Education, Health, and Human Sciences ~ Psychology (BS, BA)"
+    },
+    {
+     "code": 69,
+     "label": "Education, Health, and Human Sciences ~ Recreation Administration (BS)"
+    },
+    {
+     "code": 70,
+     "label": "Education, Health, and Human Sciences ~ Secondary Education (2nd BS, 2nd BA)"
+    },
+    {
+     "code": 71,
+     "label": "Education, Health, and Human Sciences ~ Social Studies (Composite Teaching) (BS, BA)"
+    },
+    {
+     "code": 72,
+     "label": "Education, Health, and Human Sciences ~ Special Education (BS, BA)"
+    },
+    {
+     "code": 73,
+     "label": "Education, Health, and Human Sciences ~ Speech and Hearing Sciences (BS, BA)"
+    },
+    {
+     "code": 74,
+     "label": "Education, Health, and Human Sciences ~ Speech and Hearing Sciences (Online 2nd BS) (2nd BS)"
+    },
+    {
+     "code": 75,
+     "label": "School of Business"
+    },
+    {
+     "code": 76,
+     "label": "School of Business ~ Accounting (BS, BA)"
+    },
+    {
+     "code": 77,
+     "label": "School of Business ~ Data Analytics (BS, BA)"
+    },
+    {
+     "code": 78,
+     "label": "School of Business ~ Economics (BS, BA)"
+    },
+    {
+     "code": 79,
+     "label": "School of Business ~ Finance (BS, BA)"
+    },
+    {
+     "code": 80,
+     "label": "School of Business ~ Information Systems (BA, BS)"
+    },
+    {
+     "code": 81,
+     "label": "School of Business ~ Management (BA, BS)"
+    },
+    {
+     "code": 82,
+     "label": "School of Business ~ Marketing (BS, BA)"
+    },
+    {
+     "code": 83,
+     "label": "School of Business ~ Professional Sales (BS)"
+    },
+    {
+     "code": 84,
+     "label": "Agriculture & Natural Resources"
+    },
+    {
+     "code": 85,
+     "label": "Agriculture & Natural Resources ~ Agribusiness (BS)"
+    },
+    {
+     "code": 86,
+     "label": "Agriculture & Natural Resources ~ Agricultural Education (BS)"
+    },
+    {
+     "code": 87,
+     "label": "Agriculture & Natural Resources ~ Agricultural Systems Technology (BS)"
+    },
+    {
+     "code": 88,
+     "label": "Agriculture & Natural Resources ~ Agricultural Systems Technology and Agribusiness (Composite) (BS)"
+    },
+    {
+     "code": 89,
+     "label": "Agriculture & Natural Resources ~ Animal and Dairy Sciences (BS)"
+    },
+    {
+     "code": 90,
+     "label": "Agriculture & Natural Resources ~ Applied Economics (BS)"
+    },
+    {
+     "code": 91,
+     "label": "Agriculture & Natural Resources ~ Aviation Technology - Aviation Management (BS)"
+    },
+    {
+     "code": 92,
+     "label": "Agriculture & Natural Resources ~ Aviation Technology - Maintenance Management (BS)"
+    },
+    {
+     "code": 93,
+     "label": "Agriculture & Natural Resources ~ Aviation Technology - Professional Pilot (BS)"
+    },
+    {
+     "code": 94,
+     "label": "Agriculture & Natural Resources ~ Business Education (7-12 Teaching License) (BS)"
+    },
+    {
+     "code": 95,
+     "label": "Agriculture & Natural Resources ~ Climate Science (BS)"
+    },
+    {
+     "code": 96,
+     "label": "Agriculture & Natural Resources ~ Conservation and Restoration Ecology (BS)"
+    },
+    {
+     "code": 97,
+     "label": "Agriculture & Natural Resources ~ Dietetics (BS)"
+    },
+    {
+     "code": 98,
+     "label": "Agriculture & Natural Resources ~ Earth Science Teaching (BA, BS)"
+    },
+    {
+     "code": 99,
+     "label": "Agriculture & Natural Resources ~ Engineering Technology (BAS)"
+    },
+    {
+     "code": 100,
+     "label": "Agriculture & Natural Resources ~ Environmental Geoscience (BA, BS)"
+    },
+    {
+     "code": 101,
+     "label": "Agriculture & Natural Resources ~ Environmental Planning (BS)"
+    },
+    {
+     "code": 102,
+     "label": "Agriculture & Natural Resources ~ Environmental Science and Sustainability (BS)"
+    },
+    {
+     "code": 103,
+     "label": "Agriculture & Natural Resources ~ Environmental Studies (BS)"
+    },
+    {
+     "code": 104,
+     "label": "Agriculture & Natural Resources ~ Equine Science and Management (BS)"
+    },
+    {
+     "code": 105,
+     "label": "Agriculture & Natural Resources ~ Family and Consumer Sciences Education (BS, BA)"
+    },
+    {
+     "code": 106,
+     "label": "Agriculture & Natural Resources ~ Fisheries and Aquatic Sciences (BS)"
+    },
+    {
+     "code": 107,
+     "label": "Agriculture & Natural Resources ~ Food Science (BS)"
+    },
+    {
+     "code": 108,
+     "label": "Agriculture & Natural Resources ~ Forest Ecology and Management (BS)"
+    },
+    {
+     "code": 109,
+     "label": "Agriculture & Natural Resources ~ Freshwater and Marine Ecology (BS)"
+    },
+    {
+     "code": 110,
+     "label": "Agriculture & Natural Resources ~ Geography (BS)"
+    },
+    {
+     "code": 111,
+     "label": "Agriculture & Natural Resources ~ Geology (BS, BA)"
+    },
+    {
+     "code": 112,
+     "label": "Agriculture & Natural Resources ~ Horticulture (BS)"
+    },
+    {
+     "code": 113,
+     "label": "Agriculture & Natural Resources ~ Interdisciplinary Studies (BS, BA)"
+    },
+    {
+     "code": 114,
+     "label": "Agriculture & Natural Resources ~ Landscape Architecture (BLA)"
+    },
+    {
+     "code": 115,
+     "label": "Agriculture & Natural Resources ~ Management and Restoration of Aquatic Ecosystems (BS)"
+    },
+    {
+     "code": 116,
+     "label": "Agriculture & Natural Resources ~ Natural Resource Economics (BS)"
+    },
+    {
+     "code": 117,
+     "label": "Agriculture & Natural Resources ~ Nutrition Science (BS)"
+    },
+    {
+     "code": 118,
+     "label": "Agriculture & Natural Resources ~ Outdoor Product Design and Development (BS)"
+    },
+    {
+     "code": 119,
+     "label": "Agriculture & Natural Resources ~ Planning and Design Technologies (BS)"
+    },
+    {
+     "code": 120,
+     "label": "Agriculture & Natural Resources ~ Plant Science (BS)"
+    },
+    {
+     "code": 121,
+     "label": "Agriculture & Natural Resources ~ Ranch Management Economics (BS)"
+    },
+    {
+     "code": 122,
+     "label": "Agriculture & Natural Resources ~ Rangeland Ecology and Management (BS)"
+    },
+    {
+     "code": 123,
+     "label": "Agriculture & Natural Resources ~ Recreation Resource Management (BS)"
+    },
+    {
+     "code": 124,
+     "label": "Agriculture & Natural Resources ~ Residential Landscape Design and Construction (BS)"
+    },
+    {
+     "code": 125,
+     "label": "Agriculture & Natural Resources ~ Robotics, Automation, and Control Systems (BS)"
+    },
+    {
+     "code": 126,
+     "label": "Agriculture & Natural Resources ~ Soils and Sustainable Land Systems (BS, BA)"
+    },
+    {
+     "code": 127,
+     "label": "Agriculture & Natural Resources ~ Technology Systems (BS)"
+    },
+    {
+     "code": 128,
+     "label": "Agriculture & Natural Resources ~ Technology and Engineering Education (BS)"
+    },
+    {
+     "code": 129,
+     "label": "Agriculture & Natural Resources ~ Veterinary Science (BS)"
+    },
+    {
+     "code": 130,
+     "label": "Agriculture & Natural Resources ~ Wildlife Ecology and Management (BS)"
+    }
+   ],
+   "rows": [],
+   "columns": [],
+   "formatting_notes": [
+    "export tag 'college_major' removed from the displayed stem"
+   ],
+   "sub_prompts": [
+    "Please select your double major college (1)",
+    "Please select your double major (2)"
+   ]
+  },
+  {
+   "id": "P_Q7",
+   "block": "profile",
+   "type": "text",
+   "source": "model",
+   "stem": "Q7. If you are hoping to obtain a Minor or Certificate, what is the name of the Minor or Certificate? (Note: You can list more than one Minor/Certificate by using commas between them)",
+   "options": [],
+   "rows": [],
+   "columns": [],
+   "formatting_notes": [
+    "export tag 'Q37' removed from the displayed stem"
+   ]
+  },
+  {
+   "id": "P_Q8",
+   "block": "profile",
+   "type": "constant_sum",
+   "source": "model",
+   "stem": "Q8. About what percent do each of the following contribute to how you normally pay for your college tuition and fees?   (Note: The focus here is on tuition and fees, not housing and other costs)",
+   "options": [],
+   "rows": [
+    {
+     "code": 1,
+     "label": "Personal income/working while in school"
+    },
+    {
+     "code": 2,
+     "label": "Student loans"
+    },
+    {
+     "code": 3,
+     "label": "Scholarships and grants (both need-based and merit)"
+    },
+    {
+     "code": 4,
+     "label": "Family support"
+    },
+    {
+     "code": 5,
+     "label": "GI Bill / Military benefits"
+    },
+    {
+     "code": 6,
+     "label": "Discounts from family member working at USU or discount from being student ambassador"
+    }
+   ],
+   "columns": [],
+   "formatting_notes": [],
+   "total_label": "Total"
+  },
+  {
+   "id": "P_Q9a",
+   "block": "profile",
+   "type": "single",
+   "source": "model",
+   "stem": "Q9a. How many college credits do you currently have?",
+   "options": [
+    {
+     "code": 1,
+     "label": "0"
+    },
+    {
+     "code": 2,
+     "label": "1 to 15"
+    },
+    {
+     "code": 3,
+     "label": "16 to 30"
+    },
+    {
+     "code": 4,
+     "label": "31 to 45"
+    },
+    {
+     "code": 5,
+     "label": "46 to 60"
+    },
+    {
+     "code": 6,
+     "label": "61 to 75"
+    },
+    {
+     "code": 7,
+     "label": "76 to 90"
+    },
+    {
+     "code": 8,
+     "label": "91 to 105"
+    },
+    {
+     "code": 9,
+     "label": "106 to 120"
+    },
+    {
+     "code": 10,
+     "label": "121 or more"
+    }
+   ],
+   "rows": [],
+   "columns": [],
+   "formatting_notes": [
+    "export tag 'Q34' removed from the displayed stem"
+   ]
+  },
+  {
+   "id": "P_Q9b",
+   "block": "profile",
+   "type": "single",
+   "source": "profile",
+   "stem": "Q9b. How many college credits did you take at the university...during Fall 2026",
+   "options": [
+    {
+     "code": 1,
+     "label": "0"
+    },
+    {
+     "code": 2,
+     "label": "1"
+    },
+    {
+     "code": 3,
+     "label": "2"
+    },
+    {
+     "code": 4,
+     "label": "3"
+    },
+    {
+     "code": 5,
+     "label": "4"
+    },
+    {
+     "code": 6,
+     "label": "5"
+    },
+    {
+     "code": 7,
+     "label": "6"
+    },
+    {
+     "code": 8,
+     "label": "7"
+    },
+    {
+     "code": 9,
+     "label": "8"
+    },
+    {
+     "code": 10,
+     "label": "9"
+    },
+    {
+     "code": 11,
+     "label": "10"
+    },
+    {
+     "code": 12,
+     "label": "11"
+    },
+    {
+     "code": 13,
+     "label": "12"
+    },
+    {
+     "code": 14,
+     "label": "13"
+    },
+    {
+     "code": 15,
+     "label": "14"
+    },
+    {
+     "code": 16,
+     "label": "15"
+    },
+    {
+     "code": 17,
+     "label": "16"
+    },
+    {
+     "code": 18,
+     "label": "17"
+    },
+    {
+     "code": 19,
+     "label": "18"
+    },
+    {
+     "code": 20,
+     "label": "more than 18"
+    }
+   ],
+   "rows": [],
+   "columns": [],
+   "formatting_notes": []
+  },
+  {
+   "id": "P_Q9c",
+   "block": "profile",
+   "type": "single",
+   "source": "profile",
+   "stem": "9c. How many are you signed up to take during Spring 2026 (currently signed up for)?",
+   "options": [
+    {
+     "code": 1,
+     "label": "0"
+    },
+    {
+     "code": 2,
+     "label": "1"
+    },
+    {
+     "code": 3,
+     "label": "2"
+    },
+    {
+     "code": 4,
+     "label": "3"
+    },
+    {
+     "code": 5,
+     "label": "4"
+    },
+    {
+     "code": 6,
+     "label": "5"
+    },
+    {
+     "code": 7,
+     "label": "6"
+    },
+    {
+     "code": 8,
+     "label": "7"
+    },
+    {
+     "code": 9,
+     "label": "8"
+    },
+    {
+     "code": 10,
+     "label": "9"
+    },
+    {
+     "code": 11,
+     "label": "10"
+    },
+    {
+     "code": 12,
+     "label": "11"
+    },
+    {
+     "code": 13,
+     "label": "12"
+    },
+    {
+     "code": 14,
+     "label": "13"
+    },
+    {
+     "code": 15,
+     "label": "14"
+    },
+    {
+     "code": 16,
+     "label": "15"
+    },
+    {
+     "code": 17,
+     "label": "16"
+    },
+    {
+     "code": 18,
+     "label": "17"
+    },
+    {
+     "code": 19,
+     "label": "18"
+    },
+    {
+     "code": 20,
+     "label": "more than 18"
+    }
+   ],
+   "rows": [],
+   "columns": [],
+   "formatting_notes": []
+  },
+  {
+   "id": "P_Q10a",
+   "block": "profile",
+   "type": "single",
+   "source": "model",
+   "stem": "Q10a. When looking at different courses to choose from in the past, about how many times have you avoided choosing a college course because of course-specific fees?  (such as art studio fees, machine lab fees, etc.)",
+   "options": [
+    {
+     "code": 12,
+     "label": "0 times"
+    },
+    {
+     "code": 13,
+     "label": "1 time"
+    },
+    {
+     "code": 14,
+     "label": "2 times"
+    },
+    {
+     "code": 15,
+     "label": "3 times"
+    },
+    {
+     "code": 16,
+     "label": "4 times"
+    },
+    {
+     "code": 17,
+     "label": "5 times"
+    },
+    {
+     "code": 18,
+     "label": "6 times"
+    },
+    {
+     "code": 19,
+     "label": "7 times"
+    },
+    {
+     "code": 20,
+     "label": "8 times"
+    },
+    {
+     "code": 21,
+     "label": "9 times"
+    },
+    {
+     "code": 22,
+     "label": "10 or more times"
+    }
+   ],
+   "rows": [],
+   "columns": [],
+   "formatting_notes": [
+    "export tag 'Q8' removed from the displayed stem"
+   ]
+  },
+  {
+   "id": "P_Q10b",
+   "block": "profile",
+   "type": "text",
+   "source": "model",
+   "stem": "Q10b. If you have avoided a course because of the fees, can you please describe what class it was and what the fees were (to the best of your memory).",
+   "options": [],
+   "rows": [],
+   "columns": [],
+   "formatting_notes": [
+    "export tag 'Q26' removed from the displayed stem"
+   ]
+  },
+  {
+   "id": "P_Q11",
+   "block": "profile",
+   "type": "single",
+   "source": "profile",
+   "stem": "Q11. Which semester do you plan on graduating?",
+   "options": [
+    {
+     "code": 1,
+     "label": "Spring 2027"
+    },
+    {
+     "code": 2,
+     "label": "Fall 2027"
+    },
+    {
+     "code": 3,
+     "label": "Spring 2028"
+    },
+    {
+     "code": 4,
+     "label": "Fall 2028"
+    },
+    {
+     "code": 5,
+     "label": "Spring 2028"
+    },
+    {
+     "code": 6,
+     "label": "Fall 2028"
+    },
+    {
+     "code": 7,
+     "label": "Spring 2029"
+    },
+    {
+     "code": 8,
+     "label": "Fall 2029"
+    },
+    {
+     "code": 9,
+     "label": "Spring 2030"
+    },
+    {
+     "code": 10,
+     "label": "Fall 2030"
+    },
+    {
+     "code": 11,
+     "label": "Spring 2031 or later"
+    }
+   ],
+   "rows": [],
+   "columns": [],
+   "formatting_notes": [
+    "export tag 'Q10' removed from the displayed stem"
+   ]
+  },
+  {
+   "id": "S_INTRO",
+   "block": "survey",
+   "type": "info",
+   "source": "shown",
+   "stem": "Page 2 of 2.  Now we have 14 questions about your thoughts on the proposed changes to undergraduate student tuition and fees at USU.  Please read and think about these questions carefully. The results are going to be shared by student leadership with university administration.  Thank you again for sharing your views!",
+   "options": [],
+   "rows": [],
+   "columns": [],
+   "formatting_notes": [
+    "export tag 'Q44' removed from the displayed stem"
+   ]
+  },
+  {
+   "id": "S_Q1",
+   "block": "survey",
+   "type": "likert",
+   "source": "model",
+   "stem": "Currently, different classes might have course-specific fees. Examples of course-specific fees include things like a $120 art ceramics fee, a $250 JCOM newscast fee, a $100 Material Science Laboratory fee, a $100 chemistry lab fee, a $87 engineering lab materials fees, etc. Q1. To what extent do you support central administration averaging the cost of all course-specific fees across all classes and students, so every student pays the same fee amount per any class, regardless of what class they take in a semester?   Note: this is not removing fees, it is averaging them across all classes and all students regardless of which classes you take.",
+   "options": [
+    {
+     "code": 1,
+     "label": "1. Strongly Oppose averaging them"
+    },
+    {
+     "code": 2,
+     "label": "2. Oppose averaging them"
+    },
+    {
+     "code": 3,
+     "label": "3. Neutral toward averaging them"
+    },
+    {
+     "code": 4,
+     "label": "4. Support averaging them"
+    },
+    {
+     "code": 5,
+     "label": "5. Strongly Support averaging them"
+    }
+   ],
+   "rows": [],
+   "columns": [],
+   "formatting_notes": [
+    "export tag 'support_fee_average' removed from the displayed stem"
+   ]
+  },
+  {
+   "id": "S_Q2",
+   "block": "survey",
+   "type": "likert",
+   "source": "model",
+   "stem": "Currently, different colleges have different differential-tuition that they use to enhance student learning and experiences through programming and other college initiatives, activities, and goals. For example, for 3000-level and higher courses, students pay the following additional amounts per one credit: Agriculture and Natural Resources = $61.50/credit, Arts=$39.90, Business = $226.92, Education and Human Services = $27.24, Engineering = $50.32. (Source: https://www.usu.edu/financial-support/differential-tuition) Given current differential tuition rates at the different colleges, this means all students in all 117 majors that are not in the business school will pay more while students in the 8 different business majors will pay less versus today. (Note: The business school did not come up with this proposal. The business school administration is opposed to it.)  Q2. To what extent do you support central administration averaging the cost of all differential tuition across all colleges/majors so every student pays the same fee amount per any class regardless of what major class they take?",
+   "options": [
+    {
+     "code": 1,
+     "label": "1. Strongly Oppose averaging them"
+    },
+    {
+     "code": 2,
+     "label": "2. Oppose averaging them"
+    },
+    {
+     "code": 3,
+     "label": "3. Neutral toward averaging them"
+    },
+    {
+     "code": 4,
+     "label": "4. Support averaging them"
+    },
+    {
+     "code": 5,
+     "label": "5. Strongly Support averaging them"
+    }
+   ],
+   "rows": [],
+   "columns": [],
+   "formatting_notes": [
+    "export tag 'support_difftui_ave' removed from the displayed stem"
+   ]
+  },
+  {
+   "id": "S_Q3",
+   "block": "survey",
+   "type": "likert",
+   "source": "model",
+   "stem": "Q3. To what extent do you support central administration charging an additional amount for every credit hour beyond 12 credits?  The new price would be 12cr=$4645, 13cr=$4899, 14cr=$5153, 15cr=$5407, 16cr=$5599, 17cr=$5792, 18cr=$5984  (versus todays price of $4,532 for 12 to 18 credits).",
+   "options": [
+    {
+     "code": 1,
+     "label": "1. Strongly Oppose charging an additional amount for every credit between 12 and 18 credits"
+    },
+    {
+     "code": 2,
+     "label": "2. Oppose charging an additional amount for every credit between 12 and 18 credits"
+    },
+    {
+     "code": 3,
+     "label": "3. Neutral toward charging an additional amount for every credit between 12 and 18 credits"
+    },
+    {
+     "code": 4,
+     "label": "4. Support charging an additional amount for every credit between 12 and 18 credits"
+    },
+    {
+     "code": 5,
+     "label": "5. Strongly Support charging an additional amount for every credit between 12 and 18 credits"
+    }
+   ],
+   "rows": [],
+   "columns": [],
+   "formatting_notes": [
+    "export tag 'support_linear_tuiti' removed from the displayed stem"
+   ]
+  },
+  {
+   "id": "S_Q4a",
+   "block": "survey",
+   "type": "single",
+   "source": "model",
+   "stem": "Q4a. If you had to pay for every additional credit beyond 12 credits, would that change what courses you would take in college (versus what you would like to do right now)?",
+   "options": [
+    {
+     "code": 1,
+     "label": "Yes, I would take less classes"
+    },
+    {
+     "code": 2,
+     "label": "No, it would not change it"
+    },
+    {
+     "code": 3,
+     "label": "Yes, I would take more classes"
+    }
+   ],
+   "rows": [],
+   "columns": [],
+   "formatting_notes": [
+    "export tag 'Q32' removed from the displayed stem"
+   ]
+  },
+  {
+   "id": "S_Q4b",
+   "block": "survey",
+   "type": "text",
+   "source": "model",
+   "stem": "Q4b. If you marked yes, could you please explain.  Examples could include what types of elective classes (such as Dance, Skiing, Art, Music, History of Chocolate, Entrepreneurship, Drones, etc.), double majors, minors, certificates, or repeated classes that you would or would not take.",
+   "options": [],
+   "rows": [],
+   "columns": [],
+   "formatting_notes": [
+    "export tag 'Q27' removed from the displayed stem"
+   ]
+  },
+  {
+   "id": "S_Q5",
+   "block": "survey",
+   "type": "grid",
+   "source": "model",
+   "stem": "Q5. How many credits (cr) would you take next Fall semester under the normal current tuition plan versus under the proposal plan in which you pay extra money for each credit beyond 12 credits?",
+   "options": [],
+   "rows": [
+    {
+     "code": 1,
+     "label": "current plan"
+    },
+    {
+     "code": 2,
+     "label": "proposal (pay extra for each credit)"
+    }
+   ],
+   "columns": [
+    {
+     "code": 8,
+     "label": "<12 cr"
+    },
+    {
+     "code": 1,
+     "label": "12 cr"
+    },
+    {
+     "code": 2,
+     "label": "13 cr"
+    },
+    {
+     "code": 3,
+     "label": "14 cr"
+    },
+    {
+     "code": 4,
+     "label": "15 cr"
+    },
+    {
+     "code": 5,
+     "label": "16 cr"
+    },
+    {
+     "code": 6,
+     "label": "17 cr"
+    },
+    {
+     "code": 7,
+     "label": "18 cr"
+    }
+   ],
+   "formatting_notes": [
+    "export tag 'Q28' removed from the displayed stem"
+   ]
+  },
+  {
+   "id": "S_Q6",
+   "block": "survey",
+   "type": "likert",
+   "source": "model",
+   "stem": "Q6. Regarding improved transparency... to what extent do you support the idea of having the Banner registration system show all class-specific fees when students register for classes and provide a total calculated amount?",
+   "options": [
+    {
+     "code": 1,
+     "label": "1. Strongly Oppose showing it"
+    },
+    {
+     "code": 2,
+     "label": "2. Oppose showing it"
+    },
+    {
+     "code": 3,
+     "label": "3. Neutral toward showing it"
+    },
+    {
+     "code": 4,
+     "label": "4. Support showing it"
+    },
+    {
+     "code": 5,
+     "label": "5. Strongly Support showing it"
+    }
+   ],
+   "rows": [],
+   "columns": [],
+   "formatting_notes": [
+    "export tag 'Q32' removed from the displayed stem"
+   ]
+  },
+  {
+   "id": "S_Q7",
+   "block": "survey",
+   "type": "likert",
+   "source": "model",
+   "stem": "Q7. Regarding improved transparency... to what extent do you support the idea of having the Banner registration system show all differential tuition fees when students register for classes and provide a total calculated amount?",
+   "options": [
+    {
+     "code": 1,
+     "label": "1. Strongly Oppose showing it"
+    },
+    {
+     "code": 2,
+     "label": "2. Oppose showing it"
+    },
+    {
+     "code": 3,
+     "label": "3. Neutral toward showing it"
+    },
+    {
+     "code": 4,
+     "label": "4. Support showing it"
+    },
+    {
+     "code": 5,
+     "label": "5. Strongly Support showing it"
+    }
+   ],
+   "rows": [],
+   "columns": [],
+   "formatting_notes": [
+    "export tag 'Q36' removed from the displayed stem"
+   ]
+  },
+  {
+   "id": "S_Q8",
+   "block": "survey",
+   "type": "likert",
+   "source": "model",
+   "stem": "Q8. Regarding improved transparency... to what extent do you support the idea of having a limit set on tuition % increases over a four year window (from when a student starts at the university)?",
+   "options": [
+    {
+     "code": 1,
+     "label": "1. Strongly Oppose it"
+    },
+    {
+     "code": 2,
+     "label": "2. Oppose it"
+    },
+    {
+     "code": 3,
+     "label": "3. Neutral toward it"
+    },
+    {
+     "code": 4,
+     "label": "4. Support it"
+    },
+    {
+     "code": 5,
+     "label": "5. Strongly Support it"
+    }
+   ],
+   "rows": [],
+   "columns": [],
+   "formatting_notes": [
+    "export tag 'Q30' removed from the displayed stem"
+   ]
+  },
+  {
+   "id": "S_Q9",
+   "block": "survey",
+   "type": "single",
+   "source": "model",
+   "stem": "Q9. Regarding class fees... to what extent do you support the idea that the $30 online course fee should be averaged across all courses to provide the needed funds for Canvas and IT support (instead of just online classes)?",
+   "options": [
+    {
+     "code": 1,
+     "label": "No, it should not be averaged across all classes. (Keep it for just online classes)"
+    },
+    {
+     "code": 2,
+     "label": "Yes, it should be averaged across all classes"
+    }
+   ],
+   "rows": [],
+   "columns": [],
+   "formatting_notes": [
+    "export tag 'Q46' removed from the displayed stem"
+   ]
+  },
+  {
+   "id": "S_Q10",
+   "block": "survey",
+   "type": "matrix",
+   "source": "model",
+   "stem": "Q10. To what extent do you agree with each of the following ideas about the current value of attending USU.",
+   "options": [],
+   "rows": [
+    {
+     "code": 1,
+     "label": "USU provides a high-quality education for the current cost of attendance for me."
+    },
+    {
+     "code": 2,
+     "label": "The benefits of attending USU justify the financial cost for me."
+    },
+    {
+     "code": 3,
+     "label": "Compared to other universities, USU offers good value for the money for me."
+    },
+    {
+     "code": 4,
+     "label": "Overall, I believe attending USU is a worthwhile financial investment for me."
+    }
+   ],
+   "columns": [
+    {
+     "code": 1,
+     "label": "1. Strongly Disagree"
+    },
+    {
+     "code": 2,
+     "label": "2 Disagree"
+    },
+    {
+     "code": 3,
+     "label": "3 Neutral"
+    },
+    {
+     "code": 4,
+     "label": "4 Agree"
+    },
+    {
+     "code": 5,
+     "label": "5 Strongly Agree"
+    }
+   ],
+   "formatting_notes": [
+    "export tag 'Q48' removed from the displayed stem"
+   ]
+  },
+  {
+   "id": "S_Q11",
+   "block": "survey",
+   "type": "matrix",
+   "source": "model",
+   "stem": "Q11. If tuition increases as proposed, how likely are you to...",
+   "options": [],
+   "rows": [
+    {
+     "code": 1,
+     "label": "Reduce credit hours"
+    },
+    {
+     "code": 2,
+     "label": "Switch from full time to part time enrollment"
+    },
+    {
+     "code": 3,
+     "label": "Take longer to graduate"
+    },
+    {
+     "code": 4,
+     "label": "Transfer to another institution"
+    },
+    {
+     "code": 5,
+     "label": "Drop out of college"
+    },
+    {
+     "code": 6,
+     "label": "Take additional gap semesters to pay for it"
+    },
+    {
+     "code": 7,
+     "label": "Take on additional work hours"
+    }
+   ],
+   "columns": [
+    {
+     "code": 1,
+     "label": "Very unlikely"
+    },
+    {
+     "code": 2,
+     "label": "Somewhat unlikely"
+    },
+    {
+     "code": 3,
+     "label": "Neither likely nor unlikely"
+    },
+    {
+     "code": 4,
+     "label": "Somewhat likely"
+    },
+    {
+     "code": 5,
+     "label": "Very likely"
+    }
+   ],
+   "formatting_notes": []
+  },
+  {
+   "id": "S_Q12",
+   "block": "survey",
+   "type": "matrix",
+   "source": "model",
+   "stem": "Q12. Which areas of your student experience would be most negatively affected by higher tuition?",
+   "options": [],
+   "rows": [
+    {
+     "code": 1,
+     "label": "Housing and rent affordability in Cache Valley"
+    },
+    {
+     "code": 2,
+     "label": "Food and basic living expenses affordability"
+    },
+    {
+     "code": 3,
+     "label": "Ability to afford textbooks, lab fees, or course materials. Basically student study expenses"
+    },
+    {
+     "code": 4,
+     "label": "Mental health and stress levels"
+    },
+    {
+     "code": 5,
+     "label": "Ability to participate in unpaid internships, research, or campus clubs"
+    }
+   ],
+   "columns": [
+    {
+     "code": 1,
+     "label": "Not Impacted"
+    },
+    {
+     "code": 2,
+     "label": "Somewhat Impacted"
+    },
+    {
+     "code": 3,
+     "label": "Very Impacted"
+    }
+   ],
+   "formatting_notes": [
+    "export tag 'Q49' removed from the displayed stem"
+   ]
+  },
+  {
+   "id": "S_Q13",
+   "block": "survey",
+   "type": "matrix",
+   "source": "model",
+   "stem": "Q13. Does the proposed tuition change (averaging all course fees across all students + averaging all differential tuition across all students + charging more tuition for every credit hour between 12 and 18), in your opinion, make things...",
+   "options": [],
+   "rows": [
+    {
+     "code": 1,
+     "label_low": "less affordable",
+     "label_high": "more affordable"
+    },
+    {
+     "code": 2,
+     "label_low": "a worse value",
+     "label_high": "a better value"
+    },
+    {
+     "code": 3,
+     "label_low": "less stressful",
+     "label_high": "more stressful"
+    },
+    {
+     "code": 4,
+     "label_low": "less transparent",
+     "label_high": "more transparent"
+    },
+    {
+     "code": 5,
+     "label_low": "a worse learning experience",
+     "label_high": "a better learning experience"
+    }
+   ],
+   "columns": [
+    {
+     "code": 1,
+     "label": "1"
+    },
+    {
+     "code": 2,
+     "label": "2"
+    },
+    {
+     "code": 3,
+     "label": "3 Neutral"
+    },
+    {
+     "code": 4,
+     "label": "4"
+    },
+    {
+     "code": 5,
+     "label": "5"
+    }
+   ],
+   "formatting_notes": [
+    "export tag 'Q31' removed from the displayed stem"
+   ]
+  },
+  {
+   "id": "S_Q14",
+   "block": "survey",
+   "type": "text",
+   "source": "model",
+   "stem": "Q14. How would the proposed tuition model change personally affect your ability to stay at USU or afford living expenses?",
+   "options": [],
+   "rows": [],
+   "columns": [],
+   "formatting_notes": []
+  },
+  {
+   "id": "S_END",
+   "block": "survey",
+   "type": "text",
+   "source": "model",
+   "stem": "Thank you for completing the survey.  Is there anything else that you want to share on the topics?",
+   "options": [],
+   "rows": [],
+   "columns": [],
+   "formatting_notes": [
+    "export tag 'Q50' removed from the displayed stem"
+   ]
+  }
+ ]
+}

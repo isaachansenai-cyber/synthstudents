@@ -1,0 +1,30 @@
+timestamp,synthetic_id,scenario_id,attempt,error_type,detail
+2026-12-19T05:31:36+00:00,S1_CAS_0027,S1_CAS_0027|survey_v1|main,1,parse_error,P_Q3: a Nonresident student is not from Utah
+2026-12-19T05:33:09+00:00,S1_EEJ_0146,S1_EEJ_0146|survey_v1|main,1,parse_error,P_Q3: a WUE student is not from Utah
+2026-12-19T05:33:09+00:00,S1_EEJ_0146,S1_EEJ_0146|survey_v1|main,1,parse_error,P_Q3: a WUE student comes from a western WUE state other than Utah
+2026-12-19T05:35:20+00:00,S1_ENGR_0086,S1_ENGR_0086|survey_v1|main,1,parse_error,P_Q3: a Nonresident student is not from Utah
+2026-12-19T05:41:08+00:00,S1_HSB_0024,S1_HSB_0024|survey_v1|main,1,parse_error,"P_Q9a must fit your class standing (junior): one of codes [6, 7]"
+2026-12-19T05:49:47+00:00,S1_ENGR_0050,S1_ENGR_0050|survey_v1|main,1,parse_error,P_Q3: a Nonresident student is not from Utah
+2026-12-19T05:50:42+00:00,S1_EEJ_0160,S1_EEJ_0160|survey_v1|main,1,parse_error,P_Q3: a WUE student is not from Utah
+2026-12-19T05:50:42+00:00,S1_EEJ_0160,S1_EEJ_0160|survey_v1|main,1,parse_error,P_Q3: a WUE student comes from a western WUE state other than Utah
+2026-12-19T05:52:57+00:00,S1_EXPL_0073,S1_EXPL_0073|survey_v1|main,1,parse_error,P_Q3: a WUE student is not from Utah
+2026-12-19T05:52:57+00:00,S1_EXPL_0073,S1_EXPL_0073|survey_v1|main,1,parse_error,P_Q3: a WUE student comes from a western WUE state other than Utah
+2026-12-19T05:54:13+00:00,S1_EXPL_0064,S1_EXPL_0064|survey_v1|main,1,parse_error,P_Q3: a WUE student is not from Utah
+2026-12-19T05:54:13+00:00,S1_EXPL_0064,S1_EXPL_0064|survey_v1|main,1,parse_error,P_Q3: a WUE student comes from a western WUE state other than Utah
+2026-12-19T05:56:00+00:00,S1_ENGR_0082,S1_ENGR_0082|survey_v1|main,1,parse_error,P_Q3: a WUE student is not from Utah
+2026-12-19T05:56:00+00:00,S1_ENGR_0082,S1_ENGR_0082|survey_v1|main,1,parse_error,P_Q3: a WUE student comes from a western WUE state other than Utah
+2026-12-19T05:57:57+00:00,S1_CAS_0405,S1_CAS_0405|survey_v1|main,1,parse_error,P_Q3: a WUE student is not from Utah
+2026-12-19T05:57:57+00:00,S1_CAS_0405,S1_CAS_0405|survey_v1|main,1,parse_error,P_Q3: a WUE student comes from a western WUE state other than Utah
+2026-12-19T06:07:27+00:00,S1_CAS_0009,S1_CAS_0009|survey_v1|main,1,parse_error,P_Q3: a WUE student is not from Utah
+2026-12-19T06:07:27+00:00,S1_CAS_0009,S1_CAS_0009|survey_v1|main,1,parse_error,P_Q3: a WUE student comes from a western WUE state other than Utah
+2026-12-19T06:15:28+00:00,S1_EEJ_0117,S1_EEJ_0117|survey_v1|main,1,parse_error,P_Q3: a WUE student is not from Utah
+2026-12-19T06:15:28+00:00,S1_EEJ_0117,S1_EEJ_0117|survey_v1|main,1,parse_error,P_Q3: a WUE student comes from a western WUE state other than Utah
+2026-12-19T06:23:25+00:00,S1_CAS_0044,S1_CAS_0044|survey_v1|main,1,parse_error,P_Q3: a WUE student is not from Utah
+2026-12-19T06:23:25+00:00,S1_CAS_0044,S1_CAS_0044|survey_v1|main,1,parse_error,P_Q3: a WUE student comes from a western WUE state other than Utah
+2026-12-19T06:24:49+00:00,S1_ENGR_0048,S1_ENGR_0048|survey_v1|main,1,parse_error,P_Q3: a Nonresident student is not from Utah
+2026-12-19T06:27:03+00:00,S1_ENGR_0053,S1_ENGR_0053|survey_v1|main,1,parse_error,P_Q3: a WUE student is not from Utah
+2026-12-19T06:27:03+00:00,S1_ENGR_0053,S1_ENGR_0053|survey_v1|main,1,parse_error,P_Q3: a WUE student comes from a western WUE state other than Utah
+2026-12-19T06:27:08+00:00,S1_HSB_0083,S1_HSB_0083|survey_v1|main,1,parse_error,P_Q8 must be six whole-number percents (0-100) that total exactly 100
+2026-12-19T06:29:22+00:00,S1_CAS_0071,S1_CAS_0071|survey_v1|main,1,parse_error,P_Q3: a Nonresident student is not from Utah
+2026-12-19T06:30:43+00:00,S1_ENGR_0002,S1_ENGR_0002|survey_v1|main,1,parse_error,P_Q3: a Nonresident student is not from Utah
+2026-12-19T06:41:01+00:00,S1_EXPL_0013,S1_EXPL_0013|survey_v1|main,1,parse_error,P_Q7 must be 2-120 characters
