@@ -1,0 +1,11 @@
+run,instrument,draw,n,nps_current,nps_proposed,share
+"Run 2 (2026-12-14, schema 5.4)","P1 in the decision prompt, Model B counted with the Current plateau (per-credit vs plateau)",main seed 42,200,24.000000000000004,-24.000000000000004,
+"Run 2 (2026-12-14, schema 5.4)","P1 in the decision prompt, Model B counted with the Current plateau (per-credit vs plateau)",replicate seed 43,200,27.500000000000004,-27.500000000000004,
+"Run 2 (2026-12-14, schema 5.4)","P1 forced choice in the decision prompt, both policy arms (k=2)",both P1 answers identical,200,,,42.5
+"Run 3 (2026-12-15, schema 5.4)","P1 forced choice in the decision prompt, both policy arms (k=2)",main seed 42,200,27.500000000000004,-27.500000000000004,
+"Run 3 (2026-12-15, schema 5.4)","P1 forced choice in the decision prompt, both policy arms (k=2)",replicate seed 43,200,21.500000000000004,-21.500000000000004,
+"Run 3 (2026-12-15, schema 5.4)","P1 forced choice in the decision prompt, both policy arms (k=2)",both P1 answers identical,200,,,83.0
+"Run 3 (2026-12-15, schema 5.4)","P1 forced choice in a separate no-bill call, seeds 42 and 43 (k=2)",same answer at seeds 42 and 43,1000,,,77.8
+Run 4: survey pre-test (2026-12-19),S_Q3 support for per-credit charging 12-18 credits (5-point),main seed 42,200,57.49999999999999,-100.0,
+Run 4: survey pre-test (2026-12-19),S_Q3 support for per-credit charging 12-18 credits (5-point),replicate seed 43,200,56.99999999999999,-100.0,
+Run 4: survey pre-test (2026-12-19),S_Q3 support for per-credit charging 12-18 credits (5-point),same S_Q3 answer,200,,,81.5

@@ -1,0 +1,7 @@
+comparison,n,estimate,ci_lo,ci_hi,p_value
+"Run 3 minus Run 2, NPS current, P1 in decision prompt (harmonized), same people",500,-0.9999999999999964,-8.399999999999991,6.599999999999991,
+"Run 3 minus Run 2, NPS proposed, P1 in decision prompt (harmonized), same people",500,0.9999999999999964,-6.205000000000005,8.399999999999991,
+"Run 3 bridge: NPS current, no-bill P1 minus bill-prompt P1, same people",500,24.999999999999996,16.994999999999997,33.0,
+"Spearman: Run 3 no-bill Model A choices (0-2) vs Run 4 S_Q3, same people",1000,0.0822767243924275,,,0.009241771747692357
+"Spearman: Run 3 no-bill Model A choices (0-2) vs Run 4 S_Q2, same people",1000,0.10024776674378692,,,0.00150277706794218
+"Spearman: Run 3 no-bill Model A choices (0-2) vs Run 4 S_Q13.2, same people",1000,0.030964684372315802,,,0.32797582803401265
